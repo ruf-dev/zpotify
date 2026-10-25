@@ -1,6 +1,9 @@
 import { Input } from '@vervstack/chures';
 
 import CoverField from '@/components/CoverField/CoverField';
+import CoverPickerDialog from '@/dialogs/CoverPicker/CoverPickerDialog';
+import { useDialog } from '@/app/hooks/Dialog.tsx';
+import type { SongFile } from '@/app/api/zpotify';
 import ArtistChipsField from '@/widgets/ArtistField/ArtistChipsField';
 import DisabledChip from '@/shared/ui/DisabledChip';
 import ChipsField from '@/widgets/ChipsField/ChipsField';
@@ -13,8 +16,9 @@ import FieldLabelRow from '@/dialogs/MultitrackUpload/components/FieldLabelRow/F
 import cls from '@/dialogs/MultitrackUpload/PlaylistDetailsPanel.module.css';
 
 interface PlaylistDetailsPanelProps {
-    onCoverChange: (file: File) => void;
-    existingCoverUrl?: string;
+    onCoverUpload: (file: File) => void;
+    onCoverPick: (file: SongFile) => void;
+    coverUrl?: string;
     coverUploadProgress?: number;
     disabled?: boolean;
     playlistName: string;
@@ -38,6 +42,12 @@ function formatTotalDuration(secs: number): string {
 }
 
 export default function PlaylistDetailsPanel(props: PlaylistDetailsPanelProps) {
+    const { PushDialog } = useDialog();
+
+    function handleCoverClick() {
+        PushDialog(<CoverPickerDialog onPick={props.onCoverPick} onUpload={props.onCoverUpload} />);
+    }
+
     function handleYearChange(val: string) {
         props.onYearChange(val === '' ? undefined : parseInt(val, 10));
     }
@@ -45,8 +55,8 @@ export default function PlaylistDetailsPanel(props: PlaylistDetailsPanelProps) {
     return (
         <div className={cls.PlaylistDetailsPanelContainer}>
             <CoverField
-                onChange={props.onCoverChange}
-                existingCoverUrl={props.existingCoverUrl}
+                onClick={handleCoverClick}
+                coverUrl={props.coverUrl}
                 uploadProgress={props.coverUploadProgress}
                 disabled={props.disabled}
             />

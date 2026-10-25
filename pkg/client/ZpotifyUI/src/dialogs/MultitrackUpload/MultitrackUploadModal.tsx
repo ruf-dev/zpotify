@@ -18,6 +18,7 @@ import { useMultitrackSummary } from '@/dialogs/MultitrackUpload/useMultitrackSu
 import { useArtistLookup } from '@/dialogs/MultitrackUpload/useArtistLookup';
 import { formatBytes, isSingleFolderInput } from '@/dialogs/MultitrackUpload/utils';
 import { useEagerFileUpload } from '@/shared/lib/useEagerFileUpload.ts';
+import { useObjectUrl } from '@/shared/lib/useObjectUrl.ts';
 import { useBackGuard } from '@/shared/lib/useBackGuard';
 import { useToaster } from '@/shared/lib/toaster/ToasterZ.ts';
 import { buildCoverUrl } from '@/shared/lib/coverUrl.ts';
@@ -66,9 +67,18 @@ export default function MultitrackUploadModal({
     const [existingCoverFile, setExistingCoverFile] = useState<SongFile | undefined>();
     const coverUpload = useEagerFileUpload();
 
+    const coverPreviewUrl = useObjectUrl(cover);
+    const coverUrl = cover === undefined ? buildCoverUrl(existingCoverFile?.path) : coverPreviewUrl;
+
     function handleCoverChange(file: File) {
         setCover(file);
         coverUpload.startUpload(file);
+    }
+
+    function handleCoverPick(file: SongFile) {
+        coverUpload.cancel();
+        setCover(undefined);
+        setExistingCoverFile(file);
     }
 
     function handleImageFile(file: File) {
@@ -188,8 +198,9 @@ export default function MultitrackUploadModal({
 
                 {playlistMode && !targetPlaylist && (
                     <PlaylistDetailsPanel
-                        onCoverChange={handleCoverChange}
-                        existingCoverUrl={cover === undefined ? buildCoverUrl(existingCoverFile?.path) : undefined}
+                        onCoverUpload={handleCoverChange}
+                        onCoverPick={handleCoverPick}
+                        coverUrl={coverUrl}
                         coverUploadProgress={coverUpload.progress}
                         disabled={submitState.submitting}
                         playlistName={playlistName}

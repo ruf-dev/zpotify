@@ -1,0 +1,46 @@
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.CoverPickerSkeletonContainer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+
+    & .Row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+        padding: var(--space-sm) var(--space-md);
+    }
+
+    & .ThumbnailBlock,
+    & .TextBlock {
+        background: linear-gradient(
+            90deg,
+            var(--color-bg-accent) 25%,
+            var(--color-bg-hover-mid) 50%,
+            var(--color-bg-accent) 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.4s infinite linear;
+        border-radius: var(--border-radius-sm);
+    }
+
+    & .ThumbnailBlock {
+        width: var(--track-row-cover-size);
+        height: var(--track-row-cover-size);
+        flex-shrink: 0;
+    }
+
+    & .TextBlock {
+        flex: 1;
+        height: 1rem;
+    }
+}

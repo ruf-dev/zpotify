@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import cn from 'classnames';
 
 import cls from '@/components/CoverField/CoverField.module.css';
@@ -7,20 +7,18 @@ import { ZLogoIcon } from '@/assets/icons/ZLogoIcon.tsx';
 import CoverUploadProgress from '@/components/CoverUploadProgress/CoverUploadProgress.tsx';
 
 interface CoverFieldProps {
-    onChange: (file: File) => void;
-    existingCoverUrl?: string;
+    onClick: () => void;
+    coverUrl?: string;
     uploadProgress?: number;
     disabled?: boolean;
 }
 
-export default function CoverField({ onChange, existingCoverUrl, uploadProgress, disabled }: CoverFieldProps) {
-    const inputRef = useRef<HTMLInputElement>(null);
+export default function CoverField({ onClick, coverUrl, uploadProgress, disabled }: CoverFieldProps) {
     const [hover, setHover] = useState(false);
-    const [previewUrl, setPreviewUrl] = useState<string | undefined>();
 
     function handleClick() {
         if (disabled) return;
-        inputRef.current?.click();
+        onClick();
     }
 
     function handleMouseEnter() {
@@ -31,16 +29,7 @@ export default function CoverField({ onChange, existingCoverUrl, uploadProgress,
         setHover(false);
     }
 
-    function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        onChange(file);
-        const url = URL.createObjectURL(file);
-        setPreviewUrl(url);
-    }
-
-    const hasBaseImage = Boolean(existingCoverUrl);
-    const hasImage = hasBaseImage || Boolean(previewUrl);
+    const hasImage = Boolean(coverUrl);
 
     return (
         <div
@@ -49,28 +38,10 @@ export default function CoverField({ onChange, existingCoverUrl, uploadProgress,
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
         >
-            <input
-                ref={inputRef}
-                type="file"
-                accept="image/*"
-                className={cls.HiddenInput}
-                onChange={handleChange}
-                disabled={disabled}
-            />
-
-            {hasBaseImage ? (
-                <img src={existingCoverUrl} alt="playlist cover" className={cls.CoverImage} />
+            {hasImage ? (
+                <img key={coverUrl} src={coverUrl} alt="playlist cover" className={cn(cls.CoverImage, cls.Dissolve)} />
             ) : (
                 <ZLogoIcon />
-            )}
-
-            {previewUrl && (
-                <img
-                    key={previewUrl}
-                    src={previewUrl}
-                    alt="playlist cover"
-                    className={cn(cls.CoverImage, cls.PreviewImage)}
-                />
             )}
 
             {uploadProgress !== undefined && <CoverUploadProgress progress={uploadProgress} />}

@@ -1,0 +1,34 @@
+.CoverPickerRowContainer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--border-radius-sm);
+    text-align: left;
+
+    & .Thumbnail {
+        width: var(--track-row-cover-size);
+        height: var(--track-row-cover-size);
+        flex-shrink: 0;
+        object-fit: cover;
+        border-radius: var(--border-radius-sm);
+        background: var(--color-bg-accent);
+    }
+
+    & .PathText {
+        min-width: 0;
+        flex: 1;
+        overflow-wrap: anywhere;
+        font-size: var(--font-size-md);
+    }
+
+    & .Folder {
+        color: var(--color-fg-tertiary);
+    }
+
+    & .Name {
+        color: var(--color-fg-primary);
+        font-weight: 600;
+    }
+}
