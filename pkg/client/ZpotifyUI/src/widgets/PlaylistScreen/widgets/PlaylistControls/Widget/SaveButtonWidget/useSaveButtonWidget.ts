@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { usePlaylistListRefresh } from '@/entities/playlist/usePlaylistListRefresh.ts';
 import { playlistService } from '@/shared/api/PlaylistService.ts';
 import { useToaster } from '@/shared/lib/toaster/ToasterZ.ts';
 
@@ -11,6 +12,7 @@ export interface UseSaveButtonWidgetParams {
 export function useSaveButtonWidget({ uuid, isSaved }: UseSaveButtonWidgetParams) {
     const [saved, setSaved] = useState(isSaved);
     const toaster = useToaster();
+    const refreshPlaylists = usePlaylistListRefresh((s) => s.refresh);
 
     useEffect(() => {
         setSaved(isSaved);
@@ -21,10 +23,12 @@ export function useSaveButtonWidget({ uuid, isSaved }: UseSaveButtonWidgetParams
         setSaved(next);
 
         const request = next ? playlistService.FollowPlaylist(uuid) : playlistService.UnfollowPlaylist(uuid);
-        void request.catch((e: unknown) => {
-            setSaved(!next);
-            toaster.catch(e as never);
-        });
+        void request
+            .then(() => refreshPlaylists())
+            .catch((e: unknown) => {
+                setSaved(!next);
+                toaster.catch(e as never);
+            });
     }
 
     return { saved, handleToggleSave };
