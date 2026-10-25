@@ -2,6 +2,7 @@ package audio_parsers
 
 import (
 	"encoding/binary"
+	"errors"
 	"io"
 	"time"
 
@@ -35,7 +36,7 @@ func ParseM4A(r io.Reader) (AudioInfo, error) {
 		return AudioInfo{}, rerrors.Wrap(err, "error reading ftyp box header")
 	}
 	if boxType != "ftyp" {
-		return AudioInfo{}, rerrors.New("not an M4A file: missing ftyp box")
+		return AudioInfo{}, rerrors.Wrap(errNotAnM4AFileMissingFtypBox)
 	}
 
 	err = skipM4ABoxPayload(cr, payloadLen)
@@ -62,7 +63,7 @@ func findM4AMvhdDuration(cr *countingReader) (time.Duration, error) {
 	for {
 		boxType, payloadLen, err := readM4ABoxHeader(cr)
 		if err != nil {
-			if err == io.EOF || err == io.ErrUnexpectedEOF {
+			if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
 				break
 			}
 			return 0, rerrors.Wrap(err, "error reading top-level box header")
@@ -81,13 +82,13 @@ func findM4AMvhdDuration(cr *countingReader) (time.Duration, error) {
 			return 0, err
 		}
 		if !found {
-			return 0, rerrors.New("mvhd box not found inside moov box")
+			return 0, rerrors.Wrap(errMvhdBoxNotFoundInsideMoovBox)
 		}
 
 		return duration, nil
 	}
 
-	return 0, rerrors.New("moov box not found")
+	return 0, rerrors.Wrap(errMoovBoxNotFound)
 }
 
 // findM4AMvhdInMoov walks the children of a moov box (bounded to moovLen
@@ -101,7 +102,7 @@ func findM4AMvhdInMoov(cr *countingReader, moovLen int64) (duration time.Duratio
 	for {
 		boxType, payloadLen, err := readM4ABoxHeader(childReader)
 		if err != nil {
-			if err == io.EOF || err == io.ErrUnexpectedEOF {
+			if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
 				return 0, false, nil
 			}
 			return 0, false, rerrors.Wrap(err, "error reading moov child box header")
@@ -116,7 +117,7 @@ func findM4AMvhdInMoov(cr *countingReader, moovLen int64) (duration time.Duratio
 		}
 
 		if payloadLen == m4aBoxExtendsToEOF {
-			return 0, false, rerrors.New("invalid mvhd box: size extends to EOF")
+			return 0, false, rerrors.Wrap(errInvalidMvhdBoxSizeExtendsToEOF)
 		}
 
 		payload := make([]byte, payloadLen)
@@ -138,7 +139,7 @@ func findM4AMvhdInMoov(cr *countingReader, moovLen int64) (duration time.Duratio
 // followed by version-dependent fields) into a duration.
 func parseM4AMvhdPayload(payload []byte) (time.Duration, error) {
 	if len(payload) < 1 {
-		return 0, rerrors.New("mvhd payload too short")
+		return 0, rerrors.Wrap(errMvhdPayloadTooShort)
 	}
 
 	version := payload[0]
@@ -151,34 +152,34 @@ func parseM4AMvhdPayload(payload []byte) (time.Duration, error) {
 		// version+flags(4) + creation_time(4) + modification_time(4) + timescale(4) + duration(4)
 		const wantLen = 20
 		if len(payload) < wantLen {
-			return 0, rerrors.New("mvhd v0 payload too short")
+			return 0, rerrors.Wrap(errMvhdV0PayloadTooShort)
 		}
 		timescale = binary.BigEndian.Uint32(payload[12:16])
 		duration = uint64(binary.BigEndian.Uint32(payload[16:20]))
 
 		if timescale == 0 {
-			return 0, rerrors.New("invalid mvhd timescale: zero")
+			return 0, rerrors.Wrap(errInvalidMvhdTimescaleZero)
 		}
 		if uint32(duration) == m4aUint32Max {
-			return 0, rerrors.New("mvhd duration unknown")
+			return 0, rerrors.Wrap(errMvhdDurationUnknown)
 		}
 	case 1:
 		// version+flags(4) + creation_time(8) + modification_time(8) + timescale(4) + duration(8)
 		const wantLen = 32
 		if len(payload) < wantLen {
-			return 0, rerrors.New("mvhd v1 payload too short")
+			return 0, rerrors.Wrap(errMvhdV1PayloadTooShort)
 		}
 		timescale = binary.BigEndian.Uint32(payload[20:24])
 		duration = binary.BigEndian.Uint64(payload[24:32])
 
 		if timescale == 0 {
-			return 0, rerrors.New("invalid mvhd timescale: zero")
+			return 0, rerrors.Wrap(errInvalidMvhdTimescaleZero)
 		}
 		if duration == m4aUint64Max {
-			return 0, rerrors.New("mvhd duration unknown")
+			return 0, rerrors.Wrap(errMvhdDurationUnknown)
 		}
 	default:
-		return 0, rerrors.New("unsupported mvhd version")
+		return 0, rerrors.Wrap(errUnsupportedMvhdVersion)
 	}
 
 	return time.Duration(duration) * time.Second / time.Duration(timescale), nil
@@ -196,7 +197,7 @@ func readM4ABoxHeader(r io.Reader) (boxType string, payloadLen int64, err error)
 
 	_, err = io.ReadFull(r, header)
 	if err != nil {
-		return "", 0, err
+		return "", 0, rerrors.Wrap(err)
 	}
 
 	size := binary.BigEndian.Uint32(header[0:4])
@@ -214,14 +215,14 @@ func readM4ABoxHeader(r io.Reader) (boxType string, payloadLen int64, err error)
 
 		largeSize := binary.BigEndian.Uint64(largeSizeBuf)
 		if largeSize < uint64(m4aBoxHeaderSize+m4aLargeSizeFieldSize) {
-			return "", 0, rerrors.New("invalid box largesize")
+			return "", 0, rerrors.Wrap(errInvalidBoxLargesize)
 		}
 
 		payloadLen = int64(largeSize) - m4aBoxHeaderSize - m4aLargeSizeFieldSize
 		return boxType, payloadLen, nil
 	default:
 		if size < m4aBoxHeaderSize {
-			return "", 0, rerrors.New("invalid box size")
+			return "", 0, rerrors.Wrap(errInvalidBoxSize)
 		}
 
 		payloadLen = int64(size) - m4aBoxHeaderSize

@@ -100,11 +100,11 @@ func readTorrentFile(filePart io.Reader) ([]byte, error) {
 	}
 
 	if len(torrentFileBytes) == 0 {
-		return nil, rerrors.New("torrent file is empty")
+		return nil, rerrors.Wrap(errTorrentFileIsEmpty)
 	}
 
 	if len(torrentFileBytes) > maxTorrentFileBytes {
-		return nil, rerrors.New("torrent file is too large")
+		return nil, rerrors.Wrap(errTorrentFileIsTooLarge)
 	}
 
 	return torrentFileBytes, nil

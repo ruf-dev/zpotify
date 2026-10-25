@@ -42,15 +42,15 @@ type txWrapper struct {
 }
 
 func (w *txWrapper) Prepare(query string) (*sql.Stmt, error) {
-	return nil, rerrors.New("not implemented")
+	return nil, rerrors.Wrap(errNotImplemented)
 }
 
 func (w *txWrapper) Exec(query string, args ...any) (sql.Result, error) {
-	return nil, rerrors.New("not implemented")
+	return nil, rerrors.Wrap(errNotImplemented)
 }
 
 func (w *txWrapper) Query(query string, args ...any) (*sql.Rows, error) {
-	return nil, rerrors.New("not implemented")
+	return nil, rerrors.Wrap(errNotImplemented)
 }
 
 func (w *txWrapper) QueryRow(query string, args ...any) *sql.Row {

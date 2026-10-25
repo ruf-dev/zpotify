@@ -6,6 +6,7 @@ import (
 	client "github.com/Red-Sock/go_tg"
 	"github.com/Red-Sock/go_tg/model"
 	"github.com/rs/zerolog/log"
+	"go.redsock.ru/rerrors"
 
 	"go.zpotify.ru/zpotify/internal/localization"
 	"go.zpotify.ru/zpotify/internal/middleware/user_context"
@@ -63,7 +64,11 @@ func NewServer(bot *client.Bot, service service.Service) (s *Server, err error) 
 }
 
 func (s *Server) Start(_ context.Context) error {
-	return s.bot.Start()
+	err := s.bot.Start()
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+	return nil
 }
 
 func (s *Server) Stop() error {

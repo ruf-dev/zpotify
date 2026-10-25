@@ -726,7 +726,7 @@ func (s *TorrentService) resolveTorrentFilePath(torrentPath string) (string, err
 
 	candidate := filepath.Join(absDownloadDir, filepath.FromSlash(torrentPath))
 	if !isWithinDir(absDownloadDir, candidate) {
-		return "", rerrors.New("torrent file path escapes the download dir")
+		return "", rerrors.Wrap(errTorrentFilePathEscapesTheDownloadDir)
 	}
 
 	return candidate, nil

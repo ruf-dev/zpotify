@@ -12,12 +12,12 @@ import (
 func (impl *Impl) Logout(ctx context.Context, _ *pb.Logout_Request) (*pb.Logout_Response, error) {
 	md, ok := metadata.FromIncomingContext(ctx)
 	if !ok {
-		return nil, rerrors.New("no metadata in context")
+		return nil, rerrors.Wrap(errNoMetadataInContext)
 	}
 
 	auth := md.Get("authorization")
 	if len(auth) == 0 {
-		return nil, rerrors.New("no authorization header")
+		return nil, rerrors.Wrap(errNoAuthorizationHeader)
 	}
 
 	err := impl.authService.Logout(ctx, auth[0])

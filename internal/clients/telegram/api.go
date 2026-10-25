@@ -55,7 +55,7 @@ func (t *tgApi) GetFile(ctx context.Context, fileId string) (*tgbotapi.File, err
 	defer utils.CloseWithLog(resp.Body, "telegram getFile response body")
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, rerrors.New(http.StatusText(resp.StatusCode))
+		return nil, rerrors.Wrapf(errUnexpectedStatus, "%d %s", resp.StatusCode, http.StatusText(resp.StatusCode))
 	}
 
 	var r tgFileResponse

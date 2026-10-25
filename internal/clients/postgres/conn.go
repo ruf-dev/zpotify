@@ -49,7 +49,7 @@ func Migrate(cfg *resources.Postgres) error {
 	}
 
 	if !schemaExists {
-		return rerrors.New("schema %q does not exist - create it before running migrations", schema)
+		return rerrors.Wrapf(errSchemaDoesNotExist, "schema %q", schema)
 	}
 
 	goose.SetLogger(sqlLogger{})

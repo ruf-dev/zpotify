@@ -20,6 +20,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.redsock.ru/rerrors"
 
 	"go.zpotify.ru/zpotify/internal/domain"
 	"go.zpotify.ru/zpotify/internal/storage"
@@ -41,7 +42,7 @@ func newFakeSaveFileBinaryStorage() *fakeSaveFileBinaryStorage {
 func (f *fakeSaveFileBinaryStorage) SaveToTempFolder(_ context.Context, userId int64, filePath string, content io.Reader) (string, error) {
 	data, err := io.ReadAll(content)
 	if err != nil {
-		return "", err
+		return "", rerrors.Wrap(err)
 	}
 
 	tempPath := path.Join("tmp", strconv.FormatInt(userId, 10), filePath)

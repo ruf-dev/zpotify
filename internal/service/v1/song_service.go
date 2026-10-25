@@ -174,7 +174,7 @@ func (s *AudioService) CreateBatch(ctx context.Context, reqs []domain.CreateSong
 			return nil
 		})
 	if err != nil {
-		return nil, err
+		return nil, rerrors.Wrap(err)
 	}
 
 	return ids, nil
@@ -203,7 +203,7 @@ func (s *AudioService) finalizeSong(
 		return rerrors.Wrap(err, "error getting artist for path")
 	}
 	if len(artists) == 0 {
-		return rerrors.Wrap(fmt.Errorf("artist not found: %s", req.ArtistUuids[0]))
+		return rerrors.Wrapf(errArtistNotFound, "%s", req.ArtistUuids[0])
 	}
 
 	hashSuffix := fileMeta.ContentHash
@@ -462,7 +462,7 @@ func (s *AudioService) EnsureTelegramFileId(ctx context.Context, songId int64) (
 
 	fileId, ok := fileIdVal.(string)
 	if !ok {
-		return "", rerrors.Wrap(fmt.Errorf("unexpected telegram upload group result type %T", fileIdVal))
+		return "", rerrors.Wrapf(errUnexpectedTelegramUploadGroupResultType, "%T", fileIdVal)
 	}
 
 	return fileId, nil

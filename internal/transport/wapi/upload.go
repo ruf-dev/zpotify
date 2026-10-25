@@ -99,5 +99,5 @@ func extractUploadParts(r *http.Request) (string, string, io.Reader, error) {
 		return part.FileName(), folderName, part, nil
 	}
 
-	return "", "", nil, rerrors.New("no file field in multipart form")
+	return "", "", nil, rerrors.Wrap(errNoFileFieldInMultipartForm)
 }

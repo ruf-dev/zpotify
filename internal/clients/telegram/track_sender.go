@@ -90,7 +90,7 @@ func NewTrackSender(bot go_tg.TgApi) *TrackSender {
 // silently doing nothing.
 func (s *TrackSender) SendTrack(chatId int64, audio TrackAudio) error {
 	if chatId == 0 {
-		return rerrors.New("chat id is required to send track audio")
+		return rerrors.Wrap(errChatIdIsRequiredToSendTrackAudio)
 	}
 
 	msg := response.NewMessage("", response.WithMedia(audio))
@@ -109,7 +109,7 @@ func (s *TrackSender) SendTrack(chatId int64, audio TrackAudio) error {
 // InlineQueryResultCachedAudio without re-uploading the file.
 func (s *TrackSender) UploadForFileId(chatId int64, audio TrackAudio) (string, error) {
 	if chatId == 0 {
-		return "", rerrors.New("chat id is required to relay-upload track audio")
+		return "", rerrors.Wrap(errChatIdIsRequiredToRelayUploadTrackAudio)
 	}
 
 	msg := response.NewMessage("", response.WithMedia(audio))
@@ -121,7 +121,7 @@ func (s *TrackSender) UploadForFileId(chatId int64, audio TrackAudio) (string, e
 	}
 
 	if sent.Audio == nil {
-		return "", rerrors.New("telegram response missing audio after relay upload")
+		return "", rerrors.Wrap(errTelegramResponseMissingAudioAfterRelayUpload)
 	}
 
 	fileId := sent.Audio.FileID

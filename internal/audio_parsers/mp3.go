@@ -1,6 +1,7 @@
 package audio_parsers
 
 import (
+	"errors"
 	"io"
 	"time"
 
@@ -34,7 +35,7 @@ func ParseMP3(r io.Reader) (MP3Info, error) {
 
 	for {
 		err := dec.Decode(&frame, &skipped)
-		if err == io.EOF {
+		if errors.Is(err, io.EOF) {
 			break
 		}
 		if err != nil {
@@ -56,7 +57,7 @@ func ParseMP3(r io.Reader) (MP3Info, error) {
 	}
 
 	if firstFrame {
-		return MP3Info{}, rerrors.New("no valid MP3 frames found")
+		return MP3Info{}, rerrors.Wrap(errNoValidMP3FramesFound)
 	}
 
 	info.SizeBytes = cr.n
@@ -87,5 +88,5 @@ type countingReader struct {
 func (c *countingReader) Read(p []byte) (int, error) {
 	n, err := c.r.Read(p)
 	c.n += int64(n)
-	return n, err
+	return n, err //nolint:wrapcheck // io.Reader contract: io.EOF must stay unwrapped for io.ReadFull and io.Copy
 }

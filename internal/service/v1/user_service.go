@@ -6,8 +6,6 @@ import (
 	"errors"
 
 	"go.redsock.ru/rerrors"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
 
 	"go.zpotify.ru/zpotify/internal/domain"
 	"go.zpotify.ru/zpotify/internal/localization"
@@ -71,7 +69,7 @@ func (u *UserService) Init(ctx context.Context, user domain.User) error {
 func (u *UserService) GetMe(ctx context.Context) (domain.User, error) {
 	uc, ok := user_context.GetUserContext(ctx)
 	if !ok {
-		return domain.User{}, status.Error(codes.Unauthenticated, "no user id in context")
+		return domain.User{}, rerrors.Wrap(errNoUserIdInContext)
 	}
 
 	user, err := u.userStorage.GetUserById(ctx, uc.UserId)

@@ -176,9 +176,7 @@ func writeError(err error, w http.ResponseWriter) {
 func (ac *authMiddleware) authWithSession(ctx context.Context, md metadata.MD) (context.Context, error) {
 	auth := md.Get(authHeader)
 	if len(auth) == 0 {
-		return ctx, rerrors.New("error getting auth header",
-			codes.Unauthenticated,
-			rerrors.WithHttpStatus(http.StatusUnauthorized))
+		return ctx, rerrors.Wrap(errErrorGettingAuthHeader)
 	}
 
 	user, err := ac.authService.GetUserByToken(ctx, auth[0])
@@ -187,9 +185,7 @@ func (ac *authMiddleware) authWithSession(ctx context.Context, md metadata.MD) (
 	}
 
 	if !user.Permissions.EarlyAccess {
-		return nil, rerrors.New("Service in early access. Ask administrator to add you to white list",
-			codes.Unavailable,
-			rerrors.WithHttpStatus(http.StatusUnauthorized))
+		return nil, rerrors.Wrap(errServiceInEarlyAccessAskAdministratorToAddYouT)
 	}
 
 	uc := user_context.UserContext{
@@ -239,5 +235,5 @@ func (ac *authMiddleware) authWithDebugHeaders(ctx context.Context, md metadata.
 		return &user_context.UserContext{UserId: user.Id}, nil
 	}
 
-	return nil, rerrors.New("no debug header or auth token passed", codes.Unauthenticated)
+	return nil, rerrors.Wrap(errNoDebugHeaderOrAuthTokenPassed)
 }

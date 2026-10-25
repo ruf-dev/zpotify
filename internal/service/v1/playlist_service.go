@@ -98,7 +98,7 @@ func (p *PlaylistService) Create(ctx context.Context, req domain.CreatePlaylistP
 			return nil
 		})
 	if err != nil {
-		return "", err
+		return "", rerrors.Wrap(err)
 	}
 
 	return playlistUuid, nil
@@ -461,7 +461,10 @@ func (p *PlaylistService) ChangeSongsOrder(ctx context.Context, params domain.Ch
 		return nil
 	})
 
-	return err
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+	return nil
 }
 
 func (p *PlaylistService) List(ctx context.Context, req domain.ListPlaylists) (domain.ListPlaylistsResult, error) {

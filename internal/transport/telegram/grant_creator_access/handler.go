@@ -34,7 +34,7 @@ func (h *Handler) Handle(in *model.MessageIn, out tgapi.Chat) error {
 	}
 
 	if len(in.Args) == 0 {
-		return rerrors.New("missing user id argument")
+		return rerrors.Wrap(errMissingUserIdArgument)
 	}
 
 	userId, err := strconv.ParseInt(in.Args[0], 10, 64)
@@ -52,7 +52,11 @@ func (h *Handler) Handle(in *model.MessageIn, out tgapi.Chat) error {
 		EditMessage(in.MessageID).
 		Build()
 
-	return out.SendMessage(msg)
+	err = out.SendMessage(msg)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+	return nil
 }
 
 func (h *Handler) GetCommand() string {

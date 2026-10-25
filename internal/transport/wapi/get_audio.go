@@ -117,13 +117,13 @@ func extractStartEnd(r *http.Request) (start, end int64, err error) {
 	if err != nil {
 		_, err = fmt.Sscanf(rangeHeader, "bytes=%d-", &start)
 		if err != nil {
-			return 0, 0, rerrors.New("invalid range", http.StatusRequestedRangeNotSatisfiable)
+			return 0, 0, rerrors.Wrap(errInvalidRange)
 		}
 		end = -1
 	}
 
 	if start > end && end != -1 {
-		return 0, 0, rerrors.New("invalid range", http.StatusRequestedRangeNotSatisfiable)
+		return 0, 0, rerrors.Wrap(errInvalidRange)
 	}
 
 	return start, end, nil

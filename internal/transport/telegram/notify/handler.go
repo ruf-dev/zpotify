@@ -59,7 +59,7 @@ func (h *Handler) Handle(in *model.MessageIn, out tgapi.Chat) error {
 
 	text := strings.TrimSpace(strings.TrimPrefix(in.Text, h.command))
 	if text == "" {
-		return rerrors.New("missing notification text: usage " + h.command + " <markdown text>")
+		return rerrors.Wrapf(errMissingNotificationText, "usage %s <markdown text>", h.command)
 	}
 
 	title, body := parseTitleAndBody(text)
@@ -80,7 +80,11 @@ func (h *Handler) Handle(in *model.MessageIn, out tgapi.Chat) error {
 		SetText(fmt.Sprintf("Notification %q sent to all users", title)).
 		Build()
 
-	return out.SendMessage(msg)
+	err = out.SendMessage(msg)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+	return nil
 }
 
 func (h *Handler) GetCommand() string {

@@ -10,6 +10,7 @@ import (
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"github.com/rs/zerolog/log"
+	"go.redsock.ru/rerrors"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/proto"
 )
@@ -156,7 +157,7 @@ func generateCSRFToken() (string, error) {
 
 	_, err := rand.Read(buf)
 	if err != nil {
-		return "", err
+		return "", rerrors.Wrap(err)
 	}
 
 	return hex.EncodeToString(buf), nil

@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"go.redsock.ru/rerrors"
-	"google.golang.org/grpc/codes"
 
 	"go.zpotify.ru/zpotify/internal/clients/telegram"
 	"go.zpotify.ru/zpotify/internal/domain"
@@ -98,5 +97,5 @@ func (s *Service) ResolveTelegramId(ctx context.Context, tgId int64) (int64, err
 }
 
 func (s *Service) ListAuthMethods(ctx context.Context) error {
-	return rerrors.New("not implemented", codes.Unimplemented)
+	return rerrors.Wrap(errNotImplemented)
 }

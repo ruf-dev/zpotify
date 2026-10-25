@@ -39,7 +39,11 @@ func (h *Handler) Handle(in *model.MessageIn, out tgapi.Chat) error {
 			Text:           responses.File().NotProvided(),
 			ReplyMessageId: int64(in.MessageID),
 		}
-		return out.SendMessage(mo)
+		err := out.SendMessage(mo)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+		return nil
 	}
 
 	if audio.Title == "" {
@@ -47,7 +51,11 @@ func (h *Handler) Handle(in *model.MessageIn, out tgapi.Chat) error {
 			Text:           responses.File().MustHaveTitle(),
 			ReplyMessageId: int64(in.MessageID),
 		}
-		return out.SendMessage(mo)
+		err := out.SendMessage(mo)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+		return nil
 	}
 
 	if audio.Performer == "" {
@@ -55,7 +63,11 @@ func (h *Handler) Handle(in *model.MessageIn, out tgapi.Chat) error {
 			Text:           responses.File().MustHavePerformer(),
 			ReplyMessageId: int64(in.MessageID),
 		}
-		return out.SendMessage(mo)
+		err := out.SendMessage(mo)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+		return nil
 	}
 
 	req := domain.AddAudio{
@@ -90,7 +102,11 @@ func (h *Handler) Handle(in *model.MessageIn, out tgapi.Chat) error {
 		msg.Text = "Error building response. We already working on it"
 	}
 
-	return out.SendMessage(msg)
+	err = out.SendMessage(msg)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+	return nil
 }
 
 func (h *Handler) GetCommand() string {

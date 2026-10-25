@@ -17,7 +17,7 @@ func ParseFLAC(r io.Reader) (AudioInfo, error) {
 		return AudioInfo{}, rerrors.Wrap(err, "error reading FLAC marker")
 	}
 	if string(marker) != "fLaC" {
-		return AudioInfo{}, rerrors.New("not a FLAC file")
+		return AudioInfo{}, rerrors.Wrap(errNotAFLACFile)
 	}
 
 	blockHeader := make([]byte, 4)
@@ -49,7 +49,7 @@ func ParseFLAC(r io.Reader) (AudioInfo, error) {
 			//   bits 108–143: total samples (36 bits)
 			sampleRate := int(data[10])<<12 | int(data[11])<<4 | int(data[12])>>4
 			if sampleRate == 0 {
-				return AudioInfo{}, rerrors.New("invalid FLAC sample rate")
+				return AudioInfo{}, rerrors.Wrap(errInvalidFLACSampleRate)
 			}
 
 			totalSamples := int64(data[13]&0x0F)<<32 |
@@ -78,5 +78,5 @@ func ParseFLAC(r io.Reader) (AudioInfo, error) {
 		}
 	}
 
-	return AudioInfo{}, rerrors.New("STREAMINFO block not found in FLAC file")
+	return AudioInfo{}, rerrors.Wrap(errSTREAMINFOBlockNotFoundInFLACFile)
 }

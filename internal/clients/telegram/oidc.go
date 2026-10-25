@@ -5,13 +5,13 @@ import (
 	"crypto/rsa"
 	"encoding/base64"
 	"encoding/json"
-	"fmt"
 	"math/big"
 	"net/http"
 	"strconv"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"go.redsock.ru/rerrors"
 	"go.redsock.ru/toolbox"
 
 	"go.zpotify.ru/zpotify/internal/utils"
@@ -53,12 +53,12 @@ func (t *telegramID) UnmarshalJSON(data []byte) error {
 	var asString string
 	err = json.Unmarshal(data, &asString)
 	if err != nil {
-		return fmt.Errorf("telegram id claim is neither a number nor a string: %w", err)
+		return rerrors.Wrap(err, "telegram id claim is neither a number nor a string")
 	}
 
 	parsed, err := strconv.ParseInt(asString, 10, 64)
 	if err != nil {
-		return fmt.Errorf("failed to parse telegram id claim %q: %w", asString, err)
+		return rerrors.Wrapf(err, "failed to parse telegram id claim %q", asString)
 	}
 
 	*t = telegramID(parsed)
@@ -78,7 +78,7 @@ func (c *TgClaims) UnmarshalJSON(data []byte) error {
 
 	err := json.Unmarshal(data, &aux)
 	if err != nil {
-		return fmt.Errorf("failed to unmarshal telegram claims: %w", err)
+		return rerrors.Wrap(err, "failed to unmarshal telegram claims")
 	}
 
 	c.Id = int64(aux.Id)
@@ -129,19 +129,19 @@ func NewTokenParser(jwksURL, issuer, audience string, httpClient *http.Client) T
 func (tp *TokenParser) ParseAndVerifyIdToken(idToken string) (TgClaims, error) {
 	token, err := jwt.ParseWithClaims(idToken, &TgClaims{}, tp.keyFunc)
 	if err != nil {
-		return TgClaims{}, fmt.Errorf("failed to parse token: %w", err)
+		return TgClaims{}, rerrors.Wrap(err, "failed to parse token")
 	}
 	if !token.Valid {
-		return TgClaims{}, fmt.Errorf("invalid token")
+		return TgClaims{}, errInvalidToken
 	}
 
 	claims, ok := token.Claims.(*TgClaims)
 	if !ok {
-		return TgClaims{}, fmt.Errorf("failed to extract claims")
+		return TgClaims{}, errFailedToExtractClaims
 	}
 
 	if tp.issuer != "" && claims.Issuer != tp.issuer {
-		return TgClaims{}, fmt.Errorf("invalid issuer: expected %s, got %s", tp.issuer, claims.Issuer)
+		return TgClaims{}, rerrors.Wrapf(errInvalidIssuer, "expected %s, got %s", tp.issuer, claims.Issuer)
 	}
 
 	if tp.audience != "" && claims.Audience != nil {
@@ -153,14 +153,14 @@ func (tp *TokenParser) ParseAndVerifyIdToken(idToken string) (TgClaims, error) {
 			}
 		}
 		if !audienceFound {
-			return TgClaims{}, fmt.Errorf("invalid audience: expected %s", tp.audience)
+			return TgClaims{}, rerrors.Wrapf(errInvalidAudience, "expected %s", tp.audience)
 		}
 	}
 
 	claims.Login = toolbox.Coalesce(claims.Name, claims.GivenName)
 
 	if claims.Id == 0 {
-		return *claims, fmt.Errorf("missing telegram id in claims")
+		return *claims, errMissingTelegramIdInClaims
 	}
 
 	return *claims, nil
@@ -170,19 +170,19 @@ func (tp *TokenParser) ParseAndVerifyIdToken(idToken string) (TgClaims, error) {
 func (tp *TokenParser) keyFunc(token *jwt.Token) (interface{}, error) {
 	// Verify signing algorithm
 	if _, ok := token.Method.(*jwt.SigningMethodRSA); !ok {
-		return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
+		return nil, rerrors.Wrapf(errUnexpectedSigningMethod, "%v", token.Header["alg"])
 	}
 
 	// Get kid from header
 	kid, ok := token.Header["kid"].(string)
 	if !ok {
-		return nil, fmt.Errorf("kid header not found")
+		return nil, errKidHeaderNotFound
 	}
 
 	// Fetch JWKS
 	jwks, err := tp.getJWKS()
 	if err != nil {
-		return nil, fmt.Errorf("failed to get JWKS: %w", err)
+		return nil, rerrors.Wrap(err, "failed to get JWKS")
 	}
 
 	// Find matching key
@@ -195,7 +195,7 @@ func (tp *TokenParser) keyFunc(token *jwt.Token) (interface{}, error) {
 	}
 
 	if jwk == nil {
-		return nil, fmt.Errorf("no key found for kid: %s", kid)
+		return nil, rerrors.Wrapf(errNoKeyForKid, "%s", kid)
 	}
 
 	// Convert JWK to RSA public key
@@ -212,19 +212,19 @@ func (tp *TokenParser) getJWKS() (*JWKSResponse, error) {
 	// Fetch JWKS
 	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, tp.jwksURL, nil)
 	if err != nil {
-		return nil, fmt.Errorf("failed to build JWKS request: %w", err)
+		return nil, rerrors.Wrap(err, "failed to build JWKS request")
 	}
 
 	resp, err := tp.httpClient.Do(req) //nolint:bodyclose // closed below via utils.CloseWithLog
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch JWKS: %w", err)
+		return nil, rerrors.Wrap(err, "failed to fetch JWKS")
 	}
 	defer utils.CloseWithLog(resp.Body, "telegram JWKS response body")
 
 	var jwks JWKSResponse
 	err = json.NewDecoder(resp.Body).Decode(&jwks)
 	if err != nil {
-		return nil, fmt.Errorf("failed to decode JWKS: %w", err)
+		return nil, rerrors.Wrap(err, "failed to decode JWKS")
 	}
 
 	// Cache for 24 hours
@@ -239,12 +239,12 @@ func (tp *TokenParser) jwkToRSAKey(jwk *JWK) (*rsa.PublicKey, error) {
 	// Decode modulus (n) and exponent (e) from base64
 	nBytes, err := base64.RawURLEncoding.DecodeString(jwk.N)
 	if err != nil {
-		return nil, fmt.Errorf("failed to decode modulus: %w", err)
+		return nil, rerrors.Wrap(err, "failed to decode modulus")
 	}
 
 	eBytes, err := base64.RawURLEncoding.DecodeString(jwk.E)
 	if err != nil {
-		return nil, fmt.Errorf("failed to decode exponent: %w", err)
+		return nil, rerrors.Wrap(err, "failed to decode exponent")
 	}
 
 	// Convert bytes to integers

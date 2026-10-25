@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 
+	"go.redsock.ru/rerrors"
 	"google.golang.org/grpc/metadata"
 )
 
@@ -47,7 +48,7 @@ func CookieValueFromRawHeader(rawCookieHeader, name string) (string, error) {
 
 	cookie, err := req.Cookie(name)
 	if err != nil {
-		return "", err
+		return "", rerrors.Wrap(err)
 	}
 
 	return cookie.Value, nil

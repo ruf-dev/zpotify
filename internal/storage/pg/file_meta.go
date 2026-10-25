@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"go.redsock.ru/rerrors"
 
 	"go.zpotify.ru/zpotify/internal/clients/sqldb"
 	"go.zpotify.ru/zpotify/internal/domain"
@@ -64,7 +65,7 @@ func (s *FileMetaStorage) Get(ctx context.Context, fileId int64) (file domain.Fi
 func (s *FileMetaStorage) GetBySongId(ctx context.Context, songId int32) (domain.FileMeta, error) {
 	fileDb, err := s.q.GetFileBySongId(ctx, int64(songId))
 	if err != nil {
-		return domain.FileMeta{}, err
+		return domain.FileMeta{}, rerrors.Wrap(err)
 	}
 
 	return toFileDomain(fileDb), nil

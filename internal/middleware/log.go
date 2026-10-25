@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"go.redsock.ru/rerrors"
 	"google.golang.org/grpc"
 
 	"go.zpotify.ru/zpotify/internal/log"
@@ -115,5 +116,9 @@ func (rw *loggingResponseWriter) Write(b []byte) (int, error) {
 	if rw.captureBody {
 		rw.body.Write(b)
 	}
-	return rw.ResponseWriter.Write(b)
+	written, err := rw.ResponseWriter.Write(b)
+	if err != nil {
+		return written, rerrors.Wrap(err)
+	}
+	return written, nil
 }

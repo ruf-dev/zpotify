@@ -1,6 +1,7 @@
 package audio_parsers
 
 import (
+	"errors"
 	"io"
 	"time"
 
@@ -26,7 +27,7 @@ func ParseAAC(r io.Reader) (AudioInfo, error) {
 	for {
 		_, err := io.ReadFull(cr, buf[:7])
 		if err != nil {
-			if err == io.EOF || err == io.ErrUnexpectedEOF {
+			if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
 				break
 			}
 			return AudioInfo{}, rerrors.Wrap(err, "error reading ADTS frame header")
@@ -34,7 +35,7 @@ func ParseAAC(r io.Reader) (AudioInfo, error) {
 
 		// ADTS syncword: first 12 bits must all be 1.
 		if buf[0] != 0xFF || (buf[1]&0xF0) != 0xF0 {
-			return AudioInfo{}, rerrors.New("invalid ADTS syncword")
+			return AudioInfo{}, rerrors.Wrap(errInvalidADTSSyncword)
 		}
 
 		// ADTS header layout (7 bytes without CRC):
@@ -57,7 +58,7 @@ func ParseAAC(r io.Reader) (AudioInfo, error) {
 
 		sfreqIdx := (buf[2] >> 2) & 0x0F
 		if int(sfreqIdx) >= len(adtsSampleRates) {
-			return AudioInfo{}, rerrors.New("invalid ADTS sampling frequency index")
+			return AudioInfo{}, rerrors.Wrap(errInvalidADTSSamplingFrequencyIndex)
 		}
 		if sampleRate == 0 {
 			sampleRate = adtsSampleRates[sfreqIdx]
@@ -69,12 +70,12 @@ func ParseAAC(r io.Reader) (AudioInfo, error) {
 
 		skipBytes := int64(frameLen - headerSize)
 		if skipBytes < 0 {
-			return AudioInfo{}, rerrors.New("invalid ADTS frame length")
+			return AudioInfo{}, rerrors.Wrap(errInvalidADTSFrameLength)
 		}
 		if skipBytes > 0 {
 			_, err = io.CopyN(io.Discard, cr, skipBytes)
 			if err != nil {
-				if err == io.EOF {
+				if errors.Is(err, io.EOF) {
 					break
 				}
 				return AudioInfo{}, rerrors.Wrap(err, "error skipping ADTS frame body")
@@ -83,7 +84,7 @@ func ParseAAC(r io.Reader) (AudioInfo, error) {
 	}
 
 	if sampleRate == 0 {
-		return AudioInfo{}, rerrors.New("no valid ADTS frames found")
+		return AudioInfo{}, rerrors.Wrap(errNoValidADTSFramesFound)
 	}
 
 	duration := time.Duration(totalSamples) * time.Second / time.Duration(sampleRate)

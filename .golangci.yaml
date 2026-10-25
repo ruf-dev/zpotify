@@ -34,6 +34,10 @@ linters:
               desc: "use go.zpotify.ru/zpotify/internal/log instead"
     exhaustive:
       default-signifies-exhaustive: true
+    forbidigo:
+      forbid:
+        - pattern: '^fmt\.Errorf$'
+          msg: "wrap with rerrors.Wrap or declare a named sentinel"
     govet:
       enable:
         - shadow
@@ -59,6 +63,7 @@ linters:
     - durationcheck
     - errcheck
     - errname
+    - errorlint
     - exhaustive
     - forbidigo
     - forcetypeassert
@@ -95,6 +100,7 @@ linters:
     - usetesting
     - wastedassign
     - whitespace
+    - wrapcheck
   exclusions:
     rules:
       - linters:

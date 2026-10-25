@@ -30,7 +30,7 @@ type TorrentClientConfig struct {
 func NewTorrentClient(cfg TorrentClientConfig) (*torrent.Client, error) {
 	downloadDir := cfg.DownloadDir
 	if downloadDir == "" {
-		return nil, rerrors.New("torrent download dir is not configured")
+		return nil, rerrors.Wrap(errTorrentDownloadDirIsNotConfigured)
 	}
 
 	err := os.MkdirAll(downloadDir, 0o755)
@@ -182,7 +182,7 @@ func selectedFilesOf(tor *torrent.Torrent) []*torrent.File {
 // download dir (a torrent's info name is attacker-controlled).
 func torrentScratchPath(downloadDir string, torrentName string) (string, error) {
 	if torrentName == "" {
-		return "", rerrors.New("torrent has no name")
+		return "", rerrors.Wrap(errTorrentHasNoName)
 	}
 
 	absDownloadDir, err := filepath.Abs(downloadDir)
@@ -198,11 +198,11 @@ func torrentScratchPath(downloadDir string, torrentName string) (string, error) 
 	}
 
 	if absCandidate != absDownloadDir && !strings.HasPrefix(absCandidate, absDownloadDir+string(filepath.Separator)) {
-		return "", rerrors.New("torrent name escapes the download dir")
+		return "", rerrors.Wrap(errTorrentNameEscapesTheDownloadDir)
 	}
 
 	if absCandidate == absDownloadDir {
-		return "", rerrors.New("torrent name resolves to the download dir itself")
+		return "", rerrors.Wrap(errTorrentNameResolvesToTheDownloadDirItself)
 	}
 
 	return absCandidate, nil
