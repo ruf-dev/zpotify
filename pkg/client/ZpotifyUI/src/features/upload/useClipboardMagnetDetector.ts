@@ -44,7 +44,7 @@ export function useClipboardMagnetDetector(onDetected: (magnet: DetectedMagnet) 
                         isEnabled,
                         canUpload,
                         permissionState,
-                        isDialogOpen: useDialog.getState().children !== null,
+                        isDialogOpen: useDialog.getState().layers.length > 0,
                         magnet,
                         seenInfoHashes,
                     });

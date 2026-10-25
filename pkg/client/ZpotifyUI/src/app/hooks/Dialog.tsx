@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import React from 'react';
 
 export interface DialogManager {
-    children: React.JSX.Element[] | null;
+    // Bottom to top: every layer stays mounted, only the last one is interactive.
+    layers: React.JSX.Element[][];
 
     IsClickOffClosesDialog: boolean;
 
@@ -10,13 +11,21 @@ export interface DialogManager {
 
     UnlockClosing(): void;
 
+    // Replaces the whole stack with a single layer.
     OpenDialog(...children: React.JSX.Element[]): void;
 
+    // Opens a layer above the current ones, keeping them mounted.
+    PushDialog(...children: React.JSX.Element[]): void;
+
+    // Removes the top layer regardless of the closing lock.
+    PopDialog(): void;
+
+    // User-initiated close: removes the top layer unless closing is locked.
     CloseDialog(): void;
 }
 
 export const useDialog = create<DialogManager>((set, get) => ({
-    children: null,
+    layers: [],
     IsClickOffClosesDialog: true,
 
     LockClosing() {
@@ -27,13 +36,21 @@ export const useDialog = create<DialogManager>((set, get) => ({
     },
 
     OpenDialog(...children: React.JSX.Element[]) {
-        set({ children: children });
+        set({ layers: [children] });
+    },
+
+    PushDialog(...children: React.JSX.Element[]) {
+        set({ layers: [...get().layers, children] });
+    },
+
+    PopDialog() {
+        set({ layers: get().layers.slice(0, -1) });
     },
 
     CloseDialog() {
-        const { IsClickOffClosesDialog } = get();
+        const { IsClickOffClosesDialog, PopDialog } = get();
         if (IsClickOffClosesDialog) {
-            set({ children: null });
+            PopDialog();
         }
     },
 }));

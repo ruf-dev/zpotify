@@ -1,4 +1,4 @@
-.DialogContainer {
+.DialogLayerContainer {
     position: fixed;
     top: 0;
     left: 0;
@@ -15,7 +15,7 @@
 }
 
 @media (orientation: portrait) {
-    .DialogContainer > * {
+    .DialogLayerContainer > * {
         max-width: 95vw;
     }
 }
