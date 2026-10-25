@@ -1,16 +1,16 @@
-# Graph Report - zpotify  (2026-10-20)
+# Graph Report - zpotify  (2026-10-25)
 
 ## Corpus Check
-- 1031 files · ~337,816 words
+- 1059 files · ~344,602 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 11372 nodes · 20861 edges · 1814 communities (663 shown, 1151 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 931 edges (avg confidence: 0.79)
+- 11570 nodes · 21290 edges · 1837 communities (689 shown, 1148 thin omitted)
+- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 934 edges (avg confidence: 0.79)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `675d6d19`
+- Built from commit: `8baf89b3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -537,6 +537,7 @@
 - Community 561
 - toArtist
 - Impl
+- RawMessage
 - Community 565
 - RawMessage
 - RawMessage
@@ -971,8 +972,20 @@
 - ShuffleButton.tsx
 - 200
 - default
+- FeatureFlagID
 - EditableText.tsx
+- NullSongTagKind
+- DiscardTorrentFile
+- GetPlaylist
 - $ref
+- ListStorages_Request
+- MarkNotificationRead
+- .SetDefaultStorage
+- .StartGoogleDriveAuth
+- .TestStorage
+- TorrentFileProgress
+- PlaylistToggleRow.tsx
+- next-version.sh
 - type
 - properties
 - schema
@@ -1610,14 +1623,14 @@
 - ZpotifyIdentity
 
 ## God Nodes (most connected - your core abstractions)
-1. `wrapPgErr()` - 103 edges
+1. `wrapPgErr()` - 104 edges
 2. `useToaster()` - 82 edges
-3. `useDialog` - 66 edges
+3. `useDialog` - 73 edges
 4. `contextWithPermissions()` - 62 edges
 5. `useUser` - 53 edges
 6. `Parse()` - 51 edges
 7. `file_zpotify_service_torrents_proto_rawDescGZIP()` - 50 edges
-8. `GetUserContext()` - 47 edges
+8. `GetUserContext()` - 48 edges
 9. `AudioPlayerImpl` - 46 edges
 10. `uploadPermissions()` - 43 edges
 
@@ -1628,10 +1641,10 @@
   moti.yaml → easyp.yaml
 - `main()` --calls--> `Fatal()`  [INFERRED]
   cmd/service/main.go → internal/log/log.go
+- `requireE2eDatabase()` --calls--> `Load()`  [INFERRED]
+  tests/e2e_isolation_test.go → internal/config/load.go
 - `stopSharedApp()` --calls--> `Warn()`  [INFERRED]
   tests/main_test.go → internal/log/log.go
-- `Swagger()` --calls--> `Fatal()`  [INFERRED]
-  pkg/docs/docs/docs.swagger_ui.go → internal/log/log.go
 
 ## Import Cycles
 - 3-file cycle: `pkg/client/ZpotifyUI/src/entities/artist/useLikedArtists.ts -> pkg/client/ZpotifyUI/src/shared/api/ArtistsService.ts -> pkg/client/ZpotifyUI/src/widgets/ArtistField/ArtistChipsField.tsx -> pkg/client/ZpotifyUI/src/entities/artist/useLikedArtists.ts`
@@ -1641,7 +1654,7 @@
 - **Verv Service Deployment Configuration Bundle** — verv_resources_yaml, verv_vervonomicon_yaml, verv_auth_yaml [INFERRED 0.95]
 - **OAuth Social Login Provider Icons Set (GitHub, Telegram, Google, Apple)** — pkg_web_zpotifyui_src_assets_icons_github, pkg_web_zpotifyui_src_assets_icons_telegram, pkg_web_zpotifyui_src_assets_icons_google, pkg_web_zpotifyui_src_assets_icons_apple [INFERRED 0.85]
 
-## Communities (1814 total, 1151 thin omitted)
+## Communities (1837 total, 1148 thin omitted)
 
 ### Community 0 - "Audio Parser & Core Infra"
 Cohesion: 0.07
@@ -1657,11 +1670,11 @@ Nodes (84): AddSongsToPlaylist_Request, AddSongsToPlaylist_Response, AddSongToPl
 
 ### Community 3 - "File Metadata Service"
 Cohesion: 0.07
-Nodes (59): _FileMetaAPI_BatchDeleteFiles_Handler(), _FileMetaAPI_CheckFilesByHashes_Handler(), _FileMetaAPI_CheckSongsByFileIds_Handler(), _FileMetaAPI_DeleteFile_Handler(), _FileMetaAPI_GetFile_Handler(), _FileMetaAPI_ListUploadedFiles_Handler(), BatchDeleteFiles_Request, BatchDeleteFiles_Response (+51 more)
+Nodes (64): _FileMetaAPI_BatchDeleteFiles_Handler(), _FileMetaAPI_CheckFilesByHashes_Handler(), _FileMetaAPI_CheckSongsByFileIds_Handler(), _FileMetaAPI_DeleteFile_Handler(), _FileMetaAPI_GetFile_Handler(), _FileMetaAPI_ListUploadedFiles_Handler(), _FileMetaAPI_SearchImageFiles_Handler(), BatchDeleteFiles_Request (+56 more)
 
 ### Community 4 - "Song Management Frontend"
 Cohesion: 0.04
-Nodes (56): InitReq, AuthAPI, AuthData, FileMetaAPI, initServiceWorker(), parseDuplicateTorrentJobId(), serviceError(), User (+48 more)
+Nodes (62): InitReq, Paging, AuthAPI, AuthData, Notification, NotificationAPI, DialogManager, initServiceWorker() (+54 more)
 
 ### Community 5 - "Frontend API Auth Layer"
 Cohesion: 0.08
@@ -1669,15 +1682,15 @@ Nodes (27): Handler, Audio, auth, Handler, Context, Responses, LangFromCtx(), La
 
 ### Community 6 - "Auth UI Components"
 Cohesion: 0.09
-Nodes (18): Context, Tx, AudioParsePayload, FeatureFlagsStorage, FileMetaStorage, HomeStorage, Job, NotificationStorage (+10 more)
+Nodes (22): Handler, Context, FileMetaStorage, New(), Tx, AudioParsePayload, BinaryFileStorage, FeatureFlagsStorage (+14 more)
 
 ### Community 7 - "Artists Proto Types"
 Cohesion: 0.15
 Nodes (3): ArtistBase, CreateArtist_Response, ListArtist_Response
 
 ### Community 8 - "Add Track Modal"
-Cohesion: 0.10
-Nodes (12): UpdateArtistParams, AlbumTag, Artist, Context, CreatePlaylistParams, ListPlaylists, ListSongs, Playlist (+4 more)
+Cohesion: 0.09
+Nodes (14): AlbumTag, Context, CreatePlaylistParams, ListPlaylists, ListSongs, NullString, Playlist, PlaylistSong (+6 more)
 
 ### Community 12 - "Artists gRPC Service"
 Cohesion: 0.07
@@ -1688,20 +1701,20 @@ Cohesion: 0.08
 Nodes (39): ClientConnInterface, Context, GetUserSettings_Request, GetUserSettings_Response, Me_Request, Me_Response, ServiceRegistrar, UnaryServerInterceptor (+31 more)
 
 ### Community 14 - "Auth gRPC Service"
-Cohesion: 0.14
-Nodes (19): _AuthAPI_Auth_Handler(), _AuthAPI_GetAuthMethods_Handler(), _AuthAPI_Logout_Handler(), _AuthAPI_RefreshToken_Handler(), Auth_Request, Auth_Response, ClientConnInterface, Context (+11 more)
+Cohesion: 0.05
+Nodes (68): AuthAPI_AuthAsyncClient, AuthData, AuthViaAsync_Request, AuthViaAsync_Response, _AuthAPI_Auth_Handler(), _AuthAPI_AuthAsync_Handler(), _AuthAPI_GetAuthMethods_Handler(), _AuthAPI_Logout_Handler() (+60 more)
 
 ### Community 15 - "Home Page Service"
-Cohesion: 0.04
-Nodes (54): SongAPI, CheckIcon(), RetryAllIcon(), EditTrackDialog(), MetaDialog(), MetaDialogProps, AddTrackDialog, MultitrackUploadModal() (+46 more)
+Cohesion: 0.03
+Nodes (80): SongAPI, GripIcon(), RetryAllIcon(), AddTrackDialog(), AddTrackDialogProps, BACK_STEPS, ModalStep, SCREENS (+72 more)
 
 ### Community 16 - "Album Page UI"
-Cohesion: 0.05
-Nodes (40): AlbumTag, PlaylistChip, AddSongsToPlaylist, AddSongsToPlaylistRequest, AddSongsToPlaylistResponse, AddSongToPlaylist, AddSongToPlaylistRequest, AddSongToPlaylistResponse (+32 more)
+Cohesion: 0.02
+Nodes (94): AlbumTag, PlaylistChip, FeedDay, GetFeed, GetFeedRequest, GetFeedResponse, HomeAPI, AddSongsToPlaylist (+86 more)
 
 ### Community 17 - "Playlist Service & Proto"
-Cohesion: 0.16
-Nodes (10): DownloadIcon(), HomeIcon(), NavSearchIcon(), StorageIcon(), UploadsIcon(), TorrentCard(), TorrentCardProps, getNavIcon() (+2 more)
+Cohesion: 0.24
+Nodes (7): HomeIcon(), NavSearchIcon(), StorageIcon(), UploadsIcon(), getNavIcon(), NavItem(), NavItemProps
 
 ### Community 18 - "API Gateway gRPC"
 Cohesion: 0.07
@@ -1712,12 +1725,12 @@ Cohesion: 0.15
 Nodes (14): GetLocaleOrDefault(), Locale, MessageIn, ParseLangFromChatMessage(), defaultUiSettings(), Context, Storage, User (+6 more)
 
 ### Community 21 - "API Service Swagger (docs)"
-Cohesion: 0.04
-Nodes (50): GetUserSettings, GetUserSettingsRequest, GetUserSettingsResponse, Me, MeRequest, MeResponse, UserAPI, UserData (+42 more)
+Cohesion: 0.03
+Nodes (71): TorrentJob, Absent, BaseHomePageSegment, HomePageSegment, HomePageSegmentFeedSegment, HomePageSegmentLibrarySegment, HomePageSegmentManagement, HomePageSegmentPlaylistSegment (+63 more)
 
 ### Community 23 - "SQLC File Meta Models"
-Cohesion: 0.24
-Nodes (11): ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1, SongBaseViewV2, SongSearchViewV1 (+3 more)
+Cohesion: 0.23
+Nodes (12): ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1, SongBaseViewV2, SongFeedViewV1 (+4 more)
 
 ### Community 24 - "File Meta SQL Queries"
 Cohesion: 0.07
@@ -1728,20 +1741,20 @@ Cohesion: 0.07
 Nodes (64): ClientConnInterface, Context, CreateStorage_Request, CreateStorage_Response, DeleteStorage_Request, DeleteStorage_Response, ListStorages_Request, ListStorages_Response (+56 more)
 
 ### Community 26 - "SQLC Songs Models"
-Cohesion: 0.20
-Nodes (16): clearAuthCookies(), CookieForwardResponseOption(), expireCookie(), generateCSRFToken(), Context, MD, Message, ResponseWriter (+8 more)
+Cohesion: 0.10
+Nodes (28): CookieToMetadataAnnotator(), CookieValueFromRawHeader(), Context, MD, Request, clearAuthCookies(), CookieForwardResponseOption(), expireCookie() (+20 more)
 
 ### Community 27 - "Playlist Swagger Docs"
-Cohesion: 0.24
-Nodes (11): NullString, Time, ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1 (+3 more)
+Cohesion: 0.16
+Nodes (19): NullString, NullTime, RawMessage, Time, IdentityTelegram, Job, Notification, NotificationRecipient (+11 more)
 
 ### Community 28 - "Localization & Transport"
 Cohesion: 0.12
-Nodes (54): WithUserContext(), UserPermissions, uploadPermissions(), torrentScratchPath(), T, TorrentDownloadStatus, TorrentService, newFakeBroadcaster() (+46 more)
+Nodes (53): UserPermissions, uploadPermissions(), torrentScratchPath(), T, TorrentDownloadStatus, TorrentService, newFakeBroadcaster(), newFakeTorrentDownloadStorage() (+45 more)
 
 ### Community 30 - "Audio Info Parser"
-Cohesion: 0.05
-Nodes (37): AudioInfo, Closable, Reader, ParseAAC(), Duration, Reader, Parse(), Reader (+29 more)
+Cohesion: 0.11
+Nodes (20): Closable, Reader, Parse(), AlbumTag, Context, CreatePlaylistParams, DB, ListPlaylists (+12 more)
 
 ### Community 31 - "Frontend Assets & Animations"
 Cohesion: 0.06
@@ -1756,16 +1769,16 @@ Cohesion: 0.37
 Nodes (17): T, TorrentDownload, newTestTorrentDownload(), newTorrentDownloadsTestStore(), Test_TorrentDownloadsStorage_Add_IsPrivateRoundTrip(), Test_TorrentDownloadsStorage_Add_NilTrackersBecomeEmptySlice(), Test_TorrentDownloadsStorage_Add_TrackersRoundTrip(), TestTorrentDownloadsStorage_Add_UniqueUserInfoHash() (+9 more)
 
 ### Community 34 - "Song Storage Layer"
-Cohesion: 0.14
-Nodes (17): Context, DB, NullString, Querier, Song, SongBase, SongBaseViewV2, SongTag (+9 more)
+Cohesion: 0.12
+Nodes (16): Context, DB, NullString, Querier, Song, SongBase, SongBaseViewV2, SongTag (+8 more)
 
 ### Community 35 - "Audio File Proto Types"
 Cohesion: 0.09
 Nodes (11): file_zpotify_service_api_proto_init(), file_zpotify_service_api_proto_rawDescGZIP(), Message, MessageState, SizeCache, Timestamp, UnknownFields, init() (+3 more)
 
 ### Community 36 - "Add Audio Domain"
-Cohesion: 0.14
-Nodes (13): FileMeta, File, UUID, Context, DB, File, FilesMetum, Querier (+5 more)
+Cohesion: 0.11
+Nodes (18): FileMeta, File, UUID, escapeLike(), Context, DB, File, FilesMetum (+10 more)
 
 ### Community 40 - "User Swagger (docs)"
 Cohesion: 0.09
@@ -1780,11 +1793,11 @@ Cohesion: 0.18
 Nodes (12): LocalContentStorage, Context, ReadCloser, Reader, NewLocalContentStorage(), copyFileAtomic(), NewLocalStorageProvider(), removeTempFile() (+4 more)
 
 ### Community 45 - "Telegram Auth Service"
-Cohesion: 0.15
-Nodes (16): TorrentFileEntry, ChevronRightIcon(), FolderIcon(), FolderIconProps, FolderGroupHeader(), FolderGroupHeaderProps, PendingFolderNode(), PendingFolderNodeProps (+8 more)
+Cohesion: 0.19
+Nodes (14): TorrentFileEntry, PendingFolderNode(), PendingFolderNodeProps, TorrentFileRowProps, TorrentFolderNode(), TorrentFolderNodeProps, folderContentsLabel(), folderSelectionState (+6 more)
 
 ### Community 47 - "Artists Storage"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (13): FeatureFlagsStorage, FileMetaStorage, HomeStorage, NotificationStorage, PlaylistStorage, SearchHistoryStorage, SessionStorage, StoragesStorage (+5 more)
 
 ### Community 48 - "Webhook/Hook Handler"
@@ -1800,8 +1813,8 @@ Cohesion: 0.19
 Nodes (26): Time, encodeTorrentSearchResultId(), URL, magnetUriOfInfoHash(), parseMagnetSource(), parseProxySource(), parseTorrentSearchResultId(), proxyTorrentSearchResultId() (+18 more)
 
 ### Community 51 - "API Song Swagger (pkg)"
-Cohesion: 0.18
-Nodes (16): TorrentFileKind, buildTorrentFileTree(), byNameNatural(), byPathNatural(), collectFolderPaths(), collectNodePaths(), hasSingleSharedRoot(), orderNode() (+8 more)
+Cohesion: 0.27
+Nodes (12): buildTorrentFileTree(), byNameNatural(), byPathNatural(), collectFolderPaths(), collectNodePaths(), hasSingleSharedRoot(), orderNode(), sortFolders() (+4 more)
 
 ### Community 52 - "Frontend TypeScript Config"
 Cohesion: 0.08
@@ -1812,28 +1825,28 @@ Cohesion: 0.07
 Nodes (28): devDependencies, eslint, eslint-config-prettier, eslint-import-resolver-typescript, @eslint/js, eslint-plugin-import, eslint-plugin-prettier, eslint-plugin-react (+20 more)
 
 ### Community 54 - "Proto Boolean Types"
-Cohesion: 0.05
-Nodes (55): SongFile, TrashIcon(), Checkbox(), CheckboxProps, FileItem(), FileItemProps, TorrentFileRow(), ParsedSongFilePath (+47 more)
+Cohesion: 0.09
+Nodes (14): SegmentTabBarProps, Tab, HomePage(), ISettingsService, parseHomePageSegment(), SettingsService, toHomeSegments(), FeedSegmentInfo (+6 more)
 
 ### Community 55 - "User Storage"
 Cohesion: 0.11
 Nodes (16): ZpotifyIdentity, Context, DB, FeatureFlag, Tx, NewFeatureFlagsStorage(), Context, DB (+8 more)
 
 ### Community 56 - "Custom App Init"
-Cohesion: 0.12
-Nodes (23): AddAudio, ContainerPlaylist, CreateSong, File, FoundFileByHash, FoundSongByFileId, ListSongs, ListSongsFilters (+15 more)
+Cohesion: 0.10
+Nodes (26): AddAudio, ContainerPlaylist, CreateSong, File, FoundFileByHash, FoundSongByFileId, ImageFile, ImageFileScope (+18 more)
 
 ### Community 57 - "Auth Proto Types"
 Cohesion: 0.12
 Nodes (7): MessageState, SizeCache, UnknownFields, Auth, AuthViaAsync_Request, GetAuthMethods, GetAuthMethods_Request
 
 ### Community 58 - "Auth Service Core"
-Cohesion: 0.18
-Nodes (9): Artist, Context, FileMetaStorage, PlaylistStorage, Storage, NewArtistsService(), Tx, JobStorage (+1 more)
+Cohesion: 0.19
+Nodes (8): Artist, Context, FileMetaStorage, PlaylistStorage, Storage, NewArtistsService(), ArtistStorage, ArtistsService
 
 ### Community 59 - "Add Song to Playlist"
-Cohesion: 0.11
-Nodes (21): GetUserContext(), Context, UserPermissions, buildVersionedCoverPath(), AddSongsToPlaylist, AddSongToPlaylist, AlbumTag, Context (+13 more)
+Cohesion: 0.10
+Nodes (23): ChangeSongsOrderParams, DeleteSongFromPlaylist, GetUserContext(), buildVersionedCoverPath(), AddSongsToPlaylist, AddSongToPlaylist, AlbumTag, Context (+15 more)
 
 ### Community 63 - "Frontend Fetch Proto TS"
 Cohesion: 0.11
@@ -1844,20 +1857,20 @@ Cohesion: 0.18
 Nodes (10): Context, Notification, Queries, NullTime, Time, ConsentNotificationParams, CreateNotificationParams, ListNotificationsForUserParams (+2 more)
 
 ### Community 65 - "Song Service Business Logic"
-Cohesion: 0.10
-Nodes (24): IFeedService, getInitialMatches(), MediaQueryListStub, useIsMobile(), FeedArtistChip(), choosePlaylistComponent(), FeedDayGroup(), feedItemTransition (+16 more)
+Cohesion: 0.08
+Nodes (25): HeartIcon(), HeartIconProps, PlaylistListRefreshState, usePlaylistListRefresh, PlaylistRow(), PlaylistRowData, PlaylistRowProps, PlaylistRowSkeleton() (+17 more)
 
 ### Community 66 - "Auth Swagger (pkg)"
-Cohesion: 0.11
-Nodes (11): ListFileMeta, Context, File, FileMetaStorage, Mutex, ReadCloser, Reader, Tx (+3 more)
+Cohesion: 0.10
+Nodes (13): ListFileMeta, Context, File, FileMetaStorage, ImageFile, Mutex, ReadCloser, Reader (+5 more)
 
 ### Community 67 - "Artists Service Frontend"
 Cohesion: 0.11
 Nodes (24): ArtistBase, Context, Playlist, Search_AlbumResult, Impl, Search_ArtistResult, Search_ContainerPlaylist, Search_PlaylistResult (+16 more)
 
 ### Community 69 - "Auth Middleware/Interceptor"
-Cohesion: 0.15
-Nodes (33): ClientConfig, Hash, Duration, T, TorrentService, hasTorrent(), newLocalClient(), newLocalClientConfig() (+25 more)
+Cohesion: 0.28
+Nodes (19): ClientConfig, Hash, Duration, T, TorrentService, hasTorrent(), newLocalClient(), newLocalClientConfig() (+11 more)
 
 ### Community 70 - "Async PG Queue Provider"
 Cohesion: 0.16
@@ -1868,16 +1881,16 @@ Cohesion: 0.11
 Nodes (9): ChosenInlineResultHandler, CommandHandler, InlineQueryHandler, Handler, Message, Once, NewNoopBot(), MessageOut (+1 more)
 
 ### Community 74 - "User Service Business Logic"
-Cohesion: 0.11
-Nodes (16): Paging, Notification, NotificationAPI, DialogManager, BellIcon(), BellIconProps, NotificationDialog(), NotificationDialogProps (+8 more)
+Cohesion: 0.09
+Nodes (21): Absent, AddTorrentMagnet, AddTorrentSearchResult, BaseAddTorrentMagnetResponse, BaseAddTorrentSearchResultResponse, CancelTorrentJob, DeleteTorrentJob, DiscardTorrentFile (+13 more)
 
 ### Community 75 - "Jobs Storage"
-Cohesion: 0.08
-Nodes (43): fakeDrive, fakeFile, fileList, fileMetadata, fileRef, Storage, AuthCodeUrl(), closeResponse() (+35 more)
+Cohesion: 0.23
+Nodes (8): Storage, closeResponse(), Context, Mutex, ReadCloser, Reader, Response, Token
 
 ### Community 76 - "Session Garbage Collection"
-Cohesion: 0.16
-Nodes (12): Context, DB, Null, Querier, TorrentDownload, TorrentDownloadStatus, TorrentFileProgress, Tx (+4 more)
+Cohesion: 0.19
+Nodes (11): Context, DB, Null, Querier, TorrentDownload, TorrentDownloadStatus, TorrentFileProgress, NewTorrentDownloadsStorage() (+3 more)
 
 ### Community 77 - "Files Swagger (docs)"
 Cohesion: 0.10
@@ -1892,32 +1905,32 @@ Cohesion: 0.12
 Nodes (3): Paging, ListPlaylists_Request, ListSongs_Request
 
 ### Community 83 - "Storage Interface"
-Cohesion: 0.19
-Nodes (28): contextWithPermissions(), Context, T, UserPermissions, newArtistPageFakeArtist(), TestArtistsService_GetArtistPage_ListsFeaturesAsFeaturedSongs(), TestArtistsService_GetArtistPage_PropagatesAlbumCoverFilePath(), TestArtistsService_GetArtistPage_SetsCanEditFromUserPermissions() (+20 more)
+Cohesion: 0.39
+Nodes (15): T, TorrentService, newPendingUploadTestService(), TestTorrentService_GetTorrentFile_DoesNotConsumeEntry(), TestTorrentService_GetTorrentFile_ExpiredNotFound(), TestTorrentService_GetTorrentFile_RequiresAuthentication(), TestTorrentService_GetTorrentFile_ReturnsCachedEntry(), TestTorrentService_GetTorrentFile_UnknownHandleNotFound() (+7 more)
 
 ### Community 85 - "Auth Service Swagger (docs)"
-Cohesion: 0.12
-Nodes (21): SearchIcon(), SearchHistoryState, useSearchHistory, SearchQueryState, useSearchQuery, ArtistCard(), ArtistCardProps, EmptyState() (+13 more)
+Cohesion: 0.21
+Nodes (12): SearchIcon(), SearchHistoryState, useSearchHistory, SearchQueryState, useSearchQuery, MobileSearchInput(), SearchHistoryEntry, HeaderSearchInput() (+4 more)
 
 ### Community 86 - "Playlist Swagger (docs extra2)"
-Cohesion: 0.09
-Nodes (22): ArtistsBase, ListArtists, Time, Artist, Context, DB, Querier, SelectBuilder (+14 more)
+Cohesion: 0.14
+Nodes (10): ListArtists, Artist, Context, DB, Querier, SelectBuilder, Tx, NewArtistsStorage() (+2 more)
 
 ### Community 87 - "API Swagger Extended (pkg2)"
-Cohesion: 0.04
-Nodes (49): TorrentSearchResult, DashedRingIcon(), DashedRingIconProps, AddTrackContext, AddTrackDialog(), AddTrackDialogProps, BACK_STEPS, ModalStep (+41 more)
+Cohesion: 0.08
+Nodes (21): DashedRingIcon(), DashedRingIconProps, PlayTriangleIcon(), SpinnerIcon(), DragOverDecoration(), DropZoneText(), DropZoneTextProps, IdleDecoration() (+13 more)
 
 ### Community 88 - "Auth Service Swagger (pkg)"
-Cohesion: 0.11
-Nodes (18): CreateSong, SongsList, Group, Context, FileMetaStorage, ListSongs, PlaylistStorage, ReadCloser (+10 more)
+Cohesion: 0.12
+Nodes (16): CreateSong, SongsList, Group, Context, FileMetaStorage, ListSongs, PlaylistStorage, ReadCloser (+8 more)
 
 ### Community 89 - "Auth Swagger (pkg2)"
 Cohesion: 0.21
 Nodes (11): Context, DB, NullString, Querier, SearchHistory, SearchHistoryEntry, Tx, NewSearchHistoryStorage() (+3 more)
 
 ### Community 91 - "Playlist Swagger (pkg)"
-Cohesion: 0.06
-Nodes (30): Absent, AddTorrentMagnet, AddTorrentSearchResult, AddTorrentSearchResultRequest, AddTorrentSearchResultResponse, BaseAddTorrentMagnetResponse, BaseAddTorrentSearchResultResponse, CancelTorrentJob (+22 more)
+Cohesion: 0.03
+Nodes (50): NotifyStreamEntityArrival, AddTorrentMagnetRequest, AddTorrentMagnetResponse, AddTorrentSearchResultRequest, AddTorrentSearchResultResponse, CancelTorrentJobRequest, CancelTorrentJobResponse, DeleteTorrentJobRequest (+42 more)
 
 ### Community 92 - "Log Pass Auth"
 Cohesion: 0.11
@@ -1940,8 +1953,8 @@ Cohesion: 0.14
 Nodes (15): Context, NullString, RawMessage, Queries, TorrentDownload, TorrentDownloadStatus, DeleteTorrentDownloadParams, GetTorrentDownloadByIDParams (+7 more)
 
 ### Community 98 - "Artists Storage Layer"
-Cohesion: 0.12
-Nodes (17): Closer, Context, File, ReadCloser, NewTgApiClient(), Context, DB, Playlist (+9 more)
+Cohesion: 0.18
+Nodes (11): Closer, Context, DB, Playlist, PlaylistStorage, Querier, Time, Tx (+3 more)
 
 ### Community 99 - "API Service Swagger (docs extra)"
 Cohesion: 0.14
@@ -1949,19 +1962,19 @@ Nodes (15): b64, b64Encode(), fetchStreamingRequest(), FlattenedRequestPayload, 
 
 ### Community 101 - "Docs Swaggers Zpotify"
 Cohesion: 0.16
-Nodes (11): Context, DB, Locale, Querier, Tx, UserPermission, UserPermissions, NewUserStorage() (+3 more)
+Nodes (13): UserBaseInfo, Null, Context, DB, Locale, Querier, Tx, UserPermission (+5 more)
 
 ### Community 102 - "Docs Swaggers Zpotify"
-Cohesion: 0.24
-Nodes (11): NullString, Time, ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1 (+3 more)
+Cohesion: 0.16
+Nodes (19): NullString, NullTime, RawMessage, Time, IdentityTelegram, Job, Notification, NotificationRecipient (+11 more)
 
 ### Community 104 - "Docs Swaggers Zpotify"
 Cohesion: 0.12
 Nodes (25): AdminNotifier, Service, Context, Duration, PlaylistStorage, SessionStorage, Storage, TelegramIdentityStorage (+17 more)
 
 ### Community 107 - "Swaggers Zpotify Service"
-Cohesion: 0.17
-Nodes (10): Context, Mutex, Null, TorrentDownload, TorrentDownloadStatus, TorrentFileProgress, Tx, fakeTorrentStorage (+2 more)
+Cohesion: 0.19
+Nodes (8): Context, Mutex, Null, TorrentDownload, TorrentDownloadStatus, Tx, fakeTorrentStorage, recordingImporter
 
 ### Community 109 - "SongAPI"
 Cohesion: 0.12
@@ -1984,8 +1997,8 @@ Cohesion: 0.17
 Nodes (6): MessageState, SizeCache, UnknownFields, GetUserSettings, GetUserSettings_Request, Me
 
 ### Community 116 - "Auth Api Impl"
-Cohesion: 0.14
-Nodes (11): AuthData, Impl, Auth_Request, Auth_Response, Context, UserSession, toAuthData(), Impl (+3 more)
+Cohesion: 0.24
+Nodes (12): apiClient, ImageFileScope, SearchImageFiles_Request, SearchImageFiles_Response, Suite, T, apiClient, imageIdsOf() (+4 more)
 
 ### Community 117 - "Generated Createfileparams"
 Cohesion: 0.21
@@ -2000,44 +2013,44 @@ Cohesion: 0.21
 Nodes (7): Context, DB, Notification, Querier, Tx, NewNotificationStorage(), NotificationStorage
 
 ### Community 123 - ".GetFile"
-Cohesion: 0.13
-Nodes (14): AppConfig, AppInfo, Config, DataSourcesConfig, EnvironmentConfig, ServersConfig, Postgres, Init() (+6 more)
+Cohesion: 0.14
+Nodes (13): AppConfig, AppInfo, Config, DataSourcesConfig, EnvironmentConfig, ServersConfig, Postgres, Init() (+5 more)
 
 ### Community 124 - "Docs Swaggers Zpotify"
-Cohesion: 0.12
-Nodes (13): Chattable, TgApi, NewAdminNotifier(), Bot, New(), Reader, TgApi, NewTrackSender() (+5 more)
+Cohesion: 0.21
+Nodes (7): Chattable, Reader, TgApi, NewTrackSender(), TrackAudio, TrackSender, fakeTelegramSender
 
 ### Community 129 - "Transport Playlist Api"
 Cohesion: 0.06
 Nodes (46): AddTorrentMagnet_Request, AddTorrentMagnet_Response, AddTorrentSearchResult_Request, AddTorrentSearchResult_Response, CancelTorrentJob_Request, CancelTorrentJob_Response, ClientConnInterface, Context (+38 more)
 
 ### Community 130 - "Cmd Service Main"
-Cohesion: 0.07
-Nodes (30): Context, ResponseWriter, unwrapError(), Request, ResponseWriter, Server, imageMIMEType(), AudioService (+22 more)
+Cohesion: 0.11
+Nodes (17): Context, ResponseWriter, unwrapError(), Request, ResponseWriter, Server, Reader, Request (+9 more)
 
 ### Community 131 - "App Custom"
-Cohesion: 0.08
-Nodes (18): Custom, Pool, Task, Task, Worker, Impl, App, Context (+10 more)
+Cohesion: 0.10
+Nodes (14): Custom, Pool, Task, Task, Worker, Impl, Bool, Context (+6 more)
 
 ### Community 132 - "Module 132"
 Cohesion: 0.18
 Nodes (10): FS, Handler, Request, ResponseWriter, NewHandler(), HandlerFunc, Swagger(), HandlerFunc (+2 more)
 
 ### Community 135 - "Domain Addsongtoplaylist"
-Cohesion: 0.14
-Nodes (15): ImportedFile, TorrentFileStatusRow(), TorrentFileStatusRowProps, TorrentFolderStatusNode(), TorrentFolderStatusNodeProps, TorrentFileStatusList(), TorrentFileStatusListProps, buildTorrentFileTree() (+7 more)
+Cohesion: 0.18
+Nodes (12): ImportedFile, TorrentFileStatusRow(), TorrentFileStatusRowProps, TorrentFolderStatusNode(), TorrentFolderStatusNodeProps, TorrentFileStatusList(), TorrentFileStatusListProps, buildTorrentFileTree() (+4 more)
 
 ### Community 136 - "Foundfilebyhash"
-Cohesion: 0.06
-Nodes (47): DragHandleIcon(), UploadArrowSmallIcon(), UploadDoneIcon(), UploadErrorIcon(), EditableTitleProps, TODO: switch to chures Input once it supports ref/onKeyDown, BatchUploadSection(), BatchUploadSectionProps (+39 more)
+Cohesion: 0.04
+Nodes (85): SongFile, DragHandleIcon(), MusicFileIcon(), MusicFileIconProps, TrashIcon(), UploadArrowSmallIcon(), UploadDoneIcon(), UploadErrorIcon() (+77 more)
 
 ### Community 137 - "Service Service Artistsservice"
-Cohesion: 0.06
-Nodes (31): ArtistsService, AudioService, AuthService, FeatureFlagsService, FileService, HomeService, MediaService, NotificationService (+23 more)
+Cohesion: 0.05
+Nodes (34): AdminNotifier, ArtistsService, AudioService, AuthService, FeatureFlagsService, FileService, HomeService, MediaService (+26 more)
 
 ### Community 139 - "Storage Identity Telegram"
-Cohesion: 0.30
-Nodes (6): Context, Notification, NotificationStorage, Storage, NewNotificationService(), NotificationService
+Cohesion: 0.20
+Nodes (9): Context, Notification, NotificationStorage, Storage, NewNotificationService(), DB, New(), TxManager (+1 more)
 
 ### Community 140 - "Transport User Api"
 Cohesion: 0.24
@@ -2049,15 +2062,15 @@ Nodes (12): ChosenInlineResultIn, Handler, InlineMessageEditor, InlineQueryIn, c
 
 ### Community 142 - "FilesCache"
 Cohesion: 0.17
-Nodes (6): MessageState, SizeCache, UnknownFields, ConsentNotification, GetNotificationSummary_Request, MarkNotificationRead
+Nodes (6): MessageState, SizeCache, UnknownFields, ConsentNotification, ConsentNotification_Response, GetNotificationSummary
 
 ### Community 144 - "zpotify_common.pb.ts"
 Cohesion: 0.14
 Nodes (18): Handler, Context, UUID, New(), resolveStorageId(), Context, FileMetaStorage, ReadCloser (+10 more)
 
 ### Community 145 - "PlayerBarSegment.tsx"
-Cohesion: 0.23
-Nodes (9): Context, SearchHistoryEntry, SearchHistoryStorage, Storage, NewSearchHistoryService(), DB, New(), TxManager (+1 more)
+Cohesion: 0.35
+Nodes (6): Context, SearchHistoryEntry, SearchHistoryStorage, Storage, NewSearchHistoryService(), SearchHistoryService
 
 ### Community 146 - "Docs Swaggers Zpotify"
 Cohesion: 0.28
@@ -2072,8 +2085,8 @@ Cohesion: 0.08
 Nodes (28): ClipboardAccessButton(), ClipboardAccessButtonProps, renderButton(), MagnetLinkField(), MagnetLinkFieldProps, TorrentSearchForm(), TorrentSearchFormProps, clipboardPermissionState() (+20 more)
 
 ### Community 152 - "InfoControls.tsx"
-Cohesion: 0.20
-Nodes (13): S3StorageTestSuite, createGarageBucket(), CreateStorage_Request, DeleteStorage_Request, ListStorages_Request, TestStorage_Request, newCreateS3StorageRequest(), newDeleteStorageRequest() (+5 more)
+Cohesion: 0.17
+Nodes (16): S3StorageTestSuite, songFixture, createGarageBucket(), CreateStorage_Request, DeleteStorage_Request, ListStorages_Request, TestStorage_Request, UUID (+8 more)
 
 ### Community 154 - "Storage Generated Songs"
 Cohesion: 0.06
@@ -2108,20 +2121,20 @@ Cohesion: 0.17
 Nodes (27): countingReader, MP3Info, FrameChannelMode, findM4AMvhdDuration(), findM4AMvhdInMoov(), Duration, Reader, ParseM4A() (+19 more)
 
 ### Community 167 - "Swaggers Zpotify Api"
-Cohesion: 0.12
-Nodes (22): AlbumVersionKind, AddSongsToPlaylist, AddSongToPlaylist, AlbumTag, ChangeSongsOrderParams, CreatePlaylistParams, DeleteSongFromPlaylist, ListPlaylists (+14 more)
+Cohesion: 0.13
+Nodes (20): AlbumVersionKind, AddSongsToPlaylist, AddSongToPlaylist, AlbumTag, CreatePlaylistParams, ListPlaylists, ListPlaylistsResult, Playlist (+12 more)
 
 ### Community 169 - "SongBase"
-Cohesion: 0.09
-Nodes (27): FILTER_LABELS, FilterChipsProps, FilterKey, navigateSpy, playSpy, recordFindingSpy, setSongInfoSpy, visibleTracks (+19 more)
+Cohesion: 0.13
+Nodes (21): SearchFilters, SearchRequest, SearchResponse, FILTER_LABELS, FilterChipsProps, FilterKey, Props, EMPTY_RESPONSE (+13 more)
 
 ### Community 172 - "Swaggers Zpotify Service"
-Cohesion: 0.13
-Nodes (15): CMux, Context, Listener, ServeMux, ServerOption, newGrpcServer(), Bool, Context (+7 more)
+Cohesion: 0.11
+Nodes (16): CMux, WithContext(), Context, Listener, ServeMux, ServerOption, newGrpcServer(), Bool (+8 more)
 
 ### Community 174 - "App App Start"
-Cohesion: 0.06
-Nodes (28): ListSearchHistory, ListSearchHistoryRequest, ListSearchHistoryResponse, RecordSearchFinding, RecordSearchFindingRequest, RecordSearchFindingResponse, RecordSearchQuery, RecordSearchQueryRequest (+20 more)
+Cohesion: 0.08
+Nodes (21): ListSearchHistory, ListSearchHistoryRequest, ListSearchHistoryResponse, RecordSearchFinding, RecordSearchFindingRequest, RecordSearchFindingResponse, RecordSearchQuery, RecordSearchQueryRequest (+13 more)
 
 ### Community 175 - "Zpotify Api Updateplaylist"
 Cohesion: 0.07
@@ -2129,19 +2142,27 @@ Nodes (4): AlbumTag, PlaylistKind, CreatePlaylist_Request, UpdatePlaylist_Reques
 
 ### Community 176 - "Api Server Zpotify"
 Cohesion: 0.03
-Nodes (91): useDialog, MainLayout(), albumPath(), Path, playlistPath(), Router(), AnimatedZ(), SidebarToggleIcon() (+83 more)
+Nodes (90): useDialog, MainLayout(), albumPath(), artistPath(), Path, playlistPath(), Router(), AnimatedZ() (+82 more)
 
 ### Community 178 - "Generated Inserthomesegmentparams"
 Cohesion: 0.22
 Nodes (7): InsertHomeSegmentParams, Context, Queries, RawMessage, UserHomeSegment, UserHomeSegmentType, UserSetting
 
 ### Community 180 - "Storage Playlist"
-Cohesion: 0.47
-Nodes (3): NotifyStreamEntityArrival, WatchTorrentJobsRequest, WatchTorrentJobsResponse
+Cohesion: 0.17
+Nodes (17): AuthService, Context, Handler, MD, ResponseWriter, ServerOption, Service, UserService (+9 more)
 
 ### Community 183 - "PlayerControls.tsx"
 Cohesion: 0.19
 Nodes (13): TorrentMagnetAdd, authorizeTorrentSearch(), Bool, Context, Storage, TorrentSearchResult, TorrentSearchStatus, NewTorrentSearchService() (+5 more)
+
+### Community 184 - "AlbumTagKind"
+Cohesion: 0.32
+Nodes (15): feedDayKeys(), feedSongIds(), DB, HomeService, T, Time, insertHomeFeedTestUser(), newHomeFeedFixture() (+7 more)
+
+### Community 190 - "Swaggers Zpotify Api"
+Cohesion: 0.10
+Nodes (6): file_zpotify_service_files_proto_rawDescGZIP(), EnumDescriptor, EnumNumber, EnumType, ImageFileScope, SearchImageFiles_Request
 
 ### Community 191 - "Context"
 Cohesion: 0.31
@@ -2149,23 +2170,27 @@ Nodes (37): Int64, Context, Marshaler, Message, Request, ServerMetadata, local_r
 
 ### Community 193 - "SidebarPlaylistsWidget.tsx"
 Cohesion: 0.12
-Nodes (4): UnknownFields, AddTorrentSearchResult, ListTorrentJobs, PauseTorrentJob
+Nodes (4): UnknownFields, AddTorrentSearchResult, GetTorrentJob, WatchTorrentJobs
+
+### Community 194 - "Swaggers Zpotify Service"
+Cohesion: 0.18
+Nodes (3): MessageState, DeleteFile_Response, ListUploadedFiles
 
 ### Community 195 - "DropZoneIcon.tsx"
 Cohesion: 0.16
 Nodes (13): ArtistSearchResult, PlaylistSearchResult, SearchFilters, SearchParams, SearchResult, SearchSongsParams, Song, Context (+5 more)
 
 ### Community 197 - "search_history_service_test.go"
-Cohesion: 0.20
-Nodes (13): DB, T, Tx, newTestJpeg(), openTorrentImportTestTx(), Test_TorrentImportFolder_Cases(), Test_TorrentImportFolder_RejectsUnsafeSegments(), Test_TorrentService_importOneFile_KeepsTorrentFolderStructure() (+5 more)
+Cohesion: 0.35
+Nodes (10): DB, T, Tx, newTestJpeg(), openTorrentImportTestTx(), Test_TorrentImportFolder_Cases(), Test_TorrentImportFolder_RejectsUnsafeSegments(), Test_TorrentService_importOneFile_KeepsTorrentFolderStructure() (+2 more)
 
 ### Community 202 - "InitPage.tsx"
 Cohesion: 0.40
 Nodes (4): Context, SendSongToTelegram_Request, SendSongToTelegram_Response, Impl
 
 ### Community 203 - "Client"
-Cohesion: 0.07
-Nodes (29): Version, VersionRequest, VersionResponse, ZpotifyAPI, Artist, EditIcon(), EditIconProps, RemoveIcon() (+21 more)
+Cohesion: 0.20
+Nodes (9): Version, VersionRequest, VersionResponse, ZpotifyAPI, RemoveIcon(), ServerStatusBanner(), useServerStatusBanner(), fetchServerVersion() (+1 more)
 
 ### Community 204 - "Src Shared Generativecover"
 Cohesion: 0.19
@@ -2176,16 +2201,12 @@ Cohesion: 0.20
 Nodes (9): Context, Me_Request, Me_Response, Null, Permissions, Impl, UserPermissions, nullStringPtr() (+1 more)
 
 ### Community 206 - "Transport Wapi Common"
-Cohesion: 0.11
-Nodes (22): fakeContentStorage, fakeStoragesStorage, registryFixture, Context, Null, ReadCloser, Reader, StorageKind (+14 more)
+Cohesion: 0.14
+Nodes (10): fakeContentStorage, fakeStoragesStorage, registryFixture, Context, ReadCloser, Reader, StorageKind, StoragesStorage (+2 more)
 
 ### Community 207 - "zpotify_service_api.pb.ts"
-Cohesion: 0.04
-Nodes (48): Absent, AlbumTagKind, AlbumVersionMetadata, AlbumVersionMetadataVersionKind, ArtistBase, BaseAlbumTag, OneOf, SongTag (+40 more)
-
-### Community 209 - "IPlaylistService"
-Cohesion: 0.15
-Nodes (7): NullUUID, AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumTagKind, NullAlbumVersionKind, User
+Cohesion: 0.05
+Nodes (33): Artist, ArtistsAPI, CreateArtist, CreateArtistRequest, CreateArtistResponse, GetArtistPage, GetArtistPageRequest, GetArtistPageResponse (+25 more)
 
 ### Community 210 - "Zpotify Api Createplaylist"
 Cohesion: 0.38
@@ -2201,7 +2222,7 @@ Nodes (8): ClientConnInterface, ServiceRegistrar, NewFileAPIClient(), RegisterFi
 
 ### Community 213 - "Service File Service"
 Cohesion: 0.08
-Nodes (27): AdminNotifier, Handler, FileMetaStorage, New(), Storage, New(), Context, FileMetaStorage (+19 more)
+Nodes (22): coverImageExtensionList(), Context, FileMetaStorage, ImageFile, Reader, SearchImageFiles, SongFile, Storage (+14 more)
 
 ### Community 214 - "Homepagesegment Librarysegment"
 Cohesion: 0.18
@@ -2212,16 +2233,16 @@ Cohesion: 0.14
 Nodes (4): EnumDescriptor, EnumNumber, AlbumVersionMetadata_VersionKind, SongTagKind
 
 ### Community 217 - "toPbArtistResults"
-Cohesion: 0.33
-Nodes (8): App, DB, T, NewTestEnv(), runApp(), startSharedApp(), waitReady(), TestEnv
+Cohesion: 0.18
+Nodes (15): M, clearLocalStorage(), requireE2eDatabase(), resetE2eDatabase(), resetE2eState(), App, DB, T (+7 more)
 
 ### Community 218 - "Docs Swaggers Zpotify"
 Cohesion: 0.08
 Nodes (34): _FeatureFlagsAPI_GetFeatureFlags_Handler(), ClientConnInterface, Context, GetFeatureFlags_Request, GetFeatureFlags_Response, ServiceRegistrar, UnaryServerInterceptor, NewFeatureFlagsAPIClient() (+26 more)
 
 ### Community 219 - "user.go"
-Cohesion: 0.10
-Nodes (9): Locale, NullJobStatus, NullLocale, NullPlaylistKind, NullSongTagKind, SongTag, SongTagKind, UserSetting (+1 more)
+Cohesion: 0.12
+Nodes (8): NullAlbumTagKind, NullFeatureFlagID, NullJobStatus, NullLocale, NullPlaylistKind, NullStorageKind, NullUserHomeSegmentType, Value
 
 ### Community 220 - "MoreButton.tsx"
 Cohesion: 0.32
@@ -2232,20 +2253,20 @@ Cohesion: 0.13
 Nodes (3): Playlist, Search_AlbumResult, Search_PlaylistResult
 
 ### Community 225 - "zpotify_service_notification.pb.go"
-Cohesion: 0.14
-Nodes (8): StorageAPI, StorageConfig, STORAGES_KEY, KIND_NAMES, StorageService, toStorageItem(), StorageKindName, StorageList
+Cohesion: 0.04
+Nodes (59): StorageAPI, StorageConfig, GetUserSettings, GetUserSettingsRequest, GetUserSettingsResponse, Me, MeRequest, MeResponse (+51 more)
 
 ### Community 226 - "GetUserSettings"
 Cohesion: 0.17
-Nodes (6): MessageState, SizeCache, UnknownFields, BatchCreateSong, CreateSong, GetSong
+Nodes (6): MessageState, SizeCache, UnknownFields, BatchCreateSong, GetSong, SendSongToTelegram_Response
 
 ### Community 228 - "Claude"
 Cohesion: 0.83
 Nodes (4): EasyP Proto Gen Config (Legacy), Moti Proto Codegen Config, Frontend Proto Codegen Config, Proto to Go and TypeScript Code Generation Pipeline
 
 ### Community 229 - "App App New"
-Cohesion: 0.13
-Nodes (6): Value, NullPlaylistKind, NullSongTagKind, NullTorrentDownloadStatus, TorrentDownload, TorrentDownloadStatus
+Cohesion: 0.10
+Nodes (11): Value, FeatureFlag, FeatureFlagID, JobStatus, NullFeatureFlagID, NullJobStatus, NullPlaylistKind, NullTorrentDownloadStatus (+3 more)
 
 ### Community 231 - "Input.tsx"
 Cohesion: 0.40
@@ -2272,16 +2293,16 @@ Cohesion: 0.40
 Nodes (4): BatchDeleteFiles_Request, BatchDeleteFiles_Response, Context, Impl
 
 ### Community 248 - "song_service_test.go"
-Cohesion: 0.16
-Nodes (22): contextWithUser(), Context, T, TestNotificationService_Consent_SetsReadAndConsented(), TestNotificationService_CreateAndBroadcastTx_CreateErrorSkipsSnapshot(), TestNotificationService_CreateAndBroadcastTx_SnapshotErrorPropagates(), TestNotificationService_CreateAndBroadcastTx_SnapshotsRecipients(), TestNotificationService_GetSummary_RequiresUser() (+14 more)
+Cohesion: 0.31
+Nodes (12): contextWithUser(), Context, T, TestNotificationService_Consent_SetsReadAndConsented(), TestNotificationService_CreateAndBroadcastTx_CreateErrorSkipsSnapshot(), TestNotificationService_CreateAndBroadcastTx_SnapshotErrorPropagates(), TestNotificationService_CreateAndBroadcastTx_SnapshotsRecipients(), TestNotificationService_GetSummary_RequiresUser() (+4 more)
 
 ### Community 250 - "Tsconfig Node Json"
 Cohesion: 0.20
 Nodes (9): compilerOptions, allowSyntheticDefaultImports, composite, module, moduleResolution, outDir, skipLibCheck, strict (+1 more)
 
 ### Community 257 - "zpotify_user_settings.pb.ts"
-Cohesion: 0.10
-Nodes (9): Locale, NullJobStatus, NullLocale, NullPlaylistKind, NullSongTagKind, SongTag, SongTagKind, UserSetting (+1 more)
+Cohesion: 0.12
+Nodes (8): NullAlbumTagKind, NullFeatureFlagID, NullJobStatus, NullLocale, NullPlaylistKind, NullStorageKind, NullUserHomeSegmentType, Value
 
 ### Community 258 - "Zpotify: что нового с v1.0.10"
 Cohesion: 0.50
@@ -2324,8 +2345,8 @@ Cohesion: 0.13
 Nodes (16): Context, Duration, File, FileMetaStorage, Mutex, Storage, Torrent, TorrentDownload (+8 more)
 
 ### Community 275 - ".ListLibrary"
-Cohesion: 0.10
-Nodes (9): Locale, NullJobStatus, NullLocale, NullPlaylistKind, NullSongTagKind, SongTag, SongTagKind, UserSetting (+1 more)
+Cohesion: 0.12
+Nodes (8): NullAlbumTagKind, NullFeatureFlagID, NullJobStatus, NullLocale, NullPlaylistKind, NullStorageKind, NullUserHomeSegmentType, Value
 
 ### Community 276 - "EditableText.tsx"
 Cohesion: 0.13
@@ -2336,12 +2357,12 @@ Cohesion: 0.24
 Nodes (5): Context, Notification, NotificationStorage, Tx, fakeNotificationStorage
 
 ### Community 280 - "Task"
-Cohesion: 0.17
-Nodes (13): Info, Context, Time, Torrent, TorrentFile, TorrentFileEntry, TorrentService, torrentFileEntriesOf() (+5 more)
+Cohesion: 0.13
+Nodes (17): Info, isSupportedUpload(), Context, Time, Torrent, TorrentFile, TorrentFileEntry, TorrentService (+9 more)
 
 ### Community 282 - "ChangeSongsOrder_Response"
-Cohesion: 0.07
-Nodes (28): GetUserFilter, PlaylistSegment, User, UserBaseInfo, UserHomeSegment, UserPermissions, UserSession, UserSettings (+20 more)
+Cohesion: 0.10
+Nodes (20): GetUserFilter, PlaylistSegment, User, UserHomeSegment, UserPermissions, UserSession, UserSettings, UserUiSettings (+12 more)
 
 ### Community 283 - "ChipsField.tsx"
 Cohesion: 0.19
@@ -2368,12 +2389,12 @@ Cohesion: 0.40
 Nodes (4): Impl, Context, UpdateArtist_Request, UpdateArtist_Response
 
 ### Community 295 - "EditControls.tsx"
-Cohesion: 0.20
-Nodes (10): bucketFeedDays(), Context, FeedDay, GetFeedRequest, HomeStorage, Playlist, Storage, Time (+2 more)
+Cohesion: 0.13
+Nodes (17): FeedDay, FeedSong, GetFeedRequest, GetFeedResult, Playlist, SongBase, Time, bucketFeedDays() (+9 more)
 
 ### Community 300 - "MarkNotificationRead"
-Cohesion: 0.21
-Nodes (12): Context, dialableAddr(), Context, HandlerFunc, LivezHandler(), ReadyzHandler(), T, Test_LivezHandler_AlwaysReportsOk() (+4 more)
+Cohesion: 0.26
+Nodes (11): dialableAddr(), Context, HandlerFunc, LivezHandler(), ReadyzHandler(), T, Test_LivezHandler_AlwaysReportsOk(), Test_ReadyzHandler_ReflectsReadiness() (+3 more)
 
 ### Community 306 - "Handler"
 Cohesion: 0.33
@@ -2388,8 +2409,8 @@ Cohesion: 0.13
 Nodes (17): CoverWithFallback(), CoverWithFallbackProps, GenerativeCover(), GenerativeCoverProps, PALETTES, ShapeFn, SHAPES, cacheCover() (+9 more)
 
 ### Community 310 - "Transport Wapi Get"
-Cohesion: 0.42
-Nodes (18): AuthAPI_AuthAsyncClient, Context, Marshaler, Message, Request, ServerMetadata, local_request_AuthAPI_Auth_0(), local_request_AuthAPI_GetAuthMethods_0() (+10 more)
+Cohesion: 0.20
+Nodes (16): fileList, fileMetadata, fileRef, AuthCodeUrl(), escapeQueryLiteral(), Exchange(), GoogleDriveConfig, Transport (+8 more)
 
 ### Community 314 - "Api Server Zpotify"
 Cohesion: 0.15
@@ -2400,12 +2421,12 @@ Cohesion: 0.25
 Nodes (6): Context, GetPlaylist_Request, GetPlaylist_Response, Playlist, Impl, toPgPlaylist()
 
 ### Community 318 - "Logout_Response"
-Cohesion: 0.16
-Nodes (16): FeedDay, GetFeed, GetFeedRequest, GetFeedResponse, HomeAPI, toFeedArtistItem(), toFeedDay(), toFeedResult() (+8 more)
+Cohesion: 0.18
+Nodes (6): Context, Tx, UserPermissions, UserStorage, fakeUserStorage, verifiedFileMetaStorage
 
 ### Community 319 - "Background Task"
-Cohesion: 0.15
-Nodes (18): FeatureFlag, FeatureFlagID, IdentityZpotify, Job, JobStatus, NotificationRecipient, NullFeatureFlagID, NullUserHomeSegmentType (+10 more)
+Cohesion: 0.13
+Nodes (18): FeatureFlag, FeatureFlagID, IdentityZpotify, Job, JobStatus, Locale, NotificationRecipient, PlaylistsSongsV1 (+10 more)
 
 ### Community 320 - "File Meta New"
 Cohesion: 0.38
@@ -2439,21 +2460,17 @@ Nodes (5): Queries, Queries, Tx, New(), DBTX
 Cohesion: 0.33
 Nodes (4): UpsertSongArtistParams, Context, Queries, UUID
 
-### Community 332 - "UpdateArtist"
-Cohesion: 0.12
-Nodes (3): Message, AddTorrentSearchResult_Request, WatchTorrentJobs
-
 ### Community 333 - "NewFeatureFlagsService"
-Cohesion: 0.10
-Nodes (9): Locale, NullJobStatus, NullLocale, NullPlaylistKind, NullSongTagKind, SongTag, SongTagKind, UserSetting (+1 more)
+Cohesion: 0.12
+Nodes (8): NullAlbumTagKind, NullFeatureFlagID, NullJobStatus, NullLocale, NullPlaylistKind, NullStorageKind, NullUserHomeSegmentType, Value
 
 ### Community 335 - "Search_TrackResult"
 Cohesion: 0.22
 Nodes (3): Search_ContainerPlaylist, SongBase, Search_TrackResult
 
 ### Community 337 - "Message"
-Cohesion: 0.14
-Nodes (19): Buffer, main(), Debug(), Error(), Fatal(), fromContext(), Context, Event (+11 more)
+Cohesion: 0.20
+Nodes (14): main(), AddField(), Debug(), Error(), Fatal(), fromContext(), Context, Event (+6 more)
 
 ### Community 338 - "GetNotificationSummary_Request"
 Cohesion: 0.15
@@ -2468,8 +2485,8 @@ Cohesion: 0.27
 Nodes (6): Context, NullString, Queries, SearchHistory, AttachSearchFindingParams, InsertSearchQueryParams
 
 ### Community 350 - "EditableTitle.tsx"
-Cohesion: 0.05
-Nodes (41): GetTorrentFileRequest, GetTorrentFileResponse, TorrentJob, getStatusDotColor(), job, TorrentJobRow(), TorrentJobRowProps, RecentTorrentsPanel() (+33 more)
+Cohesion: 0.21
+Nodes (7): TorrentFileKind, entriesOf(), kindOf(), makeResponse(), makeTreeResponse(), mockResponse, TORRENT_FILE_KINDS
 
 ### Community 354 - "playlist_service_test.go"
 Cohesion: 0.60
@@ -2504,16 +2521,16 @@ Cohesion: 0.15
 Nodes (6): MessageState, SizeCache, UnknownFields, HomePageSegment_FeedSegment_, HomePageSegment_LibrarySegment_, HomePageSegment_Management
 
 ### Community 376 - "Zpotify Api Homepagesegment"
-Cohesion: 0.27
-Nodes (5): Context, Job, Mutex, UUID, fakeJobStorage
+Cohesion: 0.17
+Nodes (18): sha256Hex(), Context, Job, Mutex, T, UUID, newFakeJobStorage(), newTestUploadPipeline() (+10 more)
 
 ### Community 377 - "CreatePlaylistCard.tsx"
-Cohesion: 0.12
-Nodes (15): BatchDeleteFiles, BatchDeleteFilesRequest, BatchDeleteFilesResponse, CheckFilesByHashes, CheckFilesByHashesFoundFileByHash, CheckFilesByHashesRequest, CheckFilesByHashesResponse, CheckSongsByFileIds (+7 more)
+Cohesion: 0.09
+Nodes (20): BatchDeleteFiles, CheckFilesByHashes, CheckFilesByHashesFoundFileByHash, CheckFilesByHashesRequest, CheckFilesByHashesResponse, CheckSongsByFileIds, CheckSongsByFileIdsFoundSongByFileId, CheckSongsByFileIdsRequest (+12 more)
 
 ### Community 386 - "AddSongToPlaylist_Response"
 Cohesion: 0.05
-Nodes (41): FeatureFlag, FeatureFlagId, FeatureFlagsAPI, GetFeatureFlags, GetFeatureFlagsRequest, GetFeatureFlagsResponse, ClockIcon(), CardRow() (+33 more)
+Nodes (44): FeatureFlag, FeatureFlagId, FeatureFlagsAPI, GetFeatureFlags, GetFeatureFlagsRequest, GetFeatureFlagsResponse, AuthMethods, Permissions (+36 more)
 
 ### Community 390 - "NotificationStorage"
 Cohesion: 0.18
@@ -2535,17 +2552,21 @@ Nodes (15): Time, Token, NewTokenParser(), Service, Context, Tx, UserSession, te
 Cohesion: 0.33
 Nodes (4): Context, Queries, UUID, ListSongsRow
 
-### Community 406 - "SendSongToTelegram_Response"
-Cohesion: 0.27
-Nodes (12): EditStorageDialog(), buildGoogleDrive(), buildS3(), buildStorageConfig(), buildWebdav(), collectMissing(), EMPTY_STORAGE_FORM, RequiredField (+4 more)
+### Community 409 - "Zpotify Api Checkfilesbyhashes"
+Cohesion: 0.18
+Nodes (3): UnknownFields, BatchDeleteFiles_Response, SearchImageFiles
 
 ### Community 410 - "Zpotify Api Batchcreatesong"
-Cohesion: 0.33
-Nodes (10): FileMetaStorage, Reader, T, newTestAudioServiceFileStorage(), TestAudioService_SendToTelegram_HappyPath(), TestAudioService_SendToTelegram_NoUserContext(), TestAudioService_SendToTelegram_SendTrackError(), TestAudioService_SendToTelegram_SongNotFound() (+2 more)
+Cohesion: 0.15
+Nodes (23): contextWithPermissions(), Context, T, UserPermissions, newArtistPageFakeArtist(), TestArtistsService_GetArtistPage_ListsFeaturesAsFeaturedSongs(), TestArtistsService_GetArtistPage_PropagatesAlbumCoverFilePath(), TestArtistsService_GetArtistPage_SetsCanEditFromUserPermissions() (+15 more)
 
 ### Community 411 - "GetNotificationSummary"
 Cohesion: 0.13
 Nodes (13): TelegramIdentity, Context, Null, TelegramIdentityStorage, Tx, Context, DB, Null (+5 more)
+
+### Community 413 - "AudioInfo"
+Cohesion: 0.25
+Nodes (3): file_zpotify_service_artists_proto_init(), init(), UnlikeArtist
 
 ### Community 414 - "Zpotify Api Updateplaylist"
 Cohesion: 0.09
@@ -2556,8 +2577,8 @@ Cohesion: 0.40
 Nodes (4): Impl, Context, CreateArtist_Request, CreateArtist_Response
 
 ### Community 420 - "PlaylistToggleRow.tsx"
-Cohesion: 0.25
-Nodes (5): NullTime, Job, JobStatus, NotificationRecipient, NullJobStatus
+Cohesion: 0.26
+Nodes (14): buildMagnetUri(), flattenAnnounceList(), Torrent, isPrivateTorrent(), T, Test_BuildMagnetUri_RejectsInvalidInfoHash(), Test_BuildMagnetUri_Variants(), Test_FlattenAnnounceList_DedupesPreservingOrder() (+6 more)
 
 ### Community 421 - "Auth Api Impl"
 Cohesion: 0.40
@@ -2568,8 +2589,8 @@ Cohesion: 0.32
 Nodes (5): UpdateFileMetaLocationParams, UpdateFileMetaParams, Context, Queries, UUID
 
 ### Community 424 - "Auth Api Impl"
-Cohesion: 0.15
-Nodes (11): ServiceRegistrar, RegisterAuthAPIServer(), Impl, AuthService, Service, ServiceRegistrar, New(), Impl (+3 more)
+Cohesion: 0.40
+Nodes (4): Impl, Context, Logout_Request, Logout_Response
 
 ### Community 425 - "File Api Impl"
 Cohesion: 0.40
@@ -2580,44 +2601,44 @@ Cohesion: 0.12
 Nodes (7): MessageState, SizeCache, UnknownFields, CreateArtist, GetArtistPage, LikeArtist, UpdateArtist
 
 ### Community 428 - "NavItem.tsx"
-Cohesion: 0.19
-Nodes (26): T, Test_PlaceFileInDefaultStorage_TransfersRepointsAndSchedulesSourceCleanup(), encodeTestJPEG(), T, newFakeFileMetaStorage(), newFakeSaveFileBinaryStorage(), sha256Hex(), TestFileService_SaveFile_FolderNameIsIncludedInStoredPath() (+18 more)
+Cohesion: 0.34
+Nodes (13): T, Test_PlaceFileInDefaultStorage_TransfersRepointsAndSchedulesSourceCleanup(), encodeTestJPEG(), T, newFakeFileMetaStorage(), newFakeSaveFileBinaryStorage(), TestFileService_SaveFile_FolderNameIsIncludedInStoredPath(), TestFileService_SaveFile_IdenticalContentIsDeduplicated() (+5 more)
 
 ### Community 431 - "zpotify_service_user.pb.ts"
 Cohesion: 0.07
 Nodes (29): Absent, BaseStorageConfig, CreateStorage, CreateStorageRequest, CreateStorageResponse, DeleteStorage, DeleteStorageRequest, DeleteStorageResponse (+21 more)
 
 ### Community 433 - "ListNotifications"
-Cohesion: 0.19
-Nodes (12): CookieToMetadataAnnotator(), CookieValueFromRawHeader(), Context, MD, Request, authenticatedViaCookie(), csrfTokenValid(), MD (+4 more)
+Cohesion: 0.32
+Nodes (14): Storage, T, newFakeDrive(), newTestStorage(), Test_AuthCodeUrl_RequestsOfflineAccess(), Test_Copy_OverwritesDestination(), Test_Delete_MissingIsNil(), Test_Lookup_EscapesQuotesAndBackslashes() (+6 more)
 
 ### Community 435 - "zpotify_service_files.pb.ts"
-Cohesion: 0.10
-Nodes (9): Locale, NullJobStatus, NullLocale, NullPlaylistKind, NullSongTagKind, SongTag, SongTagKind, UserSetting (+1 more)
+Cohesion: 0.12
+Nodes (8): NullAlbumTagKind, NullFeatureFlagID, NullJobStatus, NullLocale, NullPlaylistKind, NullStorageKind, NullUserHomeSegmentType, Value
 
 ### Community 436 - "ConsentNotification_Response"
 Cohesion: 0.13
 Nodes (13): Context, Null, Storage, StorageKind, StoragesStorage, Tx, UUID, plainUserStorageCtx() (+5 more)
 
 ### Community 438 - "zpotify_service_song.pb.go"
-Cohesion: 0.15
-Nodes (18): FeatureFlag, FeatureFlagID, IdentityZpotify, Job, JobStatus, NotificationRecipient, NullFeatureFlagID, NullUserHomeSegmentType (+10 more)
+Cohesion: 0.13
+Nodes (18): FeatureFlag, FeatureFlagID, IdentityZpotify, Job, JobStatus, Locale, NotificationRecipient, PlaylistsSongsV1 (+10 more)
 
 ### Community 439 - "GetUserSettings"
 Cohesion: 0.10
-Nodes (8): MessageState, SizeCache, UnknownFields, CreateStorage, DeleteStorage, ListStorages_Request, SetDefaultStorage, TestStorage
+Nodes (8): MessageState, SizeCache, UnknownFields, CreateStorage, DeleteStorage, DeleteStorage_Response, SetDefaultStorage, TestStorage
 
 ### Community 440 - "ServersManager"
 Cohesion: 0.24
 Nodes (7): Context, Duration, Once, SessionStorage, Storage, New(), Task
 
 ### Community 444 - "New"
-Cohesion: 0.14
-Nodes (19): apiClient, mediaResponse, closeBody(), getMedia(), getRange(), AddSongToPlaylist_Request, CreatePlaylist_Request, Header (+11 more)
+Cohesion: 0.11
+Nodes (24): mediaResponse, closeBody(), getMedia(), getRange(), AddSongToPlaylist_Request, CreateArtist_Request, CreatePlaylist_Request, CreateSong_Request (+16 more)
 
 ### Community 449 - "Refresh"
-Cohesion: 0.13
-Nodes (6): Value, NullPlaylistKind, NullSongTagKind, NullTorrentDownloadStatus, TorrentDownload, TorrentDownloadStatus
+Cohesion: 0.09
+Nodes (12): Value, FeatureFlag, FeatureFlagID, JobStatus, NullFeatureFlagID, NullJobStatus, NullPlaylistKind, NullSongTagKind (+4 more)
 
 ### Community 453 - "Input.tsx"
 Cohesion: 0.38
@@ -2640,20 +2661,20 @@ Cohesion: 0.25
 Nodes (8): Context, DB, Querier, Tx, UserSession, NewSessionStorage(), toDomainUserSession(), SessionStorage
 
 ### Community 458 - "Transport Playlist Api"
-Cohesion: 0.24
-Nodes (11): ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1, SongBaseViewV2, SongSearchViewV1 (+3 more)
+Cohesion: 0.23
+Nodes (12): ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1, SongBaseViewV2, SongFeedViewV1 (+4 more)
 
 ### Community 459 - "Transport Song Api"
-Cohesion: 0.24
-Nodes (11): ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1, SongBaseViewV2, SongSearchViewV1 (+3 more)
+Cohesion: 0.23
+Nodes (12): ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1, SongBaseViewV2, SongFeedViewV1 (+4 more)
 
 ### Community 460 - "Transport Song Api"
-Cohesion: 0.24
-Nodes (11): ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1, SongBaseViewV2, SongSearchViewV1 (+3 more)
+Cohesion: 0.23
+Nodes (12): ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1, SongBaseViewV2, SongFeedViewV1 (+4 more)
 
 ### Community 461 - "Transport Song Api"
-Cohesion: 0.24
-Nodes (11): ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1, SongBaseViewV2, SongSearchViewV1 (+3 more)
+Cohesion: 0.23
+Nodes (12): ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1, SongBaseViewV2, SongFeedViewV1 (+4 more)
 
 ### Community 463 - "UnfollowPlaylist"
 Cohesion: 0.24
@@ -2688,8 +2709,8 @@ Cohesion: 0.11
 Nodes (32): checkStatus(), checkStatusCode(), closeResponse(), escapeSegments(), Context, Header, ReadCloser, Reader (+24 more)
 
 ### Community 478 - "Claude Settings Local"
-Cohesion: 0.25
-Nodes (8): ClientConnInterface, ServiceRegistrar, NewHomeAPIClient(), RegisterHomeAPIServer(), HomeAPIClient, HomeAPIServer, UnimplementedHomeAPIServer, UnsafeHomeAPIServer
+Cohesion: 0.17
+Nodes (13): ClientConnInterface, Context, GetFeed_Request, GetFeed_Response, ServiceRegistrar, UnaryServerInterceptor, _HomeAPI_GetFeed_Handler(), NewHomeAPIClient() (+5 more)
 
 ### Community 479 - "Service Playlist Service"
 Cohesion: 0.25
@@ -2708,20 +2729,20 @@ Cohesion: 0.40
 Nodes (4): Context, MarkNotificationRead_Request, MarkNotificationRead_Response, Impl
 
 ### Community 487 - "Time"
-Cohesion: 0.18
-Nodes (19): NullInt32, NullInt64, UUID, Artist, FilesMetum, Playlist, PlaylistKind, PlaylistsArtist (+11 more)
+Cohesion: 0.33
+Nodes (10): NullInt32, NullInt64, Playlist, PlaylistKind, PlaylistSearchViewV1, PlaylistSearchViewV2, PlaylistsV2, PlaylistsV3 (+2 more)
 
 ### Community 488 - "Config Datasourcesconfig"
-Cohesion: 0.15
-Nodes (9): VolumeControlProps, VolumeBarProps, VolumeDisplayProps, ShuffleTracksButton(), ShuffleTracksButtonProps, TrackProgressControls(), TrackProgressControlsProps, MusicPlayerProps (+1 more)
+Cohesion: 0.11
+Nodes (14): VolumeControlProps, VolumeBarProps, VolumeDisplayProps, PlayPauseButton(), PlayPauseButtonProps, ShuffleTracksButton(), ShuffleTracksButtonProps, TrackProgressControls() (+6 more)
 
 ### Community 491 - "Api Server Zpotify"
 Cohesion: 0.15
 Nodes (12): ConsentNotification, ConsentNotificationRequest, ConsentNotificationResponse, GetNotificationSummary, GetNotificationSummaryRequest, GetNotificationSummaryResponse, ListNotifications, ListNotificationsRequest (+4 more)
 
 ### Community 492 - "Value"
-Cohesion: 0.13
-Nodes (6): Value, NullPlaylistKind, NullSongTagKind, NullTorrentDownloadStatus, TorrentDownload, TorrentDownloadStatus
+Cohesion: 0.11
+Nodes (10): Value, Locale, NullAlbumTagKind, NullLocale, NullPlaylistKind, NullTorrentDownloadStatus, NullUserHomeSegmentType, UserHomeSegment (+2 more)
 
 ### Community 509 - ".RecordSearchFinding"
 Cohesion: 0.40
@@ -2748,12 +2769,12 @@ Cohesion: 0.18
 Nodes (14): TorrentDownload, TorrentDownloadStatus, TorrentFile, TorrentFileEntry, TorrentFileKind, TorrentFileProgress, TorrentImportedFile, TorrentSearchStatus (+6 more)
 
 ### Community 522 - "models.go"
-Cohesion: 0.24
-Nodes (11): NullString, Time, ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1 (+3 more)
+Cohesion: 0.16
+Nodes (19): NullString, NullTime, RawMessage, Time, IdentityTelegram, Job, Notification, NotificationRecipient (+11 more)
 
 ### Community 523 - "zpotify_service_torrents.pb.ts"
-Cohesion: 0.20
-Nodes (26): Context, T, TorrentSearchResult, TorrentSearchService, TorrentService, Tx, insertSearchTestUser(), int64Ptr() (+18 more)
+Cohesion: 0.12
+Nodes (37): Context, HandlerFunc, Header, Mutex, Request, ResponseWriter, Server, T (+29 more)
 
 ### Community 525 - "App Data Sources"
 Cohesion: 0.18
@@ -2768,12 +2789,12 @@ Cohesion: 0.09
 Nodes (20): ServiceRegistrar, RegisterTorrentAPIServer(), Context, GetTorrentFile_Request, GetTorrentFile_Response, Impl, Service, ServiceRegistrar (+12 more)
 
 ### Community 533 - "RegisterAuthAPIHandler"
-Cohesion: 0.18
-Nodes (9): Connect(), DB, Postgres, Migrate(), ConnectToPostgres(), DB, MigrateToPostgres(), DB (+1 more)
+Cohesion: 0.24
+Nodes (8): Connect(), DB, Postgres, Migrate(), ConnectToPostgres(), DB, MigrateToPostgres(), DB
 
 ### Community 538 - "File"
-Cohesion: 0.19
-Nodes (8): Cond, File, Bool, Mutex, ReadCloser, Song, NewFile(), WaitGroup
+Cohesion: 0.12
+Nodes (13): Cache, Cond, File, FilesCache, Bool, Mutex, ReadCloser, Song (+5 more)
 
 ### Community 542 - "UUID"
 Cohesion: 0.18
@@ -2792,8 +2813,8 @@ Cohesion: 0.12
 Nodes (6): MessageState, SizeCache, UnknownFields, AlbumVersionMetadata, Paging, SongFile
 
 ### Community 550 - "Community 550"
-Cohesion: 0.29
-Nodes (6): AuthViaAsync_Request, AuthViaAsync_Response, _AuthAPI_AuthAsync_Handler(), ServerStream, ServerStreamingClient, ServerStreamingServer
+Cohesion: 0.23
+Nodes (11): ArtistBase, Context, ListSongs_Request, ListSongs_Response, Impl, PlaylistSong, SongBase, toArtist() (+3 more)
 
 ### Community 551 - "UUID"
 Cohesion: 0.18
@@ -2816,20 +2837,24 @@ Cohesion: 0.06
 Nodes (6): ImportedFile, TorrentFileProgress, GetTorrentJob_Response, ListTorrentJobs_Response, TorrentJob, WatchTorrentJobs_Response
 
 ### Community 562 - "toArtist"
-Cohesion: 0.15
-Nodes (18): FeatureFlag, FeatureFlagID, IdentityZpotify, Job, JobStatus, NotificationRecipient, NullFeatureFlagID, NullUserHomeSegmentType (+10 more)
+Cohesion: 0.13
+Nodes (18): FeatureFlag, FeatureFlagID, IdentityZpotify, Job, JobStatus, Locale, NotificationRecipient, PlaylistsSongsV1 (+10 more)
 
 ### Community 563 - "Impl"
 Cohesion: 0.14
 Nodes (5): file_zpotify_user_settings_proto_rawDescGZIP(), EnumDescriptor, EnumNumber, EnumType, TorrentSearchStatus
+
+### Community 564 - "RawMessage"
+Cohesion: 0.21
+Nodes (9): ArtistCard(), ArtistCardProps, EmptyState(), EmptyStateProps, SectionLabel(), SectionLabelProps, TODO: standalone singles just play directly for now — give them their own page/f, SearchPage() (+1 more)
 
 ### Community 565 - "Community 565"
 Cohesion: 0.40
 Nodes (4): ChangeSongsOrder_Request, ChangeSongsOrder_Response, Context, Impl
 
 ### Community 566 - "RawMessage"
-Cohesion: 0.25
-Nodes (3): file_zpotify_service_files_proto_init(), init(), CheckSongsByFileIds
+Cohesion: 0.45
+Nodes (5): fakeDrive, fakeFile, Mutex, Request, ResponseWriter
 
 ### Community 570 - "Community 570"
 Cohesion: 0.50
@@ -2840,24 +2865,20 @@ Cohesion: 0.13
 Nodes (6): file_zpotify_common_proto_init(), init(), AlbumTag, AlbumTag_AlbumVersion, AlbumTagKind, isAlbumTag_Metadata
 
 ### Community 574 - "RawMessage"
-Cohesion: 0.24
-Nodes (11): NullString, Time, ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1 (+3 more)
+Cohesion: 0.16
+Nodes (19): NullString, NullTime, RawMessage, Time, IdentityTelegram, Job, Notification, NotificationRecipient (+11 more)
 
 ### Community 576 - "Community 576"
-Cohesion: 0.27
-Nodes (9): GoogleDriveFields(), Props, Props, S3Fields(), Props, WebdavFields(), CREATABLE_KINDS, KIND_OPTIONS (+1 more)
+Cohesion: 0.20
+Nodes (8): Buffer, Handler, ResponseWriter, ServerOption, LogInterceptor(), LogStreamInterceptor(), LogWebMiddleware(), loggingResponseWriter
 
 ### Community 577 - "RawMessage"
 Cohesion: 0.09
 Nodes (4): CreateStorage_Request, isStorageConfig_Config, StorageConfig, UpdateStorage_Request
 
 ### Community 578 - "EditableCoverWithFallback.tsx"
-Cohesion: 0.21
-Nodes (10): HandlerFunc, Header, Mutex, Request, ResponseWriter, Server, newFakeProwlarr(), fakeProwlarr (+2 more)
-
-### Community 579 - "Community 579"
-Cohesion: 0.15
-Nodes (7): NullUUID, AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumTagKind, NullAlbumVersionKind, User
+Cohesion: 0.47
+Nodes (9): Null, T, newRegistryFixture(), Test_Registry_DefaultResolvesDefaultRow(), Test_Registry_GetCachesProvider(), Test_Registry_InvalidateRebuildsProvider(), Test_Registry_LocalIdReturnsLocal(), Test_Registry_LocalKindWithForeignIdIsInvalid() (+1 more)
 
 ### Community 580 - "RawMessage"
 Cohesion: 0.08
@@ -2868,8 +2889,8 @@ Cohesion: 0.22
 Nodes (6): DirEntry, LocalStorageProvider, Context, File, ReadCloser, Reader
 
 ### Community 582 - "RawMessage"
-Cohesion: 0.15
-Nodes (18): FeatureFlag, FeatureFlagID, IdentityZpotify, Job, JobStatus, NotificationRecipient, NullFeatureFlagID, NullUserHomeSegmentType (+10 more)
+Cohesion: 0.13
+Nodes (18): FeatureFlag, FeatureFlagID, IdentityZpotify, Job, JobStatus, Locale, NotificationRecipient, PlaylistsSongsV1 (+10 more)
 
 ### Community 584 - "Community 584"
 Cohesion: 0.40
@@ -2884,60 +2905,60 @@ Cohesion: 0.40
 Nodes (4): Context, Impl, UnfollowPlaylist_Request, UnfollowPlaylist_Response
 
 ### Community 588 - "RawMessage"
-Cohesion: 0.15
-Nodes (18): FeatureFlag, FeatureFlagID, IdentityZpotify, Job, JobStatus, NotificationRecipient, NullFeatureFlagID, NullUserHomeSegmentType (+10 more)
+Cohesion: 0.13
+Nodes (18): FeatureFlag, FeatureFlagID, IdentityZpotify, Job, JobStatus, Locale, NotificationRecipient, PlaylistsSongsV1 (+10 more)
 
 ### Community 589 - "AlbumTag"
-Cohesion: 0.15
-Nodes (7): AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumTagKind, NullAlbumVersionKind, User, NullUUID
+Cohesion: 0.20
+Nodes (6): AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumVersionKind, User, NullUUID
 
 ### Community 592 - "AlbumTag"
-Cohesion: 0.15
-Nodes (7): AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumTagKind, NullAlbumVersionKind, User, NullUUID
+Cohesion: 0.20
+Nodes (6): AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumVersionKind, User, NullUUID
 
 ### Community 593 - "AlbumTag"
-Cohesion: 0.15
-Nodes (7): AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumTagKind, NullAlbumVersionKind, User, NullUUID
+Cohesion: 0.20
+Nodes (6): AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumVersionKind, User, NullUUID
 
 ### Community 594 - "AlbumTag"
-Cohesion: 0.15
-Nodes (7): AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumTagKind, NullAlbumVersionKind, User, NullUUID
+Cohesion: 0.20
+Nodes (6): AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumVersionKind, User, NullUUID
 
 ### Community 595 - "AlbumTag"
-Cohesion: 0.15
-Nodes (7): AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumTagKind, NullAlbumVersionKind, User, NullUUID
+Cohesion: 0.20
+Nodes (6): AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumVersionKind, User, NullUUID
 
 ### Community 596 - "UUID"
-Cohesion: 0.18
-Nodes (19): NullInt32, NullInt64, UUID, Artist, FilesMetum, Playlist, PlaylistKind, PlaylistsArtist (+11 more)
+Cohesion: 0.33
+Nodes (10): NullInt32, NullInt64, Playlist, PlaylistKind, PlaylistSearchViewV1, PlaylistSearchViewV2, PlaylistsV2, PlaylistsV3 (+2 more)
 
 ### Community 597 - "UUID"
-Cohesion: 0.18
-Nodes (19): NullInt32, NullInt64, UUID, Artist, FilesMetum, Playlist, PlaylistKind, PlaylistsArtist (+11 more)
+Cohesion: 0.33
+Nodes (10): NullInt32, NullInt64, Playlist, PlaylistKind, PlaylistSearchViewV1, PlaylistSearchViewV2, PlaylistsV2, PlaylistsV3 (+2 more)
 
 ### Community 598 - "AlbumTag"
 Cohesion: 0.28
 Nodes (6): DropZoneTargetIcon(), DropZoneTargetIconProps, DropZoneUploadIcon(), DropZoneUploadIconProps, DropZoneIcon(), DropZoneIconProps
 
 ### Community 599 - "UUID"
-Cohesion: 0.18
-Nodes (19): NullInt32, NullInt64, UUID, Artist, FilesMetum, Playlist, PlaylistKind, PlaylistsArtist (+11 more)
+Cohesion: 0.33
+Nodes (10): NullInt32, NullInt64, Playlist, PlaylistKind, PlaylistSearchViewV1, PlaylistSearchViewV2, PlaylistsV2, PlaylistsV3 (+2 more)
 
 ### Community 600 - "UUID"
-Cohesion: 0.18
-Nodes (19): NullInt32, NullInt64, UUID, Artist, FilesMetum, Playlist, PlaylistKind, PlaylistsArtist (+11 more)
+Cohesion: 0.33
+Nodes (10): NullInt32, NullInt64, Playlist, PlaylistKind, PlaylistSearchViewV1, PlaylistSearchViewV2, PlaylistsV2, PlaylistsV3 (+2 more)
 
 ### Community 601 - "zpotify_service_torrents.pb.go"
-Cohesion: 0.16
-Nodes (8): File, Torrent, torrentHandle, TorrentFileProgress, TorrentHandle, clientLookup, fakeHandle, fakeLookup
+Cohesion: 0.24
+Nodes (6): File, Torrent, torrentHandle, TorrentFileProgress, TorrentHandle, clientLookup
 
 ### Community 602 - "Community 602"
 Cohesion: 0.24
 Nodes (3): Paging, ListArtist_Filters, ListArtist_Request
 
 ### Community 603 - "Job"
-Cohesion: 0.25
-Nodes (7): songFixture, CreateArtist_Request, CreateSong_Request, UUID, newCreateArtistRequest(), newCreateSongRequest(), newMp3Fixture()
+Cohesion: 0.29
+Nodes (9): Duration, Listener, Once, T, New(), Tx, HandleFunc, Provider (+1 more)
 
 ### Community 605 - "Community 605"
 Cohesion: 0.15
@@ -2957,7 +2978,7 @@ Nodes (3): file_zpotify_service_search_proto_init(), init(), RecordSearchQuery
 
 ### Community 616 - "CancelTorrentJob_Request"
 Cohesion: 0.08
-Nodes (9): file_zpotify_service_torrents_proto_init(), init(), AddTorrentMagnet_Response, AddTorrentMagnet_Response_ExistingJobId, AddTorrentMagnet_Response_UploadId, AddTorrentSearchResult_Response_ExistingJobId, AddTorrentSearchResult_Response_UploadId, DeleteTorrentJob_Response (+1 more)
+Nodes (9): file_zpotify_service_torrents_proto_init(), init(), AddTorrentMagnet_Response_ExistingJobId, AddTorrentMagnet_Response_UploadId, AddTorrentSearchResult_Response, AddTorrentSearchResult_Response_ExistingJobId, AddTorrentSearchResult_Response_UploadId, isAddTorrentSearchResult_Response_Result (+1 more)
 
 ### Community 617 - "Community 617"
 Cohesion: 0.40
@@ -2972,8 +2993,8 @@ Cohesion: 0.23
 Nodes (11): Context, NullInt64, StorageKind, Queries, UUID, CreateStorageParams, CreateStorageRow, GetDefaultStorageRow (+3 more)
 
 ### Community 620 - "GetTorrentJob_Response"
-Cohesion: 0.18
-Nodes (11): Context, DB, Null, NullInt64, Querier, StorageKind, Tx, UUID (+3 more)
+Cohesion: 0.16
+Nodes (14): Context, DB, Null, NullInt64, Querier, StorageKind, Tx, UUID (+6 more)
 
 ### Community 621 - "ListTorrentJobs_Request"
 Cohesion: 0.10
@@ -2984,16 +3005,16 @@ Cohesion: 0.40
 Nodes (4): CheckSongsByFileIds_Request, CheckSongsByFileIds_Response, Context, Impl
 
 ### Community 623 - "Locale"
-Cohesion: 0.29
-Nodes (7): ClientConn, DialOption, ServeMux, RegisterAuthAPIHandler(), RegisterAuthAPIHandlerFromEndpoint(), Context, Handler
+Cohesion: 0.33
+Nodes (10): T, TestSearchHistoryService_List_RequiresUser(), TestSearchHistoryService_List_ReturnsEntries(), TestSearchHistoryService_RecordFinding_RequiresUser(), TestSearchHistoryService_RecordFindingTx_AttachesWhenMatched(), TestSearchHistoryService_RecordFindingTx_FallsBackToInsertWhenUnmatched(), TestSearchHistoryService_RecordQuery_RejectsEmptyQuery(), TestSearchHistoryService_RecordQuery_RequiresUser() (+2 more)
 
 ### Community 625 - "NullSongTagKind"
 Cohesion: 0.22
-Nodes (8): catchMock, closeDialogMock, DRIVE_STORAGE, getField(), renderDialog(), S3_STORAGE, type(), WEBDAV_STORAGE
+Nodes (8): Context, Impl, ImageFile, ImageFileScope, SearchImageFiles_Request, SearchImageFiles_Response, toDomainImageFileScope(), toProtoImageFiles()
 
 ### Community 626 - "Locale"
-Cohesion: 0.19
-Nodes (10): Props, Props, TestSpinner(), Props, StorageRow(), StorageRowActions, formatBytes(), UNITS (+2 more)
+Cohesion: 0.31
+Nodes (9): AudioService, FileService, Handler, MediaService, ServeMux, StorageService, TorrentService, Server (+1 more)
 
 ### Community 627 - "NullSongTagKind"
 Cohesion: 0.36
@@ -3004,20 +3025,16 @@ Cohesion: 0.33
 Nodes (9): S3Config, New(), splitEndpoint(), S3Config, T, newTestConfig(), Test_New_RejectsInvalidConfig(), Test_Resolve_PathStyle() (+1 more)
 
 ### Community 643 - "permissions"
-Cohesion: 0.25
-Nodes (3): file_zpotify_service_playlist_proto_init(), init(), AddSongToPlaylist
+Cohesion: 0.27
+Nodes (5): ChevronRightIcon(), FolderIcon(), FolderIconProps, FolderGroupHeader(), FolderGroupHeaderProps
 
 ### Community 665 - "NullSongTagKind"
-Cohesion: 0.23
-Nodes (5): AlbumCardSkeleton(), ArtistCardSkeleton(), PlaylistCardSkeleton(), Props, TrackRowSkeleton()
+Cohesion: 0.25
+Nodes (4): AlbumCardSkeleton(), ArtistCardSkeleton(), PlaylistCardSkeleton(), TrackRowSkeleton()
 
 ### Community 687 - "Storage"
 Cohesion: 0.05
-Nodes (61): GripIcon(), PlayTriangleIcon(), RemoveTrackIcon(), SpinnerIcon(), UploadingSpinner(), AudioSettings, useAudioSettings, Props (+53 more)
-
-### Community 688 - "data_sources.go"
-Cohesion: 0.25
-Nodes (3): file_zpotify_service_artists_proto_init(), init(), UnlikeArtist_Response
+Nodes (57): RemoveTrackIcon(), SongRow(), SongRowArtist, SongRowProps, AudioSettings, useAudioSettings, DownloadsPage(), MobilePlayerControls() (+49 more)
 
 ### Community 697 - "Storage"
 Cohesion: 0.31
@@ -3025,11 +3042,11 @@ Nodes (6): RemoteTarget, Context, Context, StorageService, fakeMediaService, fak
 
 ### Community 731 - "Storage"
 Cohesion: 0.16
-Nodes (16): RawMessage, FeatureFlag, FeatureFlagID, IdentityZpotify, NullFeatureFlagID, NullUserHomeSegmentType, PlaylistsSongsV1, PlaylistsSongsV2 (+8 more)
+Nodes (19): NullUUID, UUID, AlbumTag, AlbumTagKind, Artist, ArtistSearchViewV1, FilesMetum, IdentityZpotify (+11 more)
 
 ### Community 734 - "Storage"
-Cohesion: 0.18
-Nodes (19): NullInt32, NullInt64, UUID, Artist, FilesMetum, Playlist, PlaylistKind, PlaylistsArtist (+11 more)
+Cohesion: 0.33
+Nodes (10): NullInt32, NullInt64, Playlist, PlaylistKind, PlaylistSearchViewV1, PlaylistSearchViewV2, PlaylistsV2, PlaylistsV3 (+2 more)
 
 ### Community 736 - "Storage"
 Cohesion: 0.22
@@ -3048,16 +3065,12 @@ Cohesion: 0.12
 Nodes (5): EnumDescriptor, EnumNumber, EnumType, StartGoogleDriveAuth_Response, StorageKind
 
 ### Community 755 - "Storage"
-Cohesion: 0.12
-Nodes (6): Value, NullJobStatus, NullPlaylistKind, NullSongTagKind, NullStorageKind, NullTorrentDownloadStatus
+Cohesion: 0.11
+Nodes (10): Value, Locale, NullAlbumTagKind, NullLocale, NullPlaylistKind, NullTorrentDownloadStatus, NullUserHomeSegmentType, UserHomeSegment (+2 more)
 
 ### Community 757 - "Storage"
 Cohesion: 0.32
 Nodes (15): doGetMedia(), doGoogleDriveCallback(), MediaService, Server, T, newMediaServer(), Test_GetMedia_EmptyPathIsBadRequest(), Test_GetMedia_LocalFileIsNotFound() (+7 more)
-
-### Community 764 - "DB"
-Cohesion: 0.25
-Nodes (3): file_zpotify_service_notification_proto_init(), init(), MarkNotificationRead_Response
 
 ### Community 767 - ".setupEventListeners"
 Cohesion: 0.15
@@ -3080,12 +3093,12 @@ Cohesion: 0.33
 Nodes (3): Locale, NullLocale, UserSetting
 
 ### Community 801 - "DB"
-Cohesion: 0.25
-Nodes (5): DB, New(), DB, sqlLogger, SqlResource
+Cohesion: 0.40
+Nodes (4): DB, New(), DB, SqlResource
 
 ### Community 807 - "DB"
 Cohesion: 0.16
-Nodes (16): RawMessage, FeatureFlag, FeatureFlagID, IdentityZpotify, NullFeatureFlagID, NullUserHomeSegmentType, PlaylistsSongsV1, PlaylistsSongsV2 (+8 more)
+Nodes (19): NullUUID, UUID, AlbumTag, AlbumTagKind, Artist, ArtistSearchViewV1, FilesMetum, IdentityZpotify (+11 more)
 
 ### Community 813 - "DB"
 Cohesion: 0.47
@@ -3095,17 +3108,17 @@ Nodes (5): Context, MD, Request, requestIsSecure(), RequestSchemeAnnotator()
 Cohesion: 0.15
 Nodes (7): NullUUID, AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumTagKind, NullAlbumVersionKind, User
 
-### Community 816 - "WebApi"
-Cohesion: 0.15
-Nodes (7): NullUUID, AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumTagKind, NullAlbumVersionKind, User
+### Community 815 - "Locale"
+Cohesion: 0.27
+Nodes (5): UploadArrowIcon(), ZLogoIcon(), CoverFieldProps, CoverUploadProgress(), CoverUploadProgressProps
 
 ### Community 903 - "UserHomeSegmentType"
-Cohesion: 0.36
-Nodes (5): Cache, FilesCache, File, Mutex, New()
+Cohesion: 0.33
+Nodes (5): EditableYearProps, TrackCountLabel(), TrackCountLabelProps, PlaylistMetaRow(), PlaylistMetaRowProps
 
 ### Community 904 - "Message"
 Cohesion: 0.08
-Nodes (24): TorrentFileProgress, MiniClockIcon(), MiniDiscIcon(), MusicFileIcon(), MusicFileIconProps, SongRow(), SongRowArtist, SongRowProps (+16 more)
+Nodes (24): MiniClockIcon(), MiniDiscIcon(), CoverPickerRow(), Props, CoverPickerSkeleton(), SKELETON_ROW_KEYS, CoverPickerDialog(), SCOPE_TABS (+16 more)
 
 ### Community 910 - "VersionService.ts"
 Cohesion: 0.38
@@ -3120,28 +3133,28 @@ Cohesion: 0.29
 Nodes (4): Suite, T, Test_Auth(), AuthTestSuite
 
 ### Community 914 - "file_zpotify_service_search_proto_rawDescGZIP"
-Cohesion: 0.13
-Nodes (7): ArtistSongRole, ListSongsByArtist, NullString, Song, SongTag, CreateSongParams, fakeSongStorage
+Cohesion: 0.22
+Nodes (6): AudioInfo, Reader, ParseAAC(), Duration, Reader, ParseFLAC()
 
 ### Community 916 - "SendSongToTelegram_Response"
-Cohesion: 0.36
-Nodes (7): FeedDay, FeedSong, GetFeedRequest, GetFeedResult, Playlist, SongBase, Time
+Cohesion: 0.25
+Nodes (3): file_zpotify_service_notification_proto_init(), init(), GetNotificationSummary_Request
 
 ### Community 917 - "Me"
 Cohesion: 0.25
 Nodes (3): file_zpotify_service_user_proto_init(), init(), Me_Request
 
 ### Community 919 - "Locale"
-Cohesion: 0.32
-Nodes (6): M, clearLocalStorage(), resetE2eDatabase(), resetE2eState(), stopSharedApp(), TestMain()
+Cohesion: 0.28
+Nodes (6): TgApi, NewAdminNotifier(), Bot, New(), Telegram, AdminNotifier
 
 ### Community 929 - "Job"
-Cohesion: 0.19
-Nodes (13): NullString, Time, ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1 (+5 more)
+Cohesion: 0.16
+Nodes (19): NullString, NullTime, RawMessage, Time, IdentityTelegram, Job, Notification, NotificationRecipient (+11 more)
 
 ### Community 934 - "Job"
-Cohesion: 0.29
-Nodes (3): DeleteFileRequest, DeleteFileResponse, IFileService
+Cohesion: 0.31
+Nodes (6): Context, File, ReadCloser, NewTgApiClient(), tgApi, TgApiClient
 
 ### Community 935 - "FeedSong"
 Cohesion: 0.31
@@ -3152,8 +3165,8 @@ Cohesion: 0.29
 Nodes (7): ClientConn, DialOption, ServeMux, RegisterTorrentAPIHandler(), RegisterTorrentAPIHandlerFromEndpoint(), Context, Handler
 
 ### Community 942 - "Locale"
-Cohesion: 0.43
-Nodes (5): Context, GetFeed_Request, GetFeed_Response, UnaryServerInterceptor, _HomeAPI_GetFeed_Handler()
+Cohesion: 0.31
+Nodes (6): PrivateLockIcon(), PrivateLockIconProps, PrivatePlaylistIndicator(), PrivateLockWidget(), PrivateLockWidgetProps, usePrivateLockWidget()
 
 ### Community 943 - "UserHomeSegmentType"
 Cohesion: 0.40
@@ -3169,35 +3182,35 @@ Nodes (4): Context, ResumeTorrentJob_Request, ResumeTorrentJob_Response, Impl
 
 ### Community 948 - "zpotify_service_home_grpc.pb.go"
 Cohesion: 0.29
-Nodes (5): Storage, TorrentDownloadStatus, Tx, TorrentDownloadStorage, torrentSearchTestStorage
+Nodes (5): Storage, Tx, Tx, TorrentDownloadStorage, torrentSearchTestStorage
 
 ### Community 951 - "TorrentDownload"
-Cohesion: 0.31
+Cohesion: 0.36
 Nodes (5): Context, Once, New(), HealthChecker, Task
 
 ### Community 953 - "Locale"
-Cohesion: 0.29
-Nodes (5): PlayPauseButton(), PlayPauseButtonProps, TrackRewindButton, PlayerControls(), PlayerProps
+Cohesion: 0.47
+Nodes (6): TorrentSearchResultRow(), TorrentSearchResultRowProps, formatTorrentAge(), formatTorrentSize(), isLosslessTitle(), SIZE_UNITS
+
+### Community 956 - "MessageState"
+Cohesion: 0.18
+Nodes (3): SizeCache, CheckSongsByFileIds, GetFile
 
 ### Community 957 - "ChangeSongsOrder_Response"
 Cohesion: 0.18
-Nodes (3): MessageState, GetPlaylist, UnfollowPlaylist
+Nodes (3): MessageState, AddSongToPlaylist, UnfollowPlaylist
 
 ### Community 959 - "UserHomeSegmentType"
 Cohesion: 0.04
-Nodes (58): Playlist, PlaylistKind, SongBase, artistPath(), HeartIcon(), HeartIconProps, PrivateLockIcon(), PrivateLockIconProps (+50 more)
+Nodes (54): Absent, AlbumTagKind, AlbumVersionMetadata, AlbumVersionMetadataVersionKind, ArtistBase, BaseAlbumTag, OneOf, Playlist (+46 more)
 
 ### Community 966 - "FeatureFlagID"
 Cohesion: 0.16
-Nodes (16): RawMessage, FeatureFlag, FeatureFlagID, IdentityZpotify, NullFeatureFlagID, NullUserHomeSegmentType, PlaylistsSongsV1, PlaylistsSongsV2 (+8 more)
+Nodes (19): NullUUID, UUID, AlbumTag, AlbumTagKind, Artist, ArtistSearchViewV1, FilesMetum, IdentityZpotify (+11 more)
 
 ### Community 967 - ".CancelTorrentJob"
 Cohesion: 0.40
 Nodes (4): CancelTorrentJob_Request, CancelTorrentJob_Response, Context, Impl
-
-### Community 968 - "FeatureFlagID"
-Cohesion: 0.25
-Nodes (5): NullTime, Job, JobStatus, NotificationRecipient, NullJobStatus
 
 ### Community 970 - "serve-session-end.sh"
 Cohesion: 0.38
@@ -3207,65 +3220,61 @@ Nodes (4): CreateSelectionBar(), Mode, modeFor(), Props
 Cohesion: 0.40
 Nodes (4): Context, SubmitTorrentFile_Request, SubmitTorrentFile_Response, Impl
 
-### Community 996 - "CorsMiddleware"
-Cohesion: 0.25
-Nodes (5): NullTime, Job, JobStatus, NotificationRecipient, NullJobStatus
-
 ### Community 999 - "SendSongToTelegram_Response"
-Cohesion: 0.16
-Nodes (16): RawMessage, FeatureFlag, FeatureFlagID, IdentityZpotify, NullFeatureFlagID, NullUserHomeSegmentType, PlaylistsSongsV1, PlaylistsSongsV2 (+8 more)
-
-### Community 1002 - "Refresh"
-Cohesion: 0.25
-Nodes (5): NullTime, Job, JobStatus, NotificationRecipient, NullJobStatus
+Cohesion: 0.18
+Nodes (17): UUID, Artist, ArtistSearchViewV1, FilesMetum, IdentityZpotify, PlaylistsArtist, PlaylistSong, PlaylistsSongsV1 (+9 more)
 
 ### Community 1003 - "EditableText.tsx"
 Cohesion: 0.33
 Nodes (3): NullTorrentDownloadStatus, TorrentDownload, TorrentDownloadStatus
 
-### Community 1004 - "SubmitTorrentFile"
-Cohesion: 0.40
-Nodes (4): NullTime, Job, JobStatus, NotificationRecipient
+### Community 1005 - "loggingResponseWriter"
+Cohesion: 0.25
+Nodes (3): file_zpotify_service_files_proto_init(), init(), DeleteFile
 
 ### Community 1006 - "NullSongTagKind"
-Cohesion: 0.40
-Nodes (5): Artist, ArtistPage, UpdateArtistResult, Playlist, Song
+Cohesion: 0.12
+Nodes (12): Artist, ArtistPage, ArtistsBase, ArtistSongRole, ListSongsByArtist, UpdateArtistParams, UpdateArtistResult, Playlist (+4 more)
 
 ### Community 1008 - "SearchService"
-Cohesion: 0.13
-Nodes (6): Value, NullPlaylistKind, NullSongTagKind, NullTorrentDownloadStatus, TorrentDownload, TorrentDownloadStatus
+Cohesion: 0.11
+Nodes (10): Value, Locale, NullAlbumTagKind, NullLocale, NullPlaylistKind, NullTorrentDownloadStatus, NullUserHomeSegmentType, UserHomeSegment (+2 more)
 
 ### Community 1010 - "TorrentDownloadStorage"
 Cohesion: 0.16
-Nodes (16): RawMessage, FeatureFlag, FeatureFlagID, IdentityZpotify, NullFeatureFlagID, NullUserHomeSegmentType, PlaylistsSongsV1, PlaylistsSongsV2 (+8 more)
+Nodes (19): NullUUID, UUID, AlbumTag, AlbumTagKind, Artist, ArtistSearchViewV1, FilesMetum, IdentityZpotify (+11 more)
 
 ### Community 1011 - "RawMessage"
-Cohesion: 0.24
-Nodes (11): NullString, Time, ArtistSearchViewV1, IdentityTelegram, Notification, SearchHistory, Song, SongBaseViewV1 (+3 more)
+Cohesion: 0.16
+Nodes (19): NullString, NullTime, RawMessage, Time, IdentityTelegram, Job, Notification, NotificationRecipient (+11 more)
 
 ### Community 1013 - "SendSongToTelegram_Response"
-Cohesion: 0.33
-Nodes (3): Locale, NullLocale, UserSetting
+Cohesion: 0.32
+Nodes (5): EditIcon(), EditIconProps, SaveIcon(), EditControls(), EditControlsProps
 
 ### Community 1014 - "DiscardTorrentFile_Request"
 Cohesion: 0.11
-Nodes (4): MessageState, AddTorrentMagnet, DiscardTorrentFile, DiscardTorrentFile_Request
+Nodes (4): MessageState, AddTorrentMagnet, DiscardTorrentFile_Request, PauseTorrentJob
 
 ### Community 1016 - "AddSongToPlaylist"
 Cohesion: 0.54
 Nodes (7): NewBroadcaster(), T, Test_Broadcaster_MultipleSubscribers(), Test_Broadcaster_NoLeakOnConcurrentSubscribePublish(), Test_Broadcaster_SingleSubscriber(), Test_Broadcaster_UnsubscribeStopsDelivery(), Test_Broadcaster_UserIsolation()
 
 ### Community 1017 - "Locale"
-Cohesion: 0.16
-Nodes (16): RawMessage, FeatureFlag, FeatureFlagID, IdentityZpotify, NullFeatureFlagID, NullUserHomeSegmentType, PlaylistsSongsV1, PlaylistsSongsV2 (+8 more)
+Cohesion: 0.22
+Nodes (15): UUID, Artist, ArtistSearchViewV1, FilesMetum, IdentityZpotify, PlaylistsArtist, PlaylistSong, PlaylistsSongsV1 (+7 more)
 
 ### Community 1020 - "UploadCard.tsx"
 Cohesion: 0.33
 Nodes (3): NullTorrentDownloadStatus, TorrentDownload, TorrentDownloadStatus
 
+### Community 1021 - "Locale"
+Cohesion: 0.33
+Nodes (5): App, Context, Listener, New(), App
+
 ### Community 1023 - "Locale"
-Cohesion: 0.13
-Nodes (6): Value, NullPlaylistKind, NullSongTagKind, NullTorrentDownloadStatus, TorrentDownload, TorrentDownloadStatus
+Cohesion: 0.11
+Nodes (10): Value, Locale, NullAlbumTagKind, NullLocale, NullPlaylistKind, NullTorrentDownloadStatus, NullUserHomeSegmentType, UserHomeSegment (+2 more)
 
 ### Community 1027 - "SendSongToTelegram"
 Cohesion: 0.40
@@ -3280,18 +3289,14 @@ Cohesion: 0.29
 Nodes (6): Context, FeatureFlag, FeatureFlagsStorage, Storage, NewFeatureFlagsService(), FeatureFlagsService
 
 ### Community 1032 - "WatchTorrentJobs"
-Cohesion: 0.33
-Nodes (3): cacheAudio(), cacheAudioUncoordinated(), getCachedAudio()
+Cohesion: 0.29
+Nodes (5): navigateSpy, playSpy, recordFindingSpy, setSongInfoSpy, visibleTracks
 
 ### Community 1034 - "AlbumTag"
 Cohesion: 0.38
 Nodes (5): Queries, Queries, Tx, New(), DBTX
 
 ### Community 1035 - "AlbumTag"
-Cohesion: 0.15
-Nodes (7): NullUUID, AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumTagKind, NullAlbumVersionKind, User
-
-### Community 1036 - "ResumeTorrentJobRequest"
 Cohesion: 0.15
 Nodes (7): NullUUID, AlbumTag, AlbumTagKind, AlbumVersionKind, NullAlbumTagKind, NullAlbumVersionKind, User
 
@@ -3304,44 +3309,36 @@ Cohesion: 0.33
 Nodes (3): NullTorrentDownloadStatus, TorrentDownload, TorrentDownloadStatus
 
 ### Community 1048 - "CorsMiddleware"
-Cohesion: 0.09
-Nodes (29): App, App, AddField(), AuthService, Context, Handler, MD, ResponseWriter (+21 more)
+Cohesion: 0.12
+Nodes (15): App, App, T, Test_AuthMiddleware_IsIgnored_PrefixOption(), WithDebug(), WithIgnoredPathAuthOption(), WithIgnoredPathPrefixAuthOption(), buildOriginSet() (+7 more)
 
-### Community 1050 - "Storage"
-Cohesion: 0.33
-Nodes (3): NullStorageKind, Storage, StorageKind
-
-### Community 1052 - "Storage"
-Cohesion: 0.33
-Nodes (3): NullStorageKind, Storage, StorageKind
+### Community 1051 - "IdleDecoration.tsx"
+Cohesion: 0.29
+Nodes (4): entries, fetchSpy, navigateSpy, setQuerySpy
 
 ### Community 1053 - "zpotify_service_api.pb.ts"
 Cohesion: 0.12
-Nodes (4): SizeCache, GetTorrentJob, PauseTorrentJob_Response, SearchTorrents
+Nodes (4): SizeCache, PauseTorrentJob_Response, SearchTorrents, SubmitTorrentFile
 
 ### Community 1054 - "TorrentDownload"
-Cohesion: 0.18
-Nodes (11): backoff(), Context, Duration, Job, Listener, Once, T, New() (+3 more)
-
-### Community 1057 - "Storage"
-Cohesion: 0.33
-Nodes (3): NullStorageKind, Storage, StorageKind
+Cohesion: 0.39
+Nodes (4): backoff(), Context, Job, Provider[T]
 
 ### Community 1059 - "TorrentDownload"
 Cohesion: 0.40
 Nodes (4): Context, DeleteStorage_Request, DeleteStorage_Response, Impl
 
-### Community 1061 - "Storage"
-Cohesion: 0.33
-Nodes (3): NullStorageKind, Storage, StorageKind
+### Community 1064 - "TorrentDownload"
+Cohesion: 0.18
+Nodes (3): FileMetaAPI, GetFileRequest, GetFileResponse
 
-### Community 1063 - "Storage"
-Cohesion: 0.33
-Nodes (3): NullStorageKind, Storage, StorageKind
+### Community 1065 - ".GetCover"
+Cohesion: 0.12
+Nodes (3): Message, DeleteTorrentJob, DeleteTorrentJob_Response
 
 ### Community 1066 - "Locale"
 Cohesion: 0.33
-Nodes (3): Locale, NullLocale, UserSetting
+Nodes (3): NullSongTagKind, SongTag, SongTagKind
 
 ### Community 1067 - "Storage"
 Cohesion: 0.33
@@ -3353,7 +3350,7 @@ Nodes (3): Locale, NullLocale, UserSetting
 
 ### Community 1069 - "Locale"
 Cohesion: 0.33
-Nodes (3): Locale, NullLocale, UserSetting
+Nodes (3): NullSongTagKind, SongTag, SongTagKind
 
 ### Community 1070 - "Storage"
 Cohesion: 0.33
@@ -3365,7 +3362,11 @@ Nodes (3): NullStorageKind, Storage, StorageKind
 
 ### Community 1072 - "Locale"
 Cohesion: 0.33
-Nodes (3): Locale, NullLocale, UserSetting
+Nodes (3): NullSongTagKind, SongTag, SongTagKind
+
+### Community 1073 - "Storage"
+Cohesion: 0.33
+Nodes (3): NullStorageKind, Storage, StorageKind
 
 ### Community 1079 - "AddTorrentMagnet"
 Cohesion: 0.33
@@ -3374,6 +3375,10 @@ Nodes (3): NullTorrentDownloadStatus, TorrentDownload, TorrentDownloadStatus
 ### Community 1080 - "DeleteStorage_Response"
 Cohesion: 0.31
 Nodes (6): MagnetIcon(), MagnetIconProps, ResolvingTorrentStatus(), ResolvingTorrentStatusProps, resolvingStatusText(), STATUS_STAGES
+
+### Community 1082 - "ListStorages_Request"
+Cohesion: 0.16
+Nodes (5): BatchDeleteFilesRequest, BatchDeleteFilesResponse, ListUploadedFilesRequest, ListUploadedFilesResponse, IFileService
 
 ### Community 1083 - "ResumeTorrentJobRequest"
 Cohesion: 0.47
@@ -3384,8 +3389,16 @@ Cohesion: 0.12
 Nodes (3): file_zpotify_service_torrents_proto_rawDescGZIP(), CancelTorrentJob_Response, ResumeTorrentJob_Response
 
 ### Community 1090 - "Job"
+Cohesion: 0.33
+Nodes (3): NullSongTagKind, SongTag, SongTagKind
+
+### Community 1092 - "GetPlaylist"
 Cohesion: 0.25
-Nodes (5): NullTime, Job, JobStatus, NotificationRecipient, NullJobStatus
+Nodes (3): file_zpotify_service_playlist_proto_init(), init(), ChangeSongsOrder
+
+### Community 1096 - "SetDefaultStorage"
+Cohesion: 0.33
+Nodes (3): NullSongTagKind, SongTag, SongTagKind
 
 ### Community 1098 - ".GoogleDriveCallback"
 Cohesion: 0.50
@@ -3399,9 +3412,37 @@ Nodes (3): NullStorageKind, Storage, StorageKind
 Cohesion: 0.33
 Nodes (3): NullStorageKind, Storage, StorageKind
 
+### Community 1115 - "SubmitTorrentFileRequest"
+Cohesion: 0.33
+Nodes (4): TorrentFileProgress, fakeHandle, fakeLookup, progressCall
+
+### Community 1124 - "TorrentDownload"
+Cohesion: 0.33
+Nodes (4): Request, ResponseWriter, Server, imageMIMEType()
+
+### Community 1126 - "CorsMiddleware"
+Cohesion: 0.33
+Nodes (3): FeatureFlag, FeatureFlagID, NullFeatureFlagID
+
+### Community 1127 - "CancelTorrentJob_Response"
+Cohesion: 0.33
+Nodes (3): NullSongTagKind, SongTag, SongTagKind
+
+### Community 1129 - "DeleteTorrentJob_Response"
+Cohesion: 0.33
+Nodes (3): FeatureFlag, FeatureFlagID, NullFeatureFlagID
+
+### Community 1154 - ".StartGoogleDriveAuth"
+Cohesion: 0.33
+Nodes (3): NullSongTagKind, SongTag, SongTagKind
+
+### Community 1155 - "SubmitTorrentFile"
+Cohesion: 0.33
+Nodes (3): FeatureFlag, FeatureFlagID, NullFeatureFlagID
+
 ### Community 1157 - ".ListArtist"
-Cohesion: 0.40
-Nodes (4): Impl, Context, ListArtist_Request, ListArtist_Response
+Cohesion: 0.33
+Nodes (3): NullSongTagKind, SongTag, SongTagKind
 
 ### Community 1158 - "GetLocaleOrDefault"
 Cohesion: 0.60
@@ -3411,29 +3452,65 @@ Nodes (4): AvatarProps, generateColor(), GeneratedAvatar(), generateHash()
 Cohesion: 0.40
 Nodes (4): Context, GetTorrentMagnet_Request, GetTorrentMagnet_Response, Impl
 
+### Community 1161 - "ShuffleButton.tsx"
+Cohesion: 0.25
+Nodes (6): ShareIcon(), RandomArrows(), IconButton(), IconButtonProps, ShareButton(), ShuffleButton()
+
+### Community 1164 - "FeatureFlagID"
+Cohesion: 0.33
+Nodes (3): FeatureFlag, FeatureFlagID, NullFeatureFlagID
+
+### Community 1165 - "EditableText.tsx"
+Cohesion: 0.33
+Nodes (3): NullSongTagKind, SongTag, SongTagKind
+
+### Community 1167 - "NullSongTagKind"
+Cohesion: 0.33
+Nodes (3): NullSongTagKind, SongTag, SongTagKind
+
+### Community 1173 - ".SetDefaultStorage"
+Cohesion: 0.40
+Nodes (4): Context, SetDefaultStorage_Request, SetDefaultStorage_Response, Impl
+
+### Community 1174 - ".StartGoogleDriveAuth"
+Cohesion: 0.40
+Nodes (4): Context, StartGoogleDriveAuth_Request, StartGoogleDriveAuth_Response, Impl
+
+### Community 1175 - ".TestStorage"
+Cohesion: 0.40
+Nodes (4): Context, Impl, TestStorage_Request, TestStorage_Response
+
+### Community 1176 - "TorrentFileProgress"
+Cohesion: 0.50
+Nodes (3): TorrentFileProgress, TorrentFileProgressRowProps, TorrentFileProgressListProps
+
+### Community 1177 - "PlaylistToggleRow.tsx"
+Cohesion: 0.50
+Nodes (3): CheckIcon(), PlaylistToggleRow(), PlaylistToggleRowProps
+
 ## Ambiguous Edges - Review These
 - `Pen Edit Action Icon SVG` → `Lock Security Icon SVG (padlock, white, 16x16)`  [AMBIGUOUS]
   pkg/web/ZpotifyUI/src/assets/pen.svg · relation: semantically_similar_to
 
 ## Knowledge Gaps
-- **1745 isolated node(s):** `check-service-restart.sh script`, `go.zpotify.ru/zpotify`, `UnsafeZpotifyAPIServer`, `UnsafeArtistsAPIServer`, `UnsafeAuthAPIServer` (+1740 more)
+- **1764 isolated node(s):** `check-service-restart.sh script`, `next-version.sh script`, `go.zpotify.ru/zpotify`, `UnsafeZpotifyAPIServer`, `UnsafeArtistsAPIServer` (+1759 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **1151 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1148 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Pen Edit Action Icon SVG` and `Lock Security Icon SVG (padlock, white, 16x16)`?**
   _Edge tagged AMBIGUOUS (relation: semantically_similar_to) - confidence is low._
-- **Why does `NewServer()` connect `GetUserSettings` to `EditableCoverWithFallback.tsx`, `Frontend API Auth Layer`, `Jobs Storage`, `Swaggers Zpotify Service`, `Service API Swagger (docs)`, `Middleware Cors`, `Localization & Transport`?**
-  _High betweenness centrality (0.107) - this node is a cross-community bridge._
+- **Why does `NewServer()` connect `GetUserSettings` to `Frontend API Auth Layer`, `zpotify_service_torrents.pb.ts`, `Swaggers Zpotify Service`, `ListNotifications`, `Service API Swagger (docs)`, `Storage Playlist`, `Middleware Cors`?**
+  _High betweenness centrality (0.094) - this node is a cross-community bridge._
 - **Why does `LangToCtx()` connect `Frontend API Auth Layer` to `GetUserSettings`?**
-  _High betweenness centrality (0.105) - this node is a cross-community bridge._
-- **Are the 102 inferred relationships involving `wrapPgErr()` (e.g. with `.Get()` and `.Search()`) actually correct?**
-  _`wrapPgErr()` has 102 INFERRED edges - model-reasoned connections that need verification._
+  _High betweenness centrality (0.093) - this node is a cross-community bridge._
+- **Are the 103 inferred relationships involving `wrapPgErr()` (e.g. with `.Get()` and `.Search()`) actually correct?**
+  _`wrapPgErr()` has 103 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 2 inferred relationships involving `useToaster()` (e.g. with `renderDialog()` and `catchServiceError()`) actually correct?**
   _`useToaster()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 54 inferred relationships involving `contextWithPermissions()` (e.g. with `WithUserContext()` and `TestFileService_SaveFile_FolderNameIsIncludedInStoredPath()`) actually correct?**
   _`contextWithPermissions()` has 54 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `check-service-restart.sh script`, `go.zpotify.ru/zpotify`, `UnsafeZpotifyAPIServer` to the rest of the system?**
-  _1754 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **What connects `check-service-restart.sh script`, `next-version.sh script`, `go.zpotify.ru/zpotify` to the rest of the system?**
+  _1773 weakly-connected nodes found - possible documentation gaps or missing edges._
