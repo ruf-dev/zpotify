@@ -154,7 +154,7 @@ func (h *HomeStorage) ListSongsByDays(ctx context.Context, days []time.Time) ([]
 		"artist_info",
 		"cover_file_path",
 	).
-		From("song_search_view_v2").
+		From("song_feed_view_v1").
 		Where(sq.Eq{createdAtDateColumn: days}).
 		PlaceholderFormat(sq.Dollar)
 

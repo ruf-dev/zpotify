@@ -718,6 +718,18 @@ type SongBaseViewV2 struct {
 	CoverFilePath sql.NullString
 }
 
+type SongFeedViewV1 struct {
+	ID            int64
+	Title         string
+	CreatedAt     time.Time
+	DurationSec   int64
+	FilePath      string
+	FileID        int64
+	TitleTsv      interface{}
+	ArtistInfo    json.RawMessage
+	CoverFilePath sql.NullString
+}
+
 type SongSearchViewV1 struct {
 	ID          int64
 	Title       string
