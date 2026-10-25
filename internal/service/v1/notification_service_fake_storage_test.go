@@ -13,12 +13,12 @@ import (
 // up the behaviour it cares about; unset functions return zero values.
 type fakeNotificationStorage struct {
 	createFn    func(ctx context.Context, title, bodyMarkdown string, requiresConsent bool) (domain.Notification, error)
-	snapshotFn  func(ctx context.Context, notificationID int64) error
+	snapshotFn  func(ctx context.Context, notificationId int64) error
 	listFn      func(ctx context.Context, userId int64, limit, offset uint64) ([]domain.Notification, error)
 	countFn     func(ctx context.Context, userId int64) (int64, error)
 	getUnreadFn func(ctx context.Context, userId int64) (int64, error)
-	markReadFn  func(ctx context.Context, userId, notificationID int64) error
-	consentFn   func(ctx context.Context, userId, notificationID int64) error
+	markReadFn  func(ctx context.Context, userId, notificationId int64) error
+	consentFn   func(ctx context.Context, userId, notificationId int64) error
 }
 
 func (f *fakeNotificationStorage) Create(ctx context.Context, title, bodyMarkdown string, requiresConsent bool) (domain.Notification, error) {
@@ -28,11 +28,11 @@ func (f *fakeNotificationStorage) Create(ctx context.Context, title, bodyMarkdow
 	return f.createFn(ctx, title, bodyMarkdown, requiresConsent)
 }
 
-func (f *fakeNotificationStorage) SnapshotRecipients(ctx context.Context, notificationID int64) error {
+func (f *fakeNotificationStorage) SnapshotRecipients(ctx context.Context, notificationId int64) error {
 	if f.snapshotFn == nil {
 		return nil
 	}
-	return f.snapshotFn(ctx, notificationID)
+	return f.snapshotFn(ctx, notificationId)
 }
 
 func (f *fakeNotificationStorage) List(ctx context.Context, userId int64, limit, offset uint64) ([]domain.Notification, error) {
@@ -56,18 +56,18 @@ func (f *fakeNotificationStorage) GetUnreadCount(ctx context.Context, userId int
 	return f.getUnreadFn(ctx, userId)
 }
 
-func (f *fakeNotificationStorage) MarkRead(ctx context.Context, userId, notificationID int64) error {
+func (f *fakeNotificationStorage) MarkRead(ctx context.Context, userId, notificationId int64) error {
 	if f.markReadFn == nil {
 		return nil
 	}
-	return f.markReadFn(ctx, userId, notificationID)
+	return f.markReadFn(ctx, userId, notificationId)
 }
 
-func (f *fakeNotificationStorage) Consent(ctx context.Context, userId, notificationID int64) error {
+func (f *fakeNotificationStorage) Consent(ctx context.Context, userId, notificationId int64) error {
 	if f.consentFn == nil {
 		return nil
 	}
-	return f.consentFn(ctx, userId, notificationID)
+	return f.consentFn(ctx, userId, notificationId)
 }
 
 func (f *fakeNotificationStorage) WithTx(_ *sql.Tx) storage.NotificationStorage {

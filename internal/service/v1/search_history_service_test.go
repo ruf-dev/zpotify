@@ -135,7 +135,7 @@ func TestSearchHistoryService_RecordFindingTx_FallsBackToInsertWhenUnmatched(t *
 	}
 
 	svc := &SearchHistoryService{searchHistoryStorage: fake}
-	finding := domain.SearchHistoryEntry{FindingType: "track", FindingID: "1"}
+	finding := domain.SearchHistoryEntry{FindingType: "track", FindingId: "1"}
 
 	err := svc.recordFindingTx(context.Background(), fake, 7, "beatles", finding)
 	require.NoError(t, err)

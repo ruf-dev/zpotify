@@ -52,7 +52,7 @@ type Handler struct {
 	audioService        service.AudioService
 	authService         service.AuthService
 	inlineMessageEditor InlineMessageEditor
-	publicBaseURL       string
+	publicBaseUrl       string
 }
 
 func New(
@@ -60,14 +60,14 @@ func New(
 	audioService service.AudioService,
 	authService service.AuthService,
 	inlineMessageEditor InlineMessageEditor,
-	publicBaseURL string,
+	publicBaseUrl string,
 ) *Handler {
 	return &Handler{
 		searchService:       searchService,
 		audioService:        audioService,
 		authService:         authService,
 		inlineMessageEditor: inlineMessageEditor,
-		publicBaseURL:       publicBaseURL,
+		publicBaseUrl:       publicBaseUrl,
 	}
 }
 
@@ -145,9 +145,9 @@ func (h *Handler) buildResult(track domain.Song) interface{} {
 	)
 	placeholder.ReplyMarkup = &placeholderKeyboard
 
-	thumbURL := h.buildCoverURL(track.SongBase)
-	if thumbURL != "" {
-		placeholder.ThumbURL = thumbURL
+	thumbUrl := h.buildCoverUrl(track.SongBase)
+	if thumbUrl != "" {
+		placeholder.ThumbURL = thumbUrl
 	}
 
 	return placeholder
@@ -174,16 +174,16 @@ func cachedAudioEligible(filePath string) bool {
 // reachable by Telegram's servers (e.g. localhost in dev) - a ThumbURL
 // Telegram can't fetch makes it reject the entire answerInlineQuery batch
 // with WEBDOCUMENT_URL_INVALID, not just drop the one thumbnail.
-func (h *Handler) buildCoverURL(song domain.SongBase) string {
-	if h.publicBaseURL == "" || song.CoverFilePath == "" || !isPubliclyReachable(h.publicBaseURL) {
+func (h *Handler) buildCoverUrl(song domain.SongBase) string {
+	if h.publicBaseUrl == "" || song.CoverFilePath == "" || !isPubliclyReachable(h.publicBaseUrl) {
 		return ""
 	}
 
-	return fmt.Sprintf("%s%s?songId=%d", h.publicBaseURL, coverPath, song.Id)
+	return fmt.Sprintf("%s%s?songId=%d", h.publicBaseUrl, coverPath, song.Id)
 }
 
-func isPubliclyReachable(baseURL string) bool {
-	parsed, err := url.Parse(baseURL)
+func isPubliclyReachable(baseUrl string) bool {
+	parsed, err := url.Parse(baseUrl)
 	if err != nil {
 		return false
 	}

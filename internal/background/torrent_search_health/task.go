@@ -15,7 +15,6 @@ type HealthChecker interface {
 const period = time.Minute
 
 type Task struct {
-	ctx      context.Context
 	stopFunc func()
 
 	checker HealthChecker
@@ -23,41 +22,44 @@ type Task struct {
 }
 
 func New(checker HealthChecker) *Task {
-	ctx, cancel := context.WithCancel(context.Background())
-
 	return &Task{
-		ctx:      ctx,
-		stopFunc: cancel,
-		checker:  checker,
+		checker: checker,
 	}
 }
 
 func (t *Task) Start() {
-	go t.once.Do(t.run)
+	ctx, cancel := context.WithCancel(context.Background())
+	t.stopFunc = cancel
+
+	go t.once.Do(func() {
+		t.run(ctx)
+	})
 }
 
 func (t *Task) Stop() {
-	t.stopFunc()
+	if t.stopFunc != nil {
+		t.stopFunc()
+	}
 }
 
-func (t *Task) run() {
-	t.check()
+func (t *Task) run(ctx context.Context) {
+	t.check(ctx)
 
 	ticker := time.NewTicker(period)
 	for {
 		select {
-		case <-t.ctx.Done():
+		case <-ctx.Done():
 			ticker.Stop()
 			return
 		case <-ticker.C:
-			t.check()
+			t.check(ctx)
 		}
 	}
 }
 
-func (t *Task) check() {
-	err := t.checker.CheckHealth(t.ctx)
+func (t *Task) check(ctx context.Context) {
+	err := t.checker.CheckHealth(ctx)
 	if err != nil {
-		log.Warn(t.ctx).Err(err).Msg("torrent search indexer is unreachable")
+		log.Warn(ctx).Err(err).Msg("torrent search indexer is unreachable")
 	}
 }

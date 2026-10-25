@@ -69,15 +69,15 @@ type UserSession struct {
 type UserHomeSegment querier.UserHomeSegment
 
 type PlaylistSegment struct {
-	PlaylistID string `json:"playlist_id"`
+	PlaylistId string `json:"playlist_id"`
 }
 
-func DefaultSegments(userID int64) []UserHomeSegment {
-	defaultPlaylist := PlaylistSegment{PlaylistID: "00000000-0000-0000-0000-000000000000"}
+func DefaultSegments(userId int64) []UserHomeSegment {
+	defaultPlaylist := PlaylistSegment{PlaylistId: "00000000-0000-0000-0000-000000000000"}
 	segmentJSON, _ := json.Marshal(defaultPlaylist)
 
 	defaultSegment := UserHomeSegment{
-		UserID:      userID,
+		UserID:      userId,
 		Segment:     segmentJSON,
 		Type:        querier.UserHomeSegmentTypePlaylist,
 		OrderNumber: 1,

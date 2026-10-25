@@ -8,7 +8,7 @@ import (
 
 func (impl *Impl) GetAuthMethods(ctx context.Context, req *pb.GetAuthMethods_Request) (*pb.GetAuthMethods_Response, error) {
 	resp := &pb.GetAuthMethods_Response{
-		TelegramBotId: impl.telegramBotID,
+		TelegramBotId: impl.telegramBotId,
 	}
 	return resp, nil
 }

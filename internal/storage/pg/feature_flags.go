@@ -31,7 +31,7 @@ func (s *FeatureFlagsStorage) GetAll(ctx context.Context) ([]domain.FeatureFlag,
 	flags := make([]domain.FeatureFlag, 0, len(rows))
 	for _, row := range rows {
 		flag := domain.FeatureFlag{
-			ID:        string(row.ID),
+			Id:        string(row.ID),
 			IsEnabled: row.IsEnabled,
 			Value:     row.Value,
 		}

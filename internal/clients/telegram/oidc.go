@@ -40,13 +40,13 @@ type TgClaims struct {
 
 // telegramID unmarshals the "id" claim, which Telegram encodes inconsistently
 // as either a JSON number or a JSON string.
-type telegramID int64
+type telegramId int64
 
-func (t *telegramID) UnmarshalJSON(data []byte) error {
+func (t *telegramId) UnmarshalJSON(data []byte) error {
 	var asInt int64
 	err := json.Unmarshal(data, &asInt)
 	if err == nil {
-		*t = telegramID(asInt)
+		*t = telegramId(asInt)
 		return nil
 	}
 
@@ -61,7 +61,7 @@ func (t *telegramID) UnmarshalJSON(data []byte) error {
 		return rerrors.Wrapf(err, "failed to parse telegram id claim %q", asString)
 	}
 
-	*t = telegramID(parsed)
+	*t = telegramId(parsed)
 	return nil
 }
 
@@ -70,7 +70,7 @@ func (t *telegramID) UnmarshalJSON(data []byte) error {
 func (c *TgClaims) UnmarshalJSON(data []byte) error {
 	type alias TgClaims
 	aux := struct {
-		Id telegramID `json:"id"`
+		Id telegramId `json:"id"`
 		*alias
 	}{
 		alias: (*alias)(c),
@@ -103,7 +103,7 @@ type JWK struct {
 
 // TokenParser handles ID token parsing and verification.
 type TokenParser struct {
-	jwksURL     string
+	jwksUrl     string
 	issuer      string
 	audience    string
 	httpClient  *http.Client
@@ -114,12 +114,12 @@ type TokenParser struct {
 // NewTokenParser creates a new token parser with configuration. httpClient may be nil,
 // in which case http.DefaultClient is used - pass a proxy-configured client when the
 // JWKS host is unreachable directly (same as the Telegram bot's outbound calls).
-func NewTokenParser(jwksURL, issuer, audience string, httpClient *http.Client) TokenParser {
+func NewTokenParser(jwksUrl, issuer, audience string, httpClient *http.Client) TokenParser {
 	if httpClient == nil {
 		httpClient = http.DefaultClient
 	}
 	return TokenParser{
-		jwksURL:    jwksURL,
+		jwksUrl:    jwksUrl,
 		issuer:     issuer,
 		audience:   audience,
 		httpClient: httpClient,
@@ -210,7 +210,7 @@ func (tp *TokenParser) getJWKS() (*JWKSResponse, error) {
 	}
 
 	// Fetch JWKS
-	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, tp.jwksURL, nil)
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, tp.jwksUrl, nil)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "failed to build JWKS request")
 	}

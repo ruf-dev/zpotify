@@ -47,8 +47,8 @@ type TorrentServiceConfig struct {
 // torrentBroadcaster is the pub/sub side WatchJobs subscribes to. Satisfied by
 // *torrent_sync.Broadcaster; declared here since this is where it's consumed.
 type torrentBroadcaster interface {
-	Subscribe(userID int64) chan domain.TorrentDownload
-	Unsubscribe(userID int64, ch chan domain.TorrentDownload)
+	Subscribe(userId int64) chan domain.TorrentDownload
+	Unsubscribe(userId int64, ch chan domain.TorrentDownload)
 }
 
 // TorrentService drives user-submitted .torrent downloads: it registers them
@@ -290,13 +290,13 @@ func isActiveTorrentStatus(status domain.TorrentDownloadStatus) bool {
 }
 
 // GetJob returns one of the caller's torrent jobs.
-func (s *TorrentService) GetJob(ctx context.Context, jobID int64) (domain.TorrentDownload, error) {
+func (s *TorrentService) GetJob(ctx context.Context, jobId int64) (domain.TorrentDownload, error) {
 	uCtx, ok := user_context.GetUserContext(ctx)
 	if !ok {
 		return domain.TorrentDownload{}, rerrors.Wrap(user_errors.ErrUnauthenticated)
 	}
 
-	row, err := s.torrentStorage.Get(ctx, jobID, uCtx.UserId)
+	row, err := s.torrentStorage.Get(ctx, jobId, uCtx.UserId)
 	if err != nil {
 		return domain.TorrentDownload{}, rerrors.Wrap(err, "error getting torrent job")
 	}
@@ -310,13 +310,13 @@ func (s *TorrentService) GetJob(ctx context.Context, jobID int64) (domain.Torren
 }
 
 // GetMagnet builds a magnet link for one of the caller's torrent jobs.
-func (s *TorrentService) GetMagnet(ctx context.Context, jobID int64) (string, error) {
+func (s *TorrentService) GetMagnet(ctx context.Context, jobId int64) (string, error) {
 	uCtx, ok := user_context.GetUserContext(ctx)
 	if !ok {
 		return "", rerrors.Wrap(user_errors.ErrUnauthenticated)
 	}
 
-	row, err := s.torrentStorage.Get(ctx, jobID, uCtx.UserId)
+	row, err := s.torrentStorage.Get(ctx, jobId, uCtx.UserId)
 	if err != nil {
 		return "", rerrors.Wrap(err, "error getting torrent job")
 	}
@@ -363,13 +363,13 @@ func (s *TorrentService) ListJobs(ctx context.Context, folderName string) ([]dom
 
 // CancelJob stops one of the caller's torrent jobs and reclaims its scratch
 // space.
-func (s *TorrentService) CancelJob(ctx context.Context, jobID int64) error {
+func (s *TorrentService) CancelJob(ctx context.Context, jobId int64) error {
 	uCtx, ok := user_context.GetUserContext(ctx)
 	if !ok {
 		return rerrors.Wrap(user_errors.ErrUnauthenticated)
 	}
 
-	row, err := s.torrentStorage.Get(ctx, jobID, uCtx.UserId)
+	row, err := s.torrentStorage.Get(ctx, jobId, uCtx.UserId)
 	if err != nil {
 		return rerrors.Wrap(err, "error getting torrent job")
 	}
@@ -386,13 +386,13 @@ func (s *TorrentService) CancelJob(ctx context.Context, jobID int64) error {
 
 // PauseJob suspends data download for one of the caller's torrent jobs
 // without releasing its scratch space, so it can be resumed later.
-func (s *TorrentService) PauseJob(ctx context.Context, jobID int64) error {
+func (s *TorrentService) PauseJob(ctx context.Context, jobId int64) error {
 	uCtx, ok := user_context.GetUserContext(ctx)
 	if !ok {
 		return rerrors.Wrap(user_errors.ErrUnauthenticated)
 	}
 
-	row, err := s.torrentStorage.Get(ctx, jobID, uCtx.UserId)
+	row, err := s.torrentStorage.Get(ctx, jobId, uCtx.UserId)
 	if err != nil {
 		return rerrors.Wrap(err, "error getting torrent job")
 	}
@@ -412,13 +412,13 @@ func (s *TorrentService) PauseJob(ctx context.Context, jobID int64) error {
 
 // ResumeJob re-enables data download for one of the caller's paused torrent
 // jobs.
-func (s *TorrentService) ResumeJob(ctx context.Context, jobID int64) error {
+func (s *TorrentService) ResumeJob(ctx context.Context, jobId int64) error {
 	uCtx, ok := user_context.GetUserContext(ctx)
 	if !ok {
 		return rerrors.Wrap(user_errors.ErrUnauthenticated)
 	}
 
-	row, err := s.torrentStorage.Get(ctx, jobID, uCtx.UserId)
+	row, err := s.torrentStorage.Get(ctx, jobId, uCtx.UserId)
 	if err != nil {
 		return rerrors.Wrap(err, "error getting torrent job")
 	}
@@ -438,13 +438,13 @@ func (s *TorrentService) ResumeJob(ctx context.Context, jobID int64) error {
 
 // DeleteJob stops one of the caller's torrent jobs, reclaims its scratch
 // space, and permanently removes its tracking row.
-func (s *TorrentService) DeleteJob(ctx context.Context, jobID int64) error {
+func (s *TorrentService) DeleteJob(ctx context.Context, jobId int64) error {
 	uCtx, ok := user_context.GetUserContext(ctx)
 	if !ok {
 		return rerrors.Wrap(user_errors.ErrUnauthenticated)
 	}
 
-	row, err := s.torrentStorage.Get(ctx, jobID, uCtx.UserId)
+	row, err := s.torrentStorage.Get(ctx, jobId, uCtx.UserId)
 	if err != nil {
 		return rerrors.Wrap(err, "error getting torrent job")
 	}

@@ -12,7 +12,6 @@ import (
 )
 
 type Task struct {
-	ctx             context.Context
 	stopFunc        func()
 	sessionsStorage storage.SessionStorage
 
@@ -21,22 +20,21 @@ type Task struct {
 }
 
 func New(dataStorage storage.Storage) *Task {
-	ctx, cancel := context.WithCancel(context.Background())
-
 	return &Task{
-		ctx:             ctx,
-		stopFunc:        cancel,
 		sessionsStorage: dataStorage.SessionStorage(),
 		period:          time.Second * 10,
 	}
 }
 
 func (t *Task) Start() {
+	ctx, cancel := context.WithCancel(context.Background())
+	t.stopFunc = cancel
+
 	go t.once.Do(func() {
-		err := t.do()
+		err := t.do(ctx)
 		if err != nil {
 			log.Error().
-				Ctx(t.ctx).
+				Ctx(ctx).
 				Err(err).
 				Msg("failed to delete expired sessions")
 		}
@@ -44,13 +42,13 @@ func (t *Task) Start() {
 		ticker := time.NewTicker(t.period)
 		for {
 			select {
-			case <-t.ctx.Done():
+			case <-ctx.Done():
 				return
 			case <-ticker.C:
-				err = t.do()
+				err = t.do(ctx)
 				if err != nil {
 					log.Error().
-						Ctx(t.ctx).
+						Ctx(ctx).
 						Err(err).
 						Msg("failed to delete expired sessions")
 				}
@@ -59,8 +57,8 @@ func (t *Task) Start() {
 	})
 }
 
-func (t *Task) do() error {
-	err := t.sessionsStorage.DeleteExpired(t.ctx)
+func (t *Task) do(ctx context.Context) error {
+	err := t.sessionsStorage.DeleteExpired(ctx)
 	if err != nil {
 		return rerrors.Wrap(err, "error listing expired sessions")
 	}
@@ -69,5 +67,7 @@ func (t *Task) do() error {
 }
 
 func (t *Task) Stop() {
-	t.stopFunc()
+	if t.stopFunc != nil {
+		t.stopFunc()
+	}
 }

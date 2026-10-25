@@ -43,7 +43,7 @@ func (s *SearchHistoryStorage) InsertQuery(ctx context.Context, userId int64, qu
 func (s *SearchHistoryStorage) AttachFinding(ctx context.Context, userId int64, query string, finding domain.SearchHistoryEntry) (bool, error) {
 	params := search_history_q.AttachSearchFindingParams{
 		FindingType:     toNullString(finding.FindingType),
-		FindingID:       toNullString(finding.FindingID),
+		FindingID:       toNullString(finding.FindingId),
 		FindingName:     toNullString(finding.FindingName),
 		FindingCoverUrl: toNullString(finding.FindingCoverUrl),
 		UserID:          userId,
@@ -90,7 +90,7 @@ func searchHistoryEntryFromRow(row search_history_q.SearchHistory) domain.Search
 	entry := domain.SearchHistoryEntry{
 		Query:           row.Query,
 		FindingType:     row.FindingType.String,
-		FindingID:       row.FindingID.String,
+		FindingId:       row.FindingID.String,
 		FindingName:     row.FindingName.String,
 		FindingCoverUrl: row.FindingCoverUrl.String,
 		CreatedAt:       row.CreatedAt,

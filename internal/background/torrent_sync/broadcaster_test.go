@@ -12,14 +12,14 @@ import (
 
 func Test_Broadcaster_SingleSubscriber(t *testing.T) {
 	b := NewBroadcaster()
-	userID := int64(1)
+	userId := int64(1)
 
-	ch := b.Subscribe(userID)
-	defer b.Unsubscribe(userID, ch)
+	ch := b.Subscribe(userId)
+	defer b.Unsubscribe(userId, ch)
 
 	job := domain.TorrentDownload{
 		Id:     1,
-		UserId: userID,
+		UserId: userId,
 		Status: domain.TorrentDownloadStatusDownloading,
 	}
 
@@ -38,16 +38,16 @@ func Test_Broadcaster_SingleSubscriber(t *testing.T) {
 
 func Test_Broadcaster_MultipleSubscribers(t *testing.T) {
 	b := NewBroadcaster()
-	userID := int64(1)
+	userId := int64(1)
 
-	ch1 := b.Subscribe(userID)
-	ch2 := b.Subscribe(userID)
-	defer b.Unsubscribe(userID, ch1)
-	defer b.Unsubscribe(userID, ch2)
+	ch1 := b.Subscribe(userId)
+	ch2 := b.Subscribe(userId)
+	defer b.Unsubscribe(userId, ch1)
+	defer b.Unsubscribe(userId, ch2)
 
 	job := domain.TorrentDownload{
 		Id:     1,
-		UserId: userID,
+		UserId: userId,
 		Status: domain.TorrentDownloadStatusDownloading,
 	}
 
@@ -81,23 +81,23 @@ collectLoop:
 
 func Test_Broadcaster_UserIsolation(t *testing.T) {
 	b := NewBroadcaster()
-	user1ID := int64(1)
-	user2ID := int64(2)
+	user1Id := int64(1)
+	user2Id := int64(2)
 
-	ch1 := b.Subscribe(user1ID)
-	ch2 := b.Subscribe(user2ID)
-	defer b.Unsubscribe(user1ID, ch1)
-	defer b.Unsubscribe(user2ID, ch2)
+	ch1 := b.Subscribe(user1Id)
+	ch2 := b.Subscribe(user2Id)
+	defer b.Unsubscribe(user1Id, ch1)
+	defer b.Unsubscribe(user2Id, ch2)
 
 	job1 := domain.TorrentDownload{
 		Id:     1,
-		UserId: user1ID,
+		UserId: user1Id,
 		Status: domain.TorrentDownloadStatusDownloading,
 	}
 
 	job2 := domain.TorrentDownload{
 		Id:     2,
-		UserId: user2ID,
+		UserId: user2Id,
 		Status: domain.TorrentDownloadStatusDownloading,
 	}
 
@@ -142,13 +142,13 @@ func Test_Broadcaster_UserIsolation(t *testing.T) {
 
 func Test_Broadcaster_UnsubscribeStopsDelivery(t *testing.T) {
 	broadcaster := NewBroadcaster()
-	userID := int64(1)
+	userId := int64(1)
 
-	ch := broadcaster.Subscribe(userID)
+	ch := broadcaster.Subscribe(userId)
 
 	job1 := domain.TorrentDownload{
 		Id:     1,
-		UserId: userID,
+		UserId: userId,
 		Status: domain.TorrentDownloadStatusDownloading,
 	}
 
@@ -164,11 +164,11 @@ func Test_Broadcaster_UnsubscribeStopsDelivery(t *testing.T) {
 		t.Fatal("timeout waiting for first job")
 	}
 
-	broadcaster.Unsubscribe(userID, ch)
+	broadcaster.Unsubscribe(userId, ch)
 
 	job2 := domain.TorrentDownload{
 		Id:     2,
-		UserId: userID,
+		UserId: userId,
 		Status: domain.TorrentDownloadStatusDownloading,
 	}
 
@@ -196,15 +196,15 @@ func Test_Broadcaster_NoLeakOnConcurrentSubscribePublish(t *testing.T) {
 
 	for i := 0; i < 10; i++ {
 		wg.Add(1)
-		go func(userID int64) {
+		go func(userId int64) {
 			defer wg.Done()
 
-			ch := b.Subscribe(userID)
-			defer b.Unsubscribe(userID, ch)
+			ch := b.Subscribe(userId)
+			defer b.Unsubscribe(userId, ch)
 
 			job := domain.TorrentDownload{
-				Id:     userID,
-				UserId: userID,
+				Id:     userId,
+				UserId: userId,
 				Status: domain.TorrentDownloadStatusDownloading,
 			}
 

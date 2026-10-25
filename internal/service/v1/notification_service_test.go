@@ -33,9 +33,9 @@ func TestNotificationService_CreateAndBroadcastTx_SnapshotsRecipients(t *testing
 				RequiresConsent: requiresConsent,
 			}, nil
 		},
-		snapshotFn: func(_ context.Context, notificationID int64) error {
+		snapshotFn: func(_ context.Context, notificationId int64) error {
 			snapshotCalled = true
-			snapshotNotificationId = notificationID
+			snapshotNotificationId = notificationId
 			return nil
 		},
 	}
@@ -92,10 +92,10 @@ func TestNotificationService_MarkRead_IsIdempotent(t *testing.T) {
 	calls := 0
 
 	fake := &fakeNotificationStorage{
-		markReadFn: func(_ context.Context, userId, notificationID int64) error {
+		markReadFn: func(_ context.Context, userId, notificationId int64) error {
 			calls++
 			assert.Equal(t, int64(7), userId)
-			assert.Equal(t, int64(1), notificationID)
+			assert.Equal(t, int64(1), notificationId)
 			read = true
 			return nil
 		},
@@ -123,9 +123,9 @@ func TestNotificationService_Consent_SetsReadAndConsented(t *testing.T) {
 	var isRead, isConsented bool
 
 	fake := &fakeNotificationStorage{
-		consentFn: func(_ context.Context, userId, notificationID int64) error {
+		consentFn: func(_ context.Context, userId, notificationId int64) error {
 			assert.Equal(t, int64(3), userId)
-			assert.Equal(t, int64(10), notificationID)
+			assert.Equal(t, int64(10), notificationId)
 			isConsented = true
 			isRead = true
 			return nil

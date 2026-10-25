@@ -47,8 +47,8 @@ func (s *NotificationStorage) Create(ctx context.Context, title, bodyMarkdown st
 	return notification, nil
 }
 
-func (s *NotificationStorage) SnapshotRecipients(ctx context.Context, notificationID int64) error {
-	err := s.querier.SnapshotNotificationRecipients(ctx, notificationID)
+func (s *NotificationStorage) SnapshotRecipients(ctx context.Context, notificationId int64) error {
+	err := s.querier.SnapshotNotificationRecipients(ctx, notificationId)
 	if err != nil {
 		return rerrors.Wrap(wrapPgErr(err), "snapshot notification recipients")
 	}
@@ -104,9 +104,9 @@ func (s *NotificationStorage) GetUnreadCount(ctx context.Context, userId int64) 
 	return total, nil
 }
 
-func (s *NotificationStorage) MarkRead(ctx context.Context, userId, notificationID int64) error {
+func (s *NotificationStorage) MarkRead(ctx context.Context, userId, notificationId int64) error {
 	params := notification_q.MarkNotificationReadParams{
-		NotificationID: notificationID,
+		NotificationID: notificationId,
 		UserID:         userId,
 	}
 
@@ -118,9 +118,9 @@ func (s *NotificationStorage) MarkRead(ctx context.Context, userId, notification
 	return nil
 }
 
-func (s *NotificationStorage) Consent(ctx context.Context, userId, notificationID int64) error {
+func (s *NotificationStorage) Consent(ctx context.Context, userId, notificationId int64) error {
 	params := notification_q.ConsentNotificationParams{
-		NotificationID: notificationID,
+		NotificationID: notificationId,
 		UserID:         userId,
 	}
 

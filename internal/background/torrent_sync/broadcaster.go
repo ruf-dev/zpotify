@@ -23,29 +23,29 @@ func NewBroadcaster() *Broadcaster {
 // Subscribe returns a channel that will receive torrent job updates for the given user.
 // The channel is buffered with a size of 1 to avoid blocking on sends.
 // The caller is responsible for closing the channel by calling Unsubscribe.
-func (b *Broadcaster) Subscribe(userID int64) chan domain.TorrentDownload {
+func (b *Broadcaster) Subscribe(userId int64) chan domain.TorrentDownload {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 
 	ch := make(chan domain.TorrentDownload, 1)
-	if b.subscribers[userID] == nil {
-		b.subscribers[userID] = make(map[chan domain.TorrentDownload]struct{})
+	if b.subscribers[userId] == nil {
+		b.subscribers[userId] = make(map[chan domain.TorrentDownload]struct{})
 	}
-	b.subscribers[userID][ch] = struct{}{}
+	b.subscribers[userId][ch] = struct{}{}
 
 	return ch
 }
 
 // Unsubscribe removes a channel from the broadcaster's subscription list.
 // It safely closes the channel without blocking.
-func (b *Broadcaster) Unsubscribe(userID int64, ch chan domain.TorrentDownload) {
+func (b *Broadcaster) Unsubscribe(userId int64, ch chan domain.TorrentDownload) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 
-	if subs, ok := b.subscribers[userID]; ok {
+	if subs, ok := b.subscribers[userId]; ok {
 		delete(subs, ch)
 		if len(subs) == 0 {
-			delete(b.subscribers, userID)
+			delete(b.subscribers, userId)
 		}
 	}
 	close(ch)

@@ -15,7 +15,7 @@ func TestToPbSearchHistoryEntry_MapsAllFields(t *testing.T) {
 	entry := domain.SearchHistoryEntry{
 		Query:           "beatles",
 		FindingType:     "track",
-		FindingID:       "42",
+		FindingId:       "42",
 		FindingName:     "Let It Be",
 		FindingCoverUrl: "covers/let-it-be.png",
 		CreatedAt:       createdAt,

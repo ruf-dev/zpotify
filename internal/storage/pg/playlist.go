@@ -563,14 +563,14 @@ func (p *PlaylistStorage) List(ctx context.Context, req domain.ListPlaylists) ([
 			name          string
 			description   string
 			isPublic      bool
-			coverFileID   sql.NullInt64
+			coverFileId   sql.NullInt64
 			coverFilePath sql.NullString
 			songCount     int32
 			year          sql.NullInt32
 			kind          generated.PlaylistKind
 		)
 
-		err = rows.Scan(&id, &name, &description, &isPublic, &coverFileID, &coverFilePath, &songCount, &year, &kind)
+		err = rows.Scan(&id, &name, &description, &isPublic, &coverFileId, &coverFilePath, &songCount, &year, &kind)
 		if err != nil {
 			return nil, wrapPgErr(err)
 		}
@@ -584,8 +584,8 @@ func (p *PlaylistStorage) List(ctx context.Context, req domain.ListPlaylists) ([
 			Kind:        kind,
 		}
 
-		if coverFileID.Valid {
-			playlist.CoverFileId = &coverFileID.Int64
+		if coverFileId.Valid {
+			playlist.CoverFileId = &coverFileId.Int64
 		}
 
 		if coverFilePath.Valid {

@@ -38,6 +38,10 @@ linters:
       forbid:
         - pattern: '^fmt\.Errorf$'
           msg: "wrap with rerrors.Wrap or declare a named sentinel"
+        - pattern: '\.Msgf$'
+          msg: "log with a constant message and typed fields, no f-suffixed call"
+        - pattern: '^log\.Printf$'
+          msg: "log with a constant message and typed fields, no f-suffixed call"
     govet:
       enable:
         - shadow
@@ -56,6 +60,7 @@ linters:
     - asciicheck
     - bidichk
     - bodyclose
+    - containedctx
     - contextcheck
     - decorder
     - dogsled

@@ -3,6 +3,7 @@ package sqldb
 import (
 	"context"
 	"database/sql"
+	"fmt"
 
 	"github.com/rs/zerolog/log"
 	"go.redsock.ru/rerrors"
@@ -61,9 +62,9 @@ type DB interface {
 type sqlLogger struct{}
 
 func (s sqlLogger) Fatalf(format string, v ...interface{}) {
-	log.Fatal().Msgf(format, v...)
+	log.Fatal().Msg(fmt.Sprintf(format, v...))
 }
 
 func (s sqlLogger) Printf(format string, v ...interface{}) {
-	log.Printf(format, v...)
+	log.Debug().Msg(fmt.Sprintf(format, v...))
 }

@@ -33,7 +33,7 @@ func toPbSearchHistoryEntry(entry domain.SearchHistoryEntry) *zpotify_api.Search
 	pbEntry := &zpotify_api.SearchHistoryEntry{
 		Query:           entry.Query,
 		FindingType:     entry.FindingType,
-		FindingId:       entry.FindingID,
+		FindingId:       entry.FindingId,
 		FindingName:     entry.FindingName,
 		FindingCoverUrl: entry.FindingCoverUrl,
 		CreatedAt:       timestamppb.New(entry.CreatedAt),

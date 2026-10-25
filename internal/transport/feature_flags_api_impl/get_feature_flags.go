@@ -9,7 +9,7 @@ import (
 	"go.zpotify.ru/zpotify/internal/domain"
 )
 
-var featureFlagIDToProto = map[string]zpotify_api.FeatureFlagId{
+var featureFlagIdToProto = map[string]zpotify_api.FeatureFlagId{
 	"is_comments_on_album_enabled": zpotify_api.FeatureFlagId_IS_COMMENTS_ON_ALBUM_ENABLED,
 }
 
@@ -33,13 +33,13 @@ func (impl *Impl) GetFeatureFlags(ctx context.Context, _ *zpotify_api.GetFeature
 }
 
 func toProtoFlag(f domain.FeatureFlag) zpotify_api.FeatureFlag {
-	protoID, ok := featureFlagIDToProto[f.ID]
+	protoId, ok := featureFlagIdToProto[f.Id]
 	if !ok {
-		protoID = zpotify_api.FeatureFlagId_FEATURE_FLAG_ID_UNSPECIFIED
+		protoId = zpotify_api.FeatureFlagId_FEATURE_FLAG_ID_UNSPECIFIED
 	}
 
 	return zpotify_api.FeatureFlag{
-		Id:        protoID,
+		Id:        protoId,
 		IsEnabled: f.IsEnabled,
 		Value:     string(f.Value),
 	}

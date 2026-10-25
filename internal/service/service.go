@@ -303,20 +303,20 @@ type TorrentService interface {
 	// behalf and returns the id of the tracking job row.
 	SubmitTorrent(ctx context.Context, torrentFileBytes []byte, folderName string) (int64, error)
 	// GetJob returns one of the caller's torrent jobs.
-	GetJob(ctx context.Context, jobID int64) (domain.TorrentDownload, error)
+	GetJob(ctx context.Context, jobId int64) (domain.TorrentDownload, error)
 	// GetMagnet builds a magnet link for one of the caller's torrent jobs.
-	GetMagnet(ctx context.Context, jobID int64) (string, error)
+	GetMagnet(ctx context.Context, jobId int64) (string, error)
 	// ListJobs returns the caller's torrent jobs, optionally narrowed to one
 	// upload folder (empty folderName returns all folders).
 	ListJobs(ctx context.Context, folderName string) ([]domain.TorrentDownload, error)
 	// CancelJob stops one of the caller's torrent jobs.
-	CancelJob(ctx context.Context, jobID int64) error
+	CancelJob(ctx context.Context, jobId int64) error
 	// PauseJob suspends data download for one of the caller's torrent jobs.
-	PauseJob(ctx context.Context, jobID int64) error
+	PauseJob(ctx context.Context, jobId int64) error
 	// ResumeJob re-enables data download for one of the caller's paused torrent jobs.
-	ResumeJob(ctx context.Context, jobID int64) error
+	ResumeJob(ctx context.Context, jobId int64) error
 	// DeleteJob stops one of the caller's torrent jobs and permanently removes it.
-	DeleteJob(ctx context.Context, jobID int64) error
+	DeleteJob(ctx context.Context, jobId int64) error
 	// WatchJobs returns a channel that streams updates for the caller's torrent jobs,
 	// optionally filtered by folder_name. It immediately sends current jobs, then streams updates.
 	WatchJobs(ctx context.Context, folderName string, limit int32) (chan domain.TorrentDownload, error)
@@ -381,9 +381,9 @@ type NotificationService interface {
 	// List returns a page of notifications for the caller along with the total count.
 	List(ctx context.Context, limit, offset uint64) (notifications []domain.Notification, total int64, err error)
 	// MarkRead marks a notification as read for the caller. Idempotent.
-	MarkRead(ctx context.Context, notificationID int64) error
+	MarkRead(ctx context.Context, notificationId int64) error
 	// Consent records the caller's consent to a notification, also marking it read.
-	Consent(ctx context.Context, notificationID int64) error
+	Consent(ctx context.Context, notificationId int64) error
 
 	// CreateAndBroadcast creates a new notification and snapshots the current
 	// set of users as its recipients. Called by the Telegram bot's admin

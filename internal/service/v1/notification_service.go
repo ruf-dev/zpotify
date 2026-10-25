@@ -62,13 +62,13 @@ func (s *NotificationService) List(ctx context.Context, limit, offset uint64) ([
 }
 
 // MarkRead marks a notification as read for the caller. Idempotent.
-func (s *NotificationService) MarkRead(ctx context.Context, notificationID int64) error {
+func (s *NotificationService) MarkRead(ctx context.Context, notificationId int64) error {
 	userId, err := s.currentUserId(ctx)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}
 
-	err = s.notificationStorage.MarkRead(ctx, userId, notificationID)
+	err = s.notificationStorage.MarkRead(ctx, userId, notificationId)
 	if err != nil {
 		return rerrors.Wrap(err, "error marking notification as read in storage")
 	}
@@ -77,13 +77,13 @@ func (s *NotificationService) MarkRead(ctx context.Context, notificationID int64
 }
 
 // Consent records the caller's consent to a notification, also marking it read.
-func (s *NotificationService) Consent(ctx context.Context, notificationID int64) error {
+func (s *NotificationService) Consent(ctx context.Context, notificationId int64) error {
 	userId, err := s.currentUserId(ctx)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}
 
-	err = s.notificationStorage.Consent(ctx, userId, notificationID)
+	err = s.notificationStorage.Consent(ctx, userId, notificationId)
 	if err != nil {
 		return rerrors.Wrap(err, "error consenting to notification in storage")
 	}

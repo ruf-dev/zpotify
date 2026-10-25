@@ -91,7 +91,7 @@ func (h *HomeStorage) ListPlaylistsByDays(ctx context.Context, days []time.Time)
 			name          string
 			description   string
 			isPublic      bool
-			coverFileID   sql.NullInt64
+			coverFileId   sql.NullInt64
 			coverFilePath sql.NullString
 			songCount     int32
 			year          sql.NullInt32
@@ -99,7 +99,7 @@ func (h *HomeStorage) ListPlaylistsByDays(ctx context.Context, days []time.Time)
 			kind          generated.PlaylistKind
 		)
 
-		err = rows.Scan(&id, &name, &description, &isPublic, &coverFileID, &coverFilePath, &songCount, &year, &createdAt, &kind)
+		err = rows.Scan(&id, &name, &description, &isPublic, &coverFileId, &coverFilePath, &songCount, &year, &createdAt, &kind)
 		if err != nil {
 			return nil, wrapPgErr(err)
 		}
@@ -114,8 +114,8 @@ func (h *HomeStorage) ListPlaylistsByDays(ctx context.Context, days []time.Time)
 			Kind:        kind,
 		}
 
-		if coverFileID.Valid {
-			playlist.CoverFileId = &coverFileID.Int64
+		if coverFileId.Valid {
+			playlist.CoverFileId = &coverFileId.Int64
 		}
 
 		if coverFilePath.Valid {
@@ -177,12 +177,12 @@ func (h *HomeStorage) ListSongsByDays(ctx context.Context, days []time.Time) ([]
 			createdAt       time.Time
 			durationSeconds int64
 			filePath        string
-			fileID          int64
+			fileId          int64
 			artistInfoJson  json.RawMessage
 			coverFilePath   sql.NullString
 		)
 
-		err = rows.Scan(&id, &title, &createdAt, &durationSeconds, &filePath, &fileID, &artistInfoJson, &coverFilePath)
+		err = rows.Scan(&id, &title, &createdAt, &durationSeconds, &filePath, &fileId, &artistInfoJson, &coverFilePath)
 		if err != nil {
 			return nil, wrapPgErr(err)
 		}
@@ -199,7 +199,7 @@ func (h *HomeStorage) ListSongsByDays(ctx context.Context, days []time.Time) ([]
 				Title:         title,
 				Duration:      time.Duration(durationSeconds) * time.Second,
 				FilePath:      filePath,
-				FileId:        fileID,
+				FileId:        fileId,
 				CoverFilePath: coverFilePath.String,
 			},
 			Artists:   artists,

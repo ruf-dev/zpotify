@@ -16,13 +16,13 @@ type Impl struct {
 	zpotify_api.UnimplementedAuthAPIServer
 
 	authService   service.AuthService
-	telegramBotID string
+	telegramBotId string
 }
 
-func New(srv service.Service, telegramBotID string) *Impl {
+func New(srv service.Service, telegramBotId string) *Impl {
 	return &Impl{
 		authService:   srv.AuthService(),
-		telegramBotID: telegramBotID,
+		telegramBotId: telegramBotId,
 	}
 }
 

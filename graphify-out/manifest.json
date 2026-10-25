@@ -115,13 +115,13 @@
     "semantic_hash": ""
   },
   "internal/clients/telegram/oidc.go": {
-    "mtime": 1789902270.1892474,
-    "ast_hash": "4b5427453e1704d44a0d1c7a61a07b32",
+    "mtime": 1792943984.4542158,
+    "ast_hash": "d8c4a71a3ac0c4da2c9d9e58aa9d47ad",
     "semantic_hash": ""
   },
   "internal/clients/telegram/api.go": {
-    "mtime": 1783198909.0292513,
-    "ast_hash": "4286b7003f135cdce583f3c22369cbe9",
+    "mtime": 1792943314.160515,
+    "ast_hash": "0d82d04c83c220a37ebf1ea33977ccb6",
     "semantic_hash": ""
   },
   "internal/clients/telegram/api_model.go": {
@@ -140,13 +140,13 @@
     "semantic_hash": "d1663ed1ee789245c452011daa836cc3"
   },
   "internal/clients/sqldb/conn.go": {
-    "mtime": 1783198396.5596716,
-    "ast_hash": "3eb7e41a9427101647e9c55d703d924c",
-    "semantic_hash": "3eb7e41a9427101647e9c55d703d924c"
+    "mtime": 1792944295.6960742,
+    "ast_hash": "eabec1d44fffef55f9b5b17a2fa3e0d0",
+    "semantic_hash": ""
   },
   "internal/middleware/log.go": {
-    "mtime": 1789400659.6891103,
-    "ast_hash": "0e9c8c8229c5c399f18807ce3a61c1e1",
+    "mtime": 1792943396.1554532,
+    "ast_hash": "6b7abfebbe595a58cee55f1c72d41b40",
     "semantic_hash": ""
   },
   "internal/middleware/cors.go": {
@@ -165,8 +165,8 @@
     "semantic_hash": ""
   },
   "internal/middleware/auth_interceptor.go": {
-    "mtime": 1792088457.3119001,
-    "ast_hash": "3287d43768fe0060320ca2c24ca01476",
+    "mtime": 1792943266.972651,
+    "ast_hash": "d82d16d0846b26ea8cd5b952ff3a50e2",
     "semantic_hash": ""
   },
   "internal/middleware/otel_hook.go": {
@@ -230,19 +230,19 @@
     "semantic_hash": ""
   },
   "internal/transport/playlist_api_impl/impl.go": {
-    "mtime": 1783199663.7901993,
+    "mtime": 1792943806.2593853,
     "ast_hash": "2a2bf58362f1249cf34f036efd2dfa22",
     "semantic_hash": "2a2bf58362f1249cf34f036efd2dfa22"
   },
   "internal/transport/auth_api_impl/auth_methods.go": {
-    "mtime": 1781856848.1020253,
-    "ast_hash": "739d800e16681359c890bd9c29d2e7a3",
-    "semantic_hash": "739d800e16681359c890bd9c29d2e7a3"
+    "mtime": 1792943984.461141,
+    "ast_hash": "20e2d430d85805e35b7a67a1796dbe3f",
+    "semantic_hash": ""
   },
   "internal/transport/auth_api_impl/logout.go": {
-    "mtime": 1783198770.6340396,
-    "ast_hash": "571f90df4923f32560db14fcb5842636",
-    "semantic_hash": "571f90df4923f32560db14fcb5842636"
+    "mtime": 1792943266.9771733,
+    "ast_hash": "4834ed42992e8213e80fc33ee1ac255f",
+    "semantic_hash": ""
   },
   "internal/transport/auth_api_impl/auth.go": {
     "mtime": 1783198763.6463332,
@@ -255,9 +255,9 @@
     "semantic_hash": "39b748092d7e166bea3ae682835b8337"
   },
   "internal/transport/auth_api_impl/impl.go": {
-    "mtime": 1783198767.1025813,
-    "ast_hash": "1a8b0aaae2b7f1088913db44fba1b292",
-    "semantic_hash": "1a8b0aaae2b7f1088913db44fba1b292"
+    "mtime": 1792943984.4613671,
+    "ast_hash": "baf8564712b6d88f5dc7ff6178b450dd",
+    "semantic_hash": ""
   },
   "internal/transport/zpotify_api_impl/auth_methods.go": {
     "mtime": 1783199700.702995,
@@ -280,7 +280,7 @@
     "semantic_hash": "be08940e56a8db36c2edfa0c651ca600"
   },
   "internal/transport/zpotify_api_impl/impl.go": {
-    "mtime": 1789646257.669363,
+    "mtime": 1792943806.2641466,
     "ast_hash": "eae3552907ffc1b48e0a8f89ad8776cc",
     "semantic_hash": ""
   },
@@ -305,7 +305,7 @@
     "semantic_hash": ""
   },
   "internal/transport/song_api_impl/impl.go": {
-    "mtime": 1783199679.2624958,
+    "mtime": 1792943806.2619448,
     "ast_hash": "8eb81b803b580c09545696b8f91d5407",
     "semantic_hash": "8eb81b803b580c09545696b8f91d5407"
   },
@@ -320,33 +320,33 @@
     "semantic_hash": ""
   },
   "internal/transport/user_api_impl/impl.go": {
-    "mtime": 1783198700.954753,
+    "mtime": 1792943806.2637088,
     "ast_hash": "462e4e8e18eb41b040049d6c5066b6ae",
     "semantic_hash": "462e4e8e18eb41b040049d6c5066b6ae"
   },
   "internal/transport/telegram/listener.go": {
-    "mtime": 1783198720.578303,
-    "ast_hash": "66a76a0206760d25bbf48c90346319ba",
-    "semantic_hash": "66a76a0206760d25bbf48c90346319ba"
+    "mtime": 1792943397.4750745,
+    "ast_hash": "56d47aa477d1f7693a45f8bdf8027582",
+    "semantic_hash": ""
   },
   "internal/transport/telegram/default_handler/handler.go": {
-    "mtime": 1783198794.2473052,
-    "ast_hash": "dc82d1b28d83a1173c375567f2208be6",
+    "mtime": 1792943397.448587,
+    "ast_hash": "d52260c581632246f2671f285bc55056",
     "semantic_hash": ""
   },
   "internal/transport/telegram/start/handler.go": {
-    "mtime": 1783198730.139423,
-    "ast_hash": "4716fb56dfd020645ae43152374e390b",
-    "semantic_hash": "4716fb56dfd020645ae43152374e390b"
+    "mtime": 1792943397.5055103,
+    "ast_hash": "99a87c4b05c2a256e9d284ed9d07a674",
+    "semantic_hash": ""
   },
   "internal/transport/telegram/add/audio.go": {
-    "mtime": 1783198743.578128,
-    "ast_hash": "b7d00b4bd9e296fc926d9cdfbb102bd9",
-    "semantic_hash": "b7d00b4bd9e296fc926d9cdfbb102bd9"
+    "mtime": 1792943434.169873,
+    "ast_hash": "637b9b5eae5d6e020622eeecaf933d81",
+    "semantic_hash": ""
   },
   "internal/transport/wapi/upload.go": {
-    "mtime": 1787555741.8775783,
-    "ast_hash": "31004011b4dac8bd9a15b9613cdde03a",
+    "mtime": 1792943266.9871337,
+    "ast_hash": "b1c60e09a6ac6cce655f979d99255b6b",
     "semantic_hash": ""
   },
   "internal/transport/wapi/server.go": {
@@ -360,8 +360,8 @@
     "semantic_hash": ""
   },
   "internal/transport/wapi/get_audio.go": {
-    "mtime": 1783198880.1354504,
-    "ast_hash": "a47edc7e058c75c337847b599f082a30",
+    "mtime": 1792943266.990225,
+    "ast_hash": "dea4b789267cd3b90f9fdc47618eb453",
     "semantic_hash": ""
   },
   "internal/transport/file_api_impl/check_files_by_hashes.go": {
@@ -380,7 +380,7 @@
     "semantic_hash": ""
   },
   "internal/transport/file_api_impl/impl.go": {
-    "mtime": 1783198787.3335776,
+    "mtime": 1792943806.257133,
     "ast_hash": "51bac1d0ce8cac7800c4d09aca9092cd",
     "semantic_hash": "51bac1d0ce8cac7800c4d09aca9092cd"
   },
@@ -395,12 +395,12 @@
     "semantic_hash": "78ecb741bc413f1d483abf9a912a8a27"
   },
   "internal/transport/artists_api_impl/impl.go": {
-    "mtime": 1783198757.9691634,
+    "mtime": 1792943806.255777,
     "ast_hash": "e026a6674f2341a67053118987f91db7",
     "semantic_hash": "e026a6674f2341a67053118987f91db7"
   },
   "internal/app/custom.go": {
-    "mtime": 1792092972.824394,
+    "mtime": 1792943881.565959,
     "ast_hash": "1fcbafe9385c7694784b2d5d4c40ff59",
     "semantic_hash": ""
   },
@@ -435,7 +435,7 @@
     "semantic_hash": ""
   },
   "internal/config/environment.go": {
-    "mtime": 1792087684.8661695,
+    "mtime": 1792943881.5673852,
     "ast_hash": "37d990301d8bb11d0c70c151c532b8df",
     "semantic_hash": ""
   },
@@ -460,8 +460,8 @@
     "semantic_hash": "f1691c28d163546d7457b37b9ee73771"
   },
   "internal/async/provider/pgqueue/provider.go": {
-    "mtime": 1783198262.641271,
-    "ast_hash": "79476d44cf627b2368254434416f799b",
+    "mtime": 1792943984.4337435,
+    "ast_hash": "daf0cabf9ce727a594a5b1ae8e362466",
     "semantic_hash": ""
   },
   "internal/async/handlers/audio_parser/handler.go": {
@@ -480,8 +480,8 @@
     "semantic_hash": "c2e06c8b92a51f2d8c8a1e68b121912d"
   },
   "internal/storage/storage.go": {
-    "mtime": 1792088332.5750828,
-    "ast_hash": "95cbdc739df7b24ac3eb4127871fd96f",
+    "mtime": 1792943984.4608629,
+    "ast_hash": "113efe40c0d130fab878f9ec1b53b66d",
     "semantic_hash": ""
   },
   "internal/storage/errors.go": {
@@ -525,13 +525,13 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/playlist.go": {
-    "mtime": 1791907813.2303085,
-    "ast_hash": "52b98bde26c39874a6a94398042504f7",
+    "mtime": 1792943984.4606357,
+    "ast_hash": "9750f473569e296ca5c6b973b9d2d4f6",
     "semantic_hash": ""
   },
   "internal/storage/pg/jobs.go": {
-    "mtime": 1792088339.4658964,
-    "ast_hash": "fa0b3de587705e99c480a37942b6cde5",
+    "mtime": 1792943984.4601338,
+    "ast_hash": "caa594ed1a1ccc58559b39d528cedd65",
     "semantic_hash": ""
   },
   "internal/storage/pg/artists.go": {
@@ -550,8 +550,8 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/file_meta.go": {
-    "mtime": 1792088332.5743694,
-    "ast_hash": "93da405643b0e7dc701c30ee8d10b90c",
+    "mtime": 1792943396.1971877,
+    "ast_hash": "8174bb24f82c796a0b744da3652f9687",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/models.go": {
@@ -915,8 +915,8 @@
     "semantic_hash": "fabd70b7f363a262440e394e26156525"
   },
   "internal/service/service.go": {
-    "mtime": 1792492332.715819,
-    "ast_hash": "2b8bcec72df517f8d608118030e064e9",
+    "mtime": 1792943984.454855,
+    "ast_hash": "f0a316f1995c7184837234f800cc288b",
     "semantic_hash": ""
   },
   "internal/service/v1/file_service.go": {
@@ -925,18 +925,18 @@
     "semantic_hash": ""
   },
   "internal/service/v1/user_service.go": {
-    "mtime": 1791899135.8641987,
-    "ast_hash": "791afafaca5e4f69977117770daa8950",
+    "mtime": 1792943504.0830896,
+    "ast_hash": "727f43c17d9b340123d2e12815267c86",
     "semantic_hash": ""
   },
   "internal/service/v1/song_service.go": {
-    "mtime": 1792088390.078717,
-    "ast_hash": "c870ba2b028a6bb982253c9bd1d6df2a",
+    "mtime": 1792943396.0105362,
+    "ast_hash": "9335709fb837b0de89c8e77d36ba8efc",
     "semantic_hash": ""
   },
   "internal/service/v1/playlist_service.go": {
-    "mtime": 1792088390.0793936,
-    "ast_hash": "baba61a50f6dbf4a3273a8f37f90682d",
+    "mtime": 1792943396.0097027,
+    "ast_hash": "d72c96700da33b3d788fa867e358fe78",
     "semantic_hash": ""
   },
   "internal/service/v1/artists_service.go": {
@@ -945,8 +945,8 @@
     "semantic_hash": ""
   },
   "internal/service/v1/auth/auth.go": {
-    "mtime": 1783198981.0781672,
-    "ast_hash": "f85219bd04137c3dd01988fde3ab5a0c",
+    "mtime": 1792943274.7713885,
+    "ast_hash": "e98029ab600cf6dfc4d0f16fd07ef472",
     "semantic_hash": ""
   },
   "internal/service/v1/auth/session.go": {
@@ -965,8 +965,8 @@
     "semantic_hash": ""
   },
   "internal/domain/user.go": {
-    "mtime": 1792087783.2377706,
-    "ast_hash": "b429a624e3b7a41f7e6344e0a99a93aa",
+    "mtime": 1792943984.4547186,
+    "ast_hash": "9a922e3f3ca8526d981b3d4fd7ff4969",
     "semantic_hash": ""
   },
   "internal/domain/playlist.go": {
@@ -985,19 +985,19 @@
     "semantic_hash": ""
   },
   "internal/audio_parsers/mp3.go": {
-    "mtime": 1776762705.7220118,
-    "ast_hash": "ebcfc906f0f0ecbeb0f44d74781cbbf9",
-    "semantic_hash": "ebcfc906f0f0ecbeb0f44d74781cbbf9"
+    "mtime": 1792943396.1450908,
+    "ast_hash": "1d5bf39183f1ca93ad7e6d16189d3d03",
+    "semantic_hash": ""
   },
   "internal/audio_parsers/flac.go": {
-    "mtime": 1777406776.0165555,
-    "ast_hash": "0b76aee6c9a1574b16fb859194d39922",
-    "semantic_hash": "0b76aee6c9a1574b16fb859194d39922"
+    "mtime": 1792943267.0222228,
+    "ast_hash": "0093438f57d43dc10f9306cb72441154",
+    "semantic_hash": ""
   },
   "internal/audio_parsers/aac.go": {
-    "mtime": 1777406776.0161161,
-    "ast_hash": "68f878dcff238ea2052d43cfd9d231ca",
-    "semantic_hash": "68f878dcff238ea2052d43cfd9d231ca"
+    "mtime": 1792943396.1424785,
+    "ast_hash": "e754b20c292cbf3a79b686efd2b9848e",
+    "semantic_hash": ""
   },
   "internal/localization/responses_file.go": {
     "mtime": 1758653480.9971962,
@@ -1225,8 +1225,8 @@
     "semantic_hash": "466f7a0852dcc8d673f0b4d6b2443d8b"
   },
   ".golangci.yaml": {
-    "mtime": 1784903396.163203,
-    "ast_hash": "26097b4c4320f8635abd8660fc901231",
+    "mtime": 1792944304.5884464,
+    "ast_hash": "477f8243d968bd09b9329d595febbbb9",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -1260,8 +1260,8 @@
     "semantic_hash": "634184f17f1795378645abcba07b89c1"
   },
   ".github/workflows/release.yaml": {
-    "mtime": 1790092092.761051,
-    "ast_hash": "98cd22bfbcfb0302eb0db851f13c4111",
+    "mtime": 1792493365.2724807,
+    "ast_hash": "17dfeaf7875c2caf6f5a67a6a1fc1403",
     "semantic_hash": ""
   },
   ".verv/resources.yaml": {
@@ -1305,18 +1305,18 @@
     "semantic_hash": ""
   },
   "internal/transport/feature_flags_api_impl/get_feature_flags.go": {
-    "mtime": 1783198776.3146017,
-    "ast_hash": "cde76b272917f5b8845de9ac11a41550",
+    "mtime": 1792943984.461875,
+    "ast_hash": "22c9bce4eb9bfab94f8cecaa57787109",
     "semantic_hash": ""
   },
   "internal/transport/feature_flags_api_impl/impl.go": {
-    "mtime": 1783198779.9064167,
+    "mtime": 1792943806.2569618,
     "ast_hash": "a324e4c003d69fdbd7a410c0a84efa67",
     "semantic_hash": ""
   },
   "internal/storage/pg/feature_flags.go": {
-    "mtime": 1783199358.2632403,
-    "ast_hash": "ddd11147b0a9854d4ac848931d6926f5",
+    "mtime": 1792943984.4598873,
+    "ast_hash": "b2a5daf5544d32f41087a884d3d927b9",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/feature_flags_q/models.go": {
@@ -1365,8 +1365,8 @@
     "semantic_hash": ""
   },
   "internal/domain/feature_flags.go": {
-    "mtime": 1782752550.9348898,
-    "ast_hash": "3ca4398e7dfbb54c583983ef336279cd",
+    "mtime": 1792943984.454343,
+    "ast_hash": "1c2260a70826e3d3180414ae3897d666",
     "semantic_hash": ""
   },
   "pkg/docs/swaggers/zpotify_service_feature_flags.swagger.json": {
@@ -1425,13 +1425,13 @@
     "semantic_hash": ""
   },
   "internal/transport/telegram/grant_access/handler.go": {
-    "mtime": 1783198726.8775456,
-    "ast_hash": "e3a0668a5a1527d09ece5980e5ad2ff2",
+    "mtime": 1792943434.1689732,
+    "ast_hash": "cd1b563367a87e7e2607c9784f475635",
     "semantic_hash": ""
   },
   "internal/transport/telegram/grant_creator_access/handler.go": {
-    "mtime": 1783198723.7912402,
-    "ast_hash": "365519b43a11a4fabdb01054b57ae8ed",
+    "mtime": 1792943434.1685672,
+    "ast_hash": "d2fb1095943a8bb84ee0c00bf33e4c7d",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/tsconfig.node.json": {
@@ -3100,8 +3100,8 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/home.go": {
-    "mtime": 1791907559.4643228,
-    "ast_hash": "dbb254217baea7bb599daef100239c0c",
+    "mtime": 1792943984.4600189,
+    "ast_hash": "f4b167455fe2a89824f858b16cfcaa04",
     "semantic_hash": ""
   },
   "internal/transport/home_api_impl/get_feed.go": {
@@ -3110,7 +3110,7 @@
     "semantic_hash": ""
   },
   "internal/transport/home_api_impl/impl.go": {
-    "mtime": 1784132188.1631575,
+    "mtime": 1792943806.257297,
     "ast_hash": "1855f29449fd010dc2a4c5d5b7348ff8",
     "semantic_hash": ""
   },
@@ -3165,8 +3165,8 @@
     "semantic_hash": ""
   },
   "internal/service/v1/notification_service.go": {
-    "mtime": 1784812919.7720976,
-    "ast_hash": "8b0f4cea035a91d41ead1e5480a3c6b9",
+    "mtime": 1792943984.4553344,
+    "ast_hash": "d31a5e5eaae618af27a6b965fc5ab2bf",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/notification_q/db.go": {
@@ -3190,8 +3190,8 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/notification.go": {
-    "mtime": 1784812919.7746875,
-    "ast_hash": "e9a83770d982cd8d69959b798cf87978",
+    "mtime": 1792943984.4603133,
+    "ast_hash": "3762daa203ac92e07ef50f9373eda70b",
     "semantic_hash": ""
   },
   "internal/storage/pg/queries/notification/notification.sql": {
@@ -3210,7 +3210,7 @@
     "semantic_hash": ""
   },
   "internal/transport/notification_api_impl/impl.go": {
-    "mtime": 1784812919.7757354,
+    "mtime": 1792943806.25865,
     "ast_hash": "b980127602e91a3e606fce36744926ff",
     "semantic_hash": ""
   },
@@ -3225,8 +3225,8 @@
     "semantic_hash": ""
   },
   "internal/transport/telegram/notify/handler.go": {
-    "mtime": 1784812919.7766645,
-    "ast_hash": "326fed314d7c357389b3d213be55fa3a",
+    "mtime": 1792943434.169209,
+    "ast_hash": "e89454563b078b7e78d9e4cfc0decd63",
     "semantic_hash": ""
   },
   "migrations/20260720000000_add_cover_path_to_playlists_view.sql": {
@@ -3280,13 +3280,13 @@
     "semantic_hash": ""
   },
   "internal/service/v1/notification_service_fake_storage_test.go": {
-    "mtime": 1784812919.7722716,
-    "ast_hash": "c6d419dd5c695afa7bdd749e5475ca09",
+    "mtime": 1792943984.4561076,
+    "ast_hash": "34f1b6cafe3896a87e81a5703710a963",
     "semantic_hash": ""
   },
   "internal/service/v1/notification_service_test.go": {
-    "mtime": 1784812919.7725203,
-    "ast_hash": "0fbd501ef6efe86189ba8c5b24ab3b44",
+    "mtime": 1792943984.4569576,
+    "ast_hash": "a970c33ac187e5ec49ad0c7e2b49d1db",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/shared/lib/useEagerFileUpload.ts": {
@@ -3425,8 +3425,8 @@
     "semantic_hash": ""
   },
   "internal/audio_parsers/m4a.go": {
-    "mtime": 1785272854.4564326,
-    "ast_hash": "d4dc6524495ed825c7ddbb7755dd9a5e",
+    "mtime": 1792943396.1441808,
+    "ast_hash": "b31af1098c3b3c1d13c191445dd96c13",
     "semantic_hash": ""
   },
   "internal/audio_parsers/m4a_test.go": {
@@ -3525,7 +3525,7 @@
     "semantic_hash": ""
   },
   "internal/transport/search_api_impl/impl.go": {
-    "mtime": 1786904458.1354015,
+    "mtime": 1792943806.2596464,
     "ast_hash": "b623ad09eaf26ceee1916a3c46974fdc",
     "semantic_hash": ""
   },
@@ -3535,8 +3535,8 @@
     "semantic_hash": ""
   },
   "internal/clients/telegram/track_sender.go": {
-    "mtime": 1790159224.9318476,
-    "ast_hash": "6c49118173388aa069b917f2d6be0828",
+    "mtime": 1792943266.970696,
+    "ast_hash": "38c36438c64a05feb49a07aea1dd06de",
     "semantic_hash": ""
   },
   "internal/service/v1/song_service_test.go": {
@@ -3680,8 +3680,8 @@
     "semantic_hash": ""
   },
   "internal/domain/search_history.go": {
-    "mtime": 1786903964.312396,
-    "ast_hash": "55f0d941bbe4f8722892eaa4da09406a",
+    "mtime": 1792943984.4546156,
+    "ast_hash": "4ca1a90ba6bed2a7757cc5ff40f4d2c8",
     "semantic_hash": ""
   },
   "internal/service/v1/search_history_service.go": {
@@ -3695,28 +3695,28 @@
     "semantic_hash": ""
   },
   "internal/service/v1/search_history_service_test.go": {
-    "mtime": 1786903964.3134978,
-    "ast_hash": "f719b8176a8b9aa0b21b970cd6c4ba27",
+    "mtime": 1792943984.4573472,
+    "ast_hash": "57505c2ff157ab9918afa8df1125192d",
     "semantic_hash": ""
   },
   "internal/storage/pg/search_history.go": {
-    "mtime": 1786903964.3151526,
-    "ast_hash": "2a21d3d06cf1c68116d1333aeb31c690",
+    "mtime": 1792943984.4607296,
+    "ast_hash": "d63b7bd1a2c7abb454d354171c2ce667",
     "semantic_hash": ""
   },
   "internal/transport/search_api_impl/list_search_history.go": {
-    "mtime": 1786903964.3153412,
-    "ast_hash": "83a553be9cbc951a87ef5f9653720346",
+    "mtime": 1792943984.4620547,
+    "ast_hash": "71d675f086f269052ca064b1579260fa",
     "semantic_hash": ""
   },
   "internal/transport/search_api_impl/list_search_history_test.go": {
-    "mtime": 1786903964.315547,
-    "ast_hash": "9044d69c46056c2e9ba240f68fa64d4c",
+    "mtime": 1792943984.4622583,
+    "ast_hash": "ac12f77a0732c567c24f90fb28e37283",
     "semantic_hash": ""
   },
   "internal/transport/search_api_impl/record_search_finding.go": {
-    "mtime": 1786903964.3157203,
-    "ast_hash": "d9891f24b2aef209ee77b590022f4925",
+    "mtime": 1792943984.4626043,
+    "ast_hash": "441c43d52b9b97e29ab5452dea36a24c",
     "semantic_hash": ""
   },
   "internal/transport/search_api_impl/record_search_query.go": {
@@ -3750,8 +3750,8 @@
     "semantic_hash": ""
   },
   "internal/service/v1/file_service_test.go": {
-    "mtime": 1792088353.5337787,
-    "ast_hash": "d379cd1048e629d90791e7fe59394007",
+    "mtime": 1792943396.1772087,
+    "ast_hash": "920142a7e11e14f6e7db3b8a6c6430e3",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/widgets/PlaylistScreen/components/TrackRow/TrackRow.test.tsx": {
@@ -3905,13 +3905,13 @@
     "semantic_hash": ""
   },
   "internal/service/v1/torrent_client.go": {
-    "mtime": 1789409466.3127,
-    "ast_hash": "a45cb18bb791d3db6c2896e940b0defb",
+    "mtime": 1792943267.0157046,
+    "ast_hash": "3953ba13c25e69c200e3227cc00619f9",
     "semantic_hash": ""
   },
   "internal/service/v1/torrent_service.go": {
-    "mtime": 1792492649.0272841,
-    "ast_hash": "15a84f40cd652706d51927eff0ca1ef7",
+    "mtime": 1792943984.459179,
+    "ast_hash": "bfca9ad46ffb44960948782634e46c25",
     "semantic_hash": ""
   },
   "internal/service/v1/upload_pipeline.go": {
@@ -3975,8 +3975,8 @@
     "semantic_hash": ""
   },
   "internal/service/v1/torrent_service_test.go": {
-    "mtime": 1792492505.4168885,
-    "ast_hash": "a5c3da889346e576c023075f3f876404",
+    "mtime": 1792943984.4597936,
+    "ast_hash": "abf52e5e9de9f4b237026efb0827c7dc",
     "semantic_hash": ""
   },
   "internal/transport/torrent_api_impl/cancel_torrent_job.go": {
@@ -3990,7 +3990,7 @@
     "semantic_hash": ""
   },
   "internal/transport/torrent_api_impl/impl.go": {
-    "mtime": 1792492649.0282066,
+    "mtime": 1792943806.2631083,
     "ast_hash": "2550db2768e4e227136855e19bc1ce6c",
     "semantic_hash": ""
   },
@@ -4000,8 +4000,8 @@
     "semantic_hash": ""
   },
   "internal/transport/wapi/torrent_upload.go": {
-    "mtime": 1789379030.530966,
-    "ast_hash": "160a9e4310e1d19852d7e634711c0672",
+    "mtime": 1792943266.9888196,
+    "ast_hash": "215e2844668c9e81acc44cef0d398d77",
     "semantic_hash": ""
   },
   "internal/transport/torrent_api_impl/delete_torrent_job.go": {
@@ -4050,13 +4050,13 @@
     "semantic_hash": ""
   },
   "internal/background/torrent_sync/broadcaster.go": {
-    "mtime": 1789381595.9097626,
-    "ast_hash": "106a6e1807226051beb3223edf1ae6a7",
+    "mtime": 1792943984.4357598,
+    "ast_hash": "87294819f30cfe5b4e9d247ac23c572f",
     "semantic_hash": ""
   },
   "internal/background/torrent_sync/broadcaster_test.go": {
-    "mtime": 1789646257.660951,
-    "ast_hash": "82f6d8bba5359da8ee20b695da38ac71",
+    "mtime": 1792943984.447124,
+    "ast_hash": "c653ed66e617401b1fc53dd80997b001",
     "semantic_hash": ""
   },
   "internal/transport/torrent_api_impl/watch_torrent_jobs.go": {
@@ -4195,8 +4195,8 @@
     "semantic_hash": ""
   },
   "internal/clients/postgres/conn.go": {
-    "mtime": 1789646257.7286026,
-    "ast_hash": "64d86baf07ab73c6b80b8d384f4088de",
+    "mtime": 1792944295.6945152,
+    "ast_hash": "c9f8fb8dcc23eb9c826b16766f33f8f6",
     "semantic_hash": ""
   },
   "internal/clients/postgres/driver.go": {
@@ -4215,8 +4215,8 @@
     "semantic_hash": ""
   },
   "internal/middleware/cookie_annotator.go": {
-    "mtime": 1790101541.9676902,
-    "ast_hash": "6ab73312960a331d329b6d5defddd2c4",
+    "mtime": 1792943396.152082,
+    "ast_hash": "1d221e7c9b7fa4c4f49bd0de95e629e2",
     "semantic_hash": ""
   },
   "internal/middleware/cookie_names.go": {
@@ -4225,8 +4225,8 @@
     "semantic_hash": ""
   },
   "internal/middleware/cookie_response.go": {
-    "mtime": 1790158209.7627864,
-    "ast_hash": "608e61c650fc1aa310a09629e506cd48",
+    "mtime": 1792943396.153801,
+    "ast_hash": "8549f5c8fe33586deaf47640e0befd8a",
     "semantic_hash": ""
   },
   "internal/middleware/csrf_interceptor.go": {
@@ -4315,8 +4315,8 @@
     "semantic_hash": ""
   },
   "internal/transport/telegram/inline/inline.go": {
-    "mtime": 1790160538.1656406,
-    "ast_hash": "1eeff7815e8e79f7e45a8648f6529fdb",
+    "mtime": 1792943984.4649103,
+    "ast_hash": "67fec399d756b21f5b4081804b40a561",
     "semantic_hash": ""
   },
   "migrations/20260923000000_add_song_tg_audio_file_id.sql": {
@@ -4760,8 +4760,8 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/errors.go": {
-    "mtime": 1791907488.4166756,
-    "ast_hash": "6bbb8528deabdc41683bc59d0408ff4e",
+    "mtime": 1792943267.0254467,
+    "ast_hash": "f34f47a5de675472d0b77a5c7dbf9eb8",
     "semantic_hash": ""
   },
   "internal/transport/kind_mapper/playlist_kind.go": {
@@ -4995,7 +4995,7 @@
     "semantic_hash": ""
   },
   "internal/transport/storage_api_impl/impl.go": {
-    "mtime": 1792087904.6454897,
+    "mtime": 1792943806.2624724,
     "ast_hash": "c74dac3c9fb588a9a042ad645661d8c6",
     "semantic_hash": ""
   },
@@ -5312,6 +5312,76 @@
   "pkg/client/ZpotifyUI/src/shared/lib/useCopyTorrentMagnet.ts": {
     "mtime": 1792492871.1473248,
     "ast_hash": "6921ee432befd61dbfa4cacfd239f783",
+    "semantic_hash": ""
+  },
+  ".github/scripts/next-version.sh": {
+    "mtime": 1792493364.3267317,
+    "ast_hash": "3069f22d224b193102026b9f8c6fe644",
+    "semantic_hash": ""
+  },
+  "internal/audio_parsers/errors.go": {
+    "mtime": 1792943274.7817204,
+    "ast_hash": "dda2e5399ff795e4981be3f185302cb7",
+    "semantic_hash": ""
+  },
+  "internal/clients/postgres/errors.go": {
+    "mtime": 1792943314.1600814,
+    "ast_hash": "2a805c146fb404a4b5504e1b227729a8",
+    "semantic_hash": ""
+  },
+  "internal/clients/telegram/errors.go": {
+    "mtime": 1792943318.887471,
+    "ast_hash": "c282a744d30d45da8f59206bec6cdb5d",
+    "semantic_hash": ""
+  },
+  "internal/middleware/errors.go": {
+    "mtime": 1792943276.0129783,
+    "ast_hash": "0bf7ce2a2069949aaaeef78c3c7e7fb4",
+    "semantic_hash": ""
+  },
+  "internal/service/v1/auth/errors.go": {
+    "mtime": 1792943276.0316389,
+    "ast_hash": "51d33e898b1f8e3b02e9c8aeb7424f85",
+    "semantic_hash": ""
+  },
+  "internal/service/v1/errors.go": {
+    "mtime": 1792943507.0539825,
+    "ast_hash": "809409b4e28f9a2ffc6d0370cc0c8390",
+    "semantic_hash": ""
+  },
+  "internal/transport/auth_api_impl/errors.go": {
+    "mtime": 1792943276.077304,
+    "ast_hash": "debff8e57d10e6840a27485b7b90d5ea",
+    "semantic_hash": ""
+  },
+  "internal/transport/telegram/grant_access/errors.go": {
+    "mtime": 1792943276.0934305,
+    "ast_hash": "6649176f35322847f7062868f3ad358e",
+    "semantic_hash": ""
+  },
+  "internal/transport/telegram/grant_creator_access/errors.go": {
+    "mtime": 1792943276.109444,
+    "ast_hash": "9501b0a678649b345c1e227db5b63c6b",
+    "semantic_hash": ""
+  },
+  "internal/transport/telegram/notify/errors.go": {
+    "mtime": 1792943314.1613705,
+    "ast_hash": "66394c31f302fc4dc437ef26961a39e2",
+    "semantic_hash": ""
+  },
+  "internal/transport/wapi/errors.go": {
+    "mtime": 1792943276.1297183,
+    "ast_hash": "cce3cdf74b7360330670b06ee2c3d290",
+    "semantic_hash": ""
+  },
+  ".claude/night-shift.yaml": {
+    "mtime": 1792943050.3147147,
+    "ast_hash": "df0e29e025093e5e261412c54bd4ac18",
+    "semantic_hash": ""
+  },
+  ".github/workflows/release-minor.yaml": {
+    "mtime": 1792493365.2749245,
+    "ast_hash": "8a1af1d8e21fdce93b0450b879b40e89",
     "semantic_hash": ""
   }
 }

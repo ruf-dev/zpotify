@@ -1084,16 +1084,16 @@ func newFakeBroadcaster() *fakeBroadcaster {
 	}
 }
 
-func (fb *fakeBroadcaster) Subscribe(userID int64) chan domain.TorrentDownload {
+func (fb *fakeBroadcaster) Subscribe(userId int64) chan domain.TorrentDownload {
 	fb.mu.Lock()
 	defer fb.mu.Unlock()
 
 	ch := make(chan domain.TorrentDownload, 10)
-	fb.subscribers[userID] = append(fb.subscribers[userID], ch)
+	fb.subscribers[userId] = append(fb.subscribers[userId], ch)
 	return ch
 }
 
-func (fb *fakeBroadcaster) Unsubscribe(userID int64, ch chan domain.TorrentDownload) {
+func (fb *fakeBroadcaster) Unsubscribe(userId int64, ch chan domain.TorrentDownload) {
 	fb.mu.Lock()
 	defer fb.mu.Unlock()
 
@@ -1121,10 +1121,10 @@ func (fb *fakeBroadcaster) PublishForTest(job domain.TorrentDownload) {
 // the caller's existing jobs before subscribing to future updates.
 func TestTorrentService_WatchJobs_SendsCurrentJobs(t *testing.T) {
 	torrentStorage := newFakeTorrentDownloadStorage()
-	userID := int64(1)
+	userId := int64(1)
 
 	job1 := domain.TorrentDownload{
-		UserId:      userID,
+		UserId:      userId,
 		InfoHash:    "abc123",
 		TorrentName: testAlbum1TorrentName,
 		Status:      domain.TorrentDownloadStatusDownloading,
@@ -1134,7 +1134,7 @@ func TestTorrentService_WatchJobs_SendsCurrentJobs(t *testing.T) {
 	require.NoError(t, err)
 
 	job2 := domain.TorrentDownload{
-		UserId:      userID,
+		UserId:      userId,
 		InfoHash:    "def456",
 		TorrentName: testAlbum2TorrentName,
 		Status:      domain.TorrentDownloadStatusQueued,
@@ -1154,7 +1154,7 @@ func TestTorrentService_WatchJobs_SendsCurrentJobs(t *testing.T) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	ctx = user_context.WithUserContext(ctx, user_context.UserContext{UserId: userID})
+	ctx = user_context.WithUserContext(ctx, user_context.UserContext{UserId: userId})
 
 	jobCh, err := svc.WatchJobs(ctx, "", 0)
 	require.NoError(t, err)
@@ -1184,10 +1184,10 @@ collectLoop:
 // the folderName filter.
 func TestTorrentService_WatchJobs_FiltersFolder(t *testing.T) {
 	torrentStorage := newFakeTorrentDownloadStorage()
-	userID := int64(1)
+	userId := int64(1)
 
 	job1 := domain.TorrentDownload{
-		UserId:      userID,
+		UserId:      userId,
 		FolderName:  "folder1",
 		TorrentName: testAlbum1TorrentName,
 		Status:      domain.TorrentDownloadStatusDownloading,
@@ -1197,7 +1197,7 @@ func TestTorrentService_WatchJobs_FiltersFolder(t *testing.T) {
 	require.NoError(t, err)
 
 	job2 := domain.TorrentDownload{
-		UserId:      userID,
+		UserId:      userId,
 		FolderName:  "folder2",
 		TorrentName: testAlbum2TorrentName,
 		Status:      domain.TorrentDownloadStatusQueued,
@@ -1217,7 +1217,7 @@ func TestTorrentService_WatchJobs_FiltersFolder(t *testing.T) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	ctx = user_context.WithUserContext(ctx, user_context.UserContext{UserId: userID})
+	ctx = user_context.WithUserContext(ctx, user_context.UserContext{UserId: userId})
 
 	jobCh, err := svc.WatchJobs(ctx, "folder1", 0)
 	require.NoError(t, err)

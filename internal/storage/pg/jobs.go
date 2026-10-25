@@ -79,7 +79,7 @@ func (s *jobsStorage) Claim(ctx context.Context, queueName string, limit int32) 
 	jobs := make([]storage.Job, 0, len(rows))
 	for _, row := range rows {
 		job := storage.Job{
-			ID:          row.ID,
+			Id:          row.ID,
 			QueueName:   row.QueueName,
 			Payload:     row.Payload,
 			Attempts:    row.Attempts,
@@ -90,17 +90,17 @@ func (s *jobsStorage) Claim(ctx context.Context, queueName string, limit int32) 
 	return jobs, nil
 }
 
-func (s *jobsStorage) Complete(ctx context.Context, jobID int64) error {
-	err := s.q.CompleteJob(ctx, jobID)
+func (s *jobsStorage) Complete(ctx context.Context, jobId int64) error {
+	err := s.q.CompleteJob(ctx, jobId)
 	if err != nil {
 		return rerrors.Wrap(err, "complete job")
 	}
 	return nil
 }
 
-func (s *jobsStorage) Fail(ctx context.Context, jobID int64, lastError string, backoffSeconds int32) error {
+func (s *jobsStorage) Fail(ctx context.Context, jobId int64, lastError string, backoffSeconds int32) error {
 	params := jobs_q.FailJobParams{
-		ID:        jobID,
+		ID:        jobId,
 		LastError: sql.NullString{String: lastError, Valid: true},
 		Column3:   backoffSeconds,
 	}

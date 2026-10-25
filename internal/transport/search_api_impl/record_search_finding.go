@@ -12,7 +12,7 @@ import (
 func (impl *Impl) RecordSearchFinding(ctx context.Context, req *zpotify_api.RecordSearchFinding_Request) (*zpotify_api.RecordSearchFinding_Response, error) {
 	finding := domain.SearchHistoryEntry{
 		FindingType:     req.GetFindingType(),
-		FindingID:       req.GetFindingId(),
+		FindingId:       req.GetFindingId(),
 		FindingName:     req.GetFindingName(),
 		FindingCoverUrl: req.GetFindingCoverUrl(),
 	}

@@ -38,7 +38,6 @@ type Importer interface {
 // Task polls the active torrent jobs, writes their progress back to storage,
 // and - on the tick that observes completion - runs the import inline.
 type Task struct {
-	ctx      context.Context
 	stopFunc func()
 
 	torrentStorage storage.TorrentDownloadStorage
@@ -51,15 +50,11 @@ type Task struct {
 }
 
 func New(dataStorage storage.Storage, lookup TorrentLookup, importer Importer, period time.Duration) *Task {
-	ctx, cancel := context.WithCancel(context.Background())
-
 	if period <= 0 {
 		period = defaultPeriod
 	}
 
 	return &Task{
-		ctx:            ctx,
-		stopFunc:       cancel,
 		torrentStorage: dataStorage.TorrentDownloads(),
 		lookup:         lookup,
 		importer:       importer,
@@ -74,22 +69,25 @@ func (t *Task) Broadcaster() *Broadcaster {
 }
 
 func (t *Task) Start() {
+	ctx, cancel := context.WithCancel(context.Background())
+	t.stopFunc = cancel
+
 	go t.once.Do(func() {
-		err := t.do()
+		err := t.do(ctx)
 		if err != nil {
-			log.Error(t.ctx).Err(err).Msg("failed to sync torrent downloads")
+			log.Error(ctx).Err(err).Msg("failed to sync torrent downloads")
 		}
 
 		ticker := time.NewTicker(t.period)
 		for {
 			select {
-			case <-t.ctx.Done():
+			case <-ctx.Done():
 				ticker.Stop()
 				return
 			case <-ticker.C:
-				err = t.do()
+				err = t.do(ctx)
 				if err != nil {
-					log.Error(t.ctx).Err(err).Msg("failed to sync torrent downloads")
+					log.Error(ctx).Err(err).Msg("failed to sync torrent downloads")
 				}
 			}
 		}
@@ -97,19 +95,21 @@ func (t *Task) Start() {
 }
 
 func (t *Task) Stop() {
-	t.stopFunc()
+	if t.stopFunc != nil {
+		t.stopFunc()
+	}
 }
 
-func (t *Task) do() error {
-	rows, err := t.torrentStorage.ListActive(t.ctx)
+func (t *Task) do(ctx context.Context) error {
+	rows, err := t.torrentStorage.ListActive(ctx)
 	if err != nil {
 		return rerrors.Wrap(err, "error listing active torrent downloads")
 	}
 
 	for _, row := range rows {
-		syncErr := t.syncRow(t.ctx, row)
+		syncErr := t.syncRow(ctx, row)
 		if syncErr != nil {
-			log.Error(t.ctx).
+			log.Error(ctx).
 				Err(syncErr).
 				Int64("job_id", row.Id).
 				Msg("failed to sync torrent download")

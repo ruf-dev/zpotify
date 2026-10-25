@@ -10,7 +10,7 @@ type SearchHistoryEntry struct {
 	Query string
 
 	FindingType     string
-	FindingID       string
+	FindingId       string
 	FindingName     string
 	FindingCoverUrl string
 

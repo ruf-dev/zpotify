@@ -255,14 +255,14 @@ type NotificationStorage interface {
 	Create(ctx context.Context, title, bodyMarkdown string, requiresConsent bool) (domain.Notification, error)
 	// SnapshotRecipients inserts one notification_recipients row per current user
 	// for the given notification.
-	SnapshotRecipients(ctx context.Context, notificationID int64) error
+	SnapshotRecipients(ctx context.Context, notificationId int64) error
 
 	List(ctx context.Context, userId int64, limit, offset uint64) ([]domain.Notification, error)
 	Count(ctx context.Context, userId int64) (int64, error)
 	GetUnreadCount(ctx context.Context, userId int64) (int64, error)
 
-	MarkRead(ctx context.Context, userId, notificationID int64) error
-	Consent(ctx context.Context, userId, notificationID int64) error
+	MarkRead(ctx context.Context, userId, notificationId int64) error
+	Consent(ctx context.Context, userId, notificationId int64) error
 }
 
 // SearchHistoryStorage manages a user's per-user, FIFO-capped (5 entries)
@@ -336,7 +336,7 @@ type AudioParsePayload struct {
 
 // Job is the domain representation of a claimed job row.
 type Job struct {
-	ID          int64
+	Id          int64
 	QueueName   string
 	Payload     []byte
 	Attempts    int32
@@ -351,8 +351,8 @@ type JobStorage interface {
 	EnqueueGarbageFile(ctx context.Context, storageId uuid.UUID, filePath string) error
 	EnqueueAudioParseJob(ctx context.Context, fileId int64, filePath string) error
 	Claim(ctx context.Context, queueName string, limit int32) ([]Job, error)
-	Complete(ctx context.Context, jobID int64) error
-	Fail(ctx context.Context, jobID int64, lastError string, backoffSeconds int32) error
+	Complete(ctx context.Context, jobId int64) error
+	Fail(ctx context.Context, jobId int64, lastError string, backoffSeconds int32) error
 	RequeueStalled(ctx context.Context) error
 }
 

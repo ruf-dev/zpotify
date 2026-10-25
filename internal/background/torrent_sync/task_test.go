@@ -155,11 +155,7 @@ const testInfoHash = "0123456789abcdef0123456789abcdef01234567"
 // newTestTask builds a Task around the given fakes without going through New,
 // so no goroutine or ticker is started.
 func newTestTask(torrentStorage *fakeTorrentStorage, lookup TorrentLookup, importer Importer) *Task {
-	ctx, cancel := context.WithCancel(context.Background())
-
 	task := &Task{
-		ctx:            ctx,
-		stopFunc:       cancel,
 		torrentStorage: torrentStorage,
 		lookup:         lookup,
 		importer:       importer,
@@ -320,7 +316,7 @@ func TestDo_SyncsEveryActiveRowEvenIfOneFails(t *testing.T) {
 
 	task := newTestTask(torrentStorage, lookup, importer)
 
-	err := task.do()
+	err := task.do(context.Background())
 	require.NoError(t, err, "a per-job failure must not abort the tick")
 
 	assert.Len(t, torrentStorage.progress, 2, "both active jobs should have had progress written")
@@ -333,7 +329,7 @@ func TestDo_PropagatesListError(t *testing.T) {
 
 	task := newTestTask(torrentStorage, lookup, importer)
 
-	err := task.do()
+	err := task.do(context.Background())
 	require.Error(t, err)
 }
 
