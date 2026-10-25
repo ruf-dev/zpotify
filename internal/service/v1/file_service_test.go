@@ -200,6 +200,10 @@ func (f *fakeFileMetaStorage) Update(_ context.Context, fileId int64, file domai
 	return nil
 }
 
+func (f *fakeFileMetaStorage) SearchImages(_ context.Context, _ domain.SearchImageFiles) ([]domain.ImageFile, uint64, error) {
+	return nil, 0, nil
+}
+
 func (f *fakeFileMetaStorage) UpdateLocation(_ context.Context, fileId int64, storageId uuid.UUID, filePath string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()

@@ -179,6 +179,34 @@ type ListUploadedFiles struct {
 	TemporaryOnly bool
 }
 
+type ImageFileScope int
+
+const (
+	ImageFileScopeAll ImageFileScope = iota
+	ImageFileScopePending
+	ImageFileScopeInstalled
+)
+
+type SearchImageFiles struct {
+	// UserId owns the pending (tmp/<user>) files; installed files are not owner-scoped.
+	UserId int64
+	// Query is a case-insensitive path substring; empty matches everything.
+	Query string
+	Scope ImageFileScope
+	// Extensions are lowercase with the leading dot.
+	Extensions []string
+
+	Limit  uint64
+	Offset uint64
+}
+
+type ImageFile struct {
+	Id        int64
+	Path      string
+	SizeBytes int64
+	IsPending bool
+}
+
 type SongFile struct {
 	Id   int64
 	Path string

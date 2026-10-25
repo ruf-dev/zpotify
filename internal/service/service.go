@@ -293,6 +293,7 @@ type FileService interface {
 	CheckSongsByFileIds(ctx context.Context, fileIds []int64) ([]domain.FoundSongByFileId, error)
 	DeleteUploadedFile(ctx context.Context, fileId int64) error
 	DeleteUploadedFiles(ctx context.Context, fileIds []int64) error
+	SearchImageFiles(ctx context.Context, req domain.SearchImageFiles) ([]domain.ImageFile, uint64, error)
 }
 
 // TorrentService drives user-submitted .torrent downloads. Note that the

@@ -9,6 +9,12 @@ import * as fm from "./fetch.pb";
 import * as ZpotifyApiZpotifyCommon from "./zpotify_common.pb";
 
 
+export enum ImageFileScope {
+  IMAGE_FILE_SCOPE_UNSPECIFIED = "IMAGE_FILE_SCOPE_UNSPECIFIED",
+  PENDING = "PENDING",
+  INSTALLED = "INSTALLED",
+}
+
 export type ListUploadedFilesRequest = {
   temporaryOnly?: boolean;
 };
@@ -83,6 +89,27 @@ export type BatchDeleteFilesResponse = Record<string, never>;
 
 export type BatchDeleteFiles = Record<string, never>;
 
+export type ImageFile = {
+  id?: string;
+  path?: string;
+  sizeBytes?: string;
+  isPending?: boolean;
+};
+
+export type SearchImageFilesRequest = {
+  query?: string;
+  scope?: ImageFileScope;
+  limit?: number;
+  offset?: number;
+};
+
+export type SearchImageFilesResponse = {
+  files?: ImageFile[];
+  total?: number;
+};
+
+export type SearchImageFiles = Record<string, never>;
+
 export class FileMetaAPI {
   static ListUploadedFiles(this:void, req: ListUploadedFilesRequest, initReq?: fm.InitReq): Promise<ListUploadedFilesResponse> {
     return fm.fetchRequest<ListUploadedFilesResponse>(`/api/file_meta/list`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
@@ -101,5 +128,8 @@ export class FileMetaAPI {
   }
   static BatchDeleteFiles(this:void, req: BatchDeleteFilesRequest, initReq?: fm.InitReq): Promise<BatchDeleteFilesResponse> {
     return fm.fetchRequest<BatchDeleteFilesResponse>(`/api/file_meta/batch_delete`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static SearchImageFiles(this:void, req: SearchImageFilesRequest, initReq?: fm.InitReq): Promise<SearchImageFilesResponse> {
+    return fm.fetchRequest<SearchImageFilesResponse>(`/api/file_meta/search_images`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
 }

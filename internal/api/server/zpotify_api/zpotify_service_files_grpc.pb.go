@@ -25,6 +25,7 @@ const (
 	FileMetaAPI_CheckSongsByFileIds_FullMethodName = "/zpotify_api.FileMetaAPI/CheckSongsByFileIds"
 	FileMetaAPI_DeleteFile_FullMethodName          = "/zpotify_api.FileMetaAPI/DeleteFile"
 	FileMetaAPI_BatchDeleteFiles_FullMethodName    = "/zpotify_api.FileMetaAPI/BatchDeleteFiles"
+	FileMetaAPI_SearchImageFiles_FullMethodName    = "/zpotify_api.FileMetaAPI/SearchImageFiles"
 )
 
 // FileMetaAPIClient is the client API for FileMetaAPI service.
@@ -37,6 +38,7 @@ type FileMetaAPIClient interface {
 	CheckSongsByFileIds(ctx context.Context, in *CheckSongsByFileIds_Request, opts ...grpc.CallOption) (*CheckSongsByFileIds_Response, error)
 	DeleteFile(ctx context.Context, in *DeleteFile_Request, opts ...grpc.CallOption) (*DeleteFile_Response, error)
 	BatchDeleteFiles(ctx context.Context, in *BatchDeleteFiles_Request, opts ...grpc.CallOption) (*BatchDeleteFiles_Response, error)
+	SearchImageFiles(ctx context.Context, in *SearchImageFiles_Request, opts ...grpc.CallOption) (*SearchImageFiles_Response, error)
 }
 
 type fileMetaAPIClient struct {
@@ -107,6 +109,16 @@ func (c *fileMetaAPIClient) BatchDeleteFiles(ctx context.Context, in *BatchDelet
 	return out, nil
 }
 
+func (c *fileMetaAPIClient) SearchImageFiles(ctx context.Context, in *SearchImageFiles_Request, opts ...grpc.CallOption) (*SearchImageFiles_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SearchImageFiles_Response)
+	err := c.cc.Invoke(ctx, FileMetaAPI_SearchImageFiles_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // FileMetaAPIServer is the server API for FileMetaAPI service.
 // All implementations must embed UnimplementedFileMetaAPIServer
 // for forward compatibility.
@@ -117,6 +129,7 @@ type FileMetaAPIServer interface {
 	CheckSongsByFileIds(context.Context, *CheckSongsByFileIds_Request) (*CheckSongsByFileIds_Response, error)
 	DeleteFile(context.Context, *DeleteFile_Request) (*DeleteFile_Response, error)
 	BatchDeleteFiles(context.Context, *BatchDeleteFiles_Request) (*BatchDeleteFiles_Response, error)
+	SearchImageFiles(context.Context, *SearchImageFiles_Request) (*SearchImageFiles_Response, error)
 	mustEmbedUnimplementedFileMetaAPIServer()
 }
 
@@ -144,6 +157,9 @@ func (UnimplementedFileMetaAPIServer) DeleteFile(context.Context, *DeleteFile_Re
 }
 func (UnimplementedFileMetaAPIServer) BatchDeleteFiles(context.Context, *BatchDeleteFiles_Request) (*BatchDeleteFiles_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method BatchDeleteFiles not implemented")
+}
+func (UnimplementedFileMetaAPIServer) SearchImageFiles(context.Context, *SearchImageFiles_Request) (*SearchImageFiles_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method SearchImageFiles not implemented")
 }
 func (UnimplementedFileMetaAPIServer) mustEmbedUnimplementedFileMetaAPIServer() {}
 func (UnimplementedFileMetaAPIServer) testEmbeddedByValue()                     {}
@@ -274,6 +290,24 @@ func _FileMetaAPI_BatchDeleteFiles_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _FileMetaAPI_SearchImageFiles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchImageFiles_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FileMetaAPIServer).SearchImageFiles(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FileMetaAPI_SearchImageFiles_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FileMetaAPIServer).SearchImageFiles(ctx, req.(*SearchImageFiles_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // FileMetaAPI_ServiceDesc is the grpc.ServiceDesc for FileMetaAPI service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -304,6 +338,10 @@ var FileMetaAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "BatchDeleteFiles",
 			Handler:    _FileMetaAPI_BatchDeleteFiles_Handler,
+		},
+		{
+			MethodName: "SearchImageFiles",
+			Handler:    _FileMetaAPI_SearchImageFiles_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

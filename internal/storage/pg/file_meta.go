@@ -3,8 +3,11 @@ package pg
 import (
 	"context"
 	"database/sql"
+	"strconv"
+	"strings"
 	"time"
 
+	sq "github.com/Masterminds/squirrel"
 	"github.com/google/uuid"
 	"go.redsock.ru/rerrors"
 
@@ -13,6 +16,7 @@ import (
 	"go.zpotify.ru/zpotify/internal/storage"
 	querier "go.zpotify.ru/zpotify/internal/storage/pg/generated"
 	"go.zpotify.ru/zpotify/internal/storage/pg/generated/file_meta_q"
+	"go.zpotify.ru/zpotify/internal/utils"
 )
 
 type FileMetaStorage struct {
@@ -124,6 +128,104 @@ func (s *FileMetaStorage) List(ctx context.Context, listReq domain.ListFileMeta)
 	//}
 
 	return files, nil
+}
+
+const (
+	filesMetaTable = "files_meta"
+	filePathColumn = "file_path"
+	tmpPathPrefix  = "tmp/"
+)
+
+func (s *FileMetaStorage) SearchImages(ctx context.Context, req domain.SearchImageFiles) ([]domain.ImageFile, uint64, error) {
+	cond := imageSearchCondition(req)
+
+	countQuery, countArgs, err := sq.Select("COUNT(*)").
+		From(filesMetaTable).
+		Where(cond).
+		PlaceholderFormat(sq.Dollar).
+		ToSql()
+	if err != nil {
+		return nil, 0, rerrors.Wrap(err, "error building image count query")
+	}
+
+	var total uint64
+	err = s.db.QueryRowContext(ctx, countQuery, countArgs...).Scan(&total)
+	if err != nil {
+		return nil, 0, wrapPgErr(err)
+	}
+
+	listQuery, listArgs, err := sq.Select("id", filePathColumn, "size_bytes").
+		From(filesMetaTable).
+		Where(cond).
+		OrderBy(filePathColumn, "id").
+		Limit(req.Limit).
+		Offset(req.Offset).
+		PlaceholderFormat(sq.Dollar).
+		ToSql()
+	if err != nil {
+		return nil, 0, rerrors.Wrap(err, "error building image search query")
+	}
+
+	rows, err := s.db.QueryContext(ctx, listQuery, listArgs...)
+	if err != nil {
+		return nil, 0, wrapPgErr(err)
+	}
+	defer utils.CloseWithLog(rows, "image search rows")
+
+	files := make([]domain.ImageFile, 0, req.Limit)
+	for rows.Next() {
+		var file domain.ImageFile
+		err = rows.Scan(&file.Id, &file.Path, &file.SizeBytes)
+		if err != nil {
+			return nil, 0, rerrors.Wrap(err, "error scanning image file")
+		}
+		file.IsPending = strings.HasPrefix(file.Path, tmpPathPrefix)
+		files = append(files, file)
+	}
+
+	err = rows.Err()
+	if err != nil {
+		return nil, 0, rerrors.Wrap(err, "error iterating image files")
+	}
+
+	return files, total, nil
+}
+
+// imageSearchCondition: pending files are only the caller's own tmp/<user>/ ones,
+// installed files are everything outside tmp/ (the library is shared).
+func imageSearchCondition(req domain.SearchImageFiles) sq.Sqlizer {
+	ownTmpPrefix := tmpPathPrefix + strconv.FormatInt(req.UserId, 10) + "/"
+
+	pending := sq.Like{filePathColumn: ownTmpPrefix + "%"}
+	installed := sq.NotLike{filePathColumn: tmpPathPrefix + "%"}
+
+	var scope sq.Sqlizer
+	switch req.Scope {
+	case domain.ImageFileScopePending:
+		scope = pending
+	case domain.ImageFileScopeInstalled:
+		scope = installed
+	default:
+		scope = sq.Or{pending, installed}
+	}
+
+	extensions := make(sq.Or, 0, len(req.Extensions))
+	for _, ext := range req.Extensions {
+		extensions = append(extensions, sq.Like{"LOWER(file_path)": "%" + escapeLike(ext)})
+	}
+
+	cond := sq.And{scope, extensions}
+	if req.Query != "" {
+		cond = append(cond, sq.ILike{filePathColumn: "%" + escapeLike(req.Query) + "%"})
+	}
+
+	return cond
+}
+
+var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+
+func escapeLike(s string) string {
+	return likeEscaper.Replace(s)
 }
 
 func (s *FileMetaStorage) Delete(ctx context.Context, fileId int64) error {

@@ -12,6 +12,7 @@ import (
 	"io"
 	"net/http"
 	"path"
+	"sort"
 	"strings"
 
 	"github.com/rs/zerolog/log"
@@ -307,6 +308,46 @@ func (s *FileService) ListUploadedFiles(ctx context.Context, req domain.ListUplo
 	}
 
 	return res, nil
+}
+
+// defaultImageSearchLimit and maxImageSearchLimit bound a search page.
+const (
+	defaultImageSearchLimit = 50
+	maxImageSearchLimit     = 200
+)
+
+func (s *FileService) SearchImageFiles(ctx context.Context, req domain.SearchImageFiles) ([]domain.ImageFile, uint64, error) {
+	uCtx, ok := user_context.GetUserContext(ctx)
+	if !ok {
+		return nil, 0, rerrors.Wrap(user_errors.ErrUnauthenticated)
+	}
+
+	req.UserId = uCtx.UserId
+	req.Extensions = coverImageExtensionList()
+
+	if req.Limit == 0 {
+		req.Limit = defaultImageSearchLimit
+	}
+	if req.Limit > maxImageSearchLimit {
+		req.Limit = maxImageSearchLimit
+	}
+
+	files, total, err := s.storage.SearchImages(ctx, req)
+	if err != nil {
+		return nil, 0, rerrors.Wrap(err, "error searching image files")
+	}
+
+	return files, total, nil
+}
+
+func coverImageExtensionList() []string {
+	extensions := make([]string, 0, len(coverImageExtensions))
+	for ext := range coverImageExtensions {
+		extensions = append(extensions, ext)
+	}
+	sort.Strings(extensions)
+
+	return extensions
 }
 
 func (s *FileService) DeleteUploadedFile(ctx context.Context, fileId int64) error {

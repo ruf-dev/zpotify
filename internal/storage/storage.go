@@ -146,6 +146,8 @@ type FileMetaStorage interface {
 	UpdateLocation(ctx context.Context, fileId int64, storageId uuid.UUID, filePath string) error
 
 	List(ctx context.Context, listReq domain.ListFileMeta) ([]domain.FileMeta, error)
+	// SearchImages returns one page of image files matching the request plus the total match count.
+	SearchImages(ctx context.Context, req domain.SearchImageFiles) ([]domain.ImageFile, uint64, error)
 	Delete(ctx context.Context, fileId int64) error
 }
 

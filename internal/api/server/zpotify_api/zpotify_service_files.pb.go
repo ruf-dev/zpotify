@@ -23,6 +23,55 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type ImageFileScope int32
+
+const (
+	ImageFileScope_IMAGE_FILE_SCOPE_UNSPECIFIED ImageFileScope = 0 // all
+	ImageFileScope_PENDING                      ImageFileScope = 1 // downloaded, not installed yet (tmp/<user>)
+	ImageFileScope_INSTALLED                    ImageFileScope = 2 // already in the library
+)
+
+// Enum value maps for ImageFileScope.
+var (
+	ImageFileScope_name = map[int32]string{
+		0: "IMAGE_FILE_SCOPE_UNSPECIFIED",
+		1: "PENDING",
+		2: "INSTALLED",
+	}
+	ImageFileScope_value = map[string]int32{
+		"IMAGE_FILE_SCOPE_UNSPECIFIED": 0,
+		"PENDING":                      1,
+		"INSTALLED":                    2,
+	}
+)
+
+func (x ImageFileScope) Enum() *ImageFileScope {
+	p := new(ImageFileScope)
+	*p = x
+	return p
+}
+
+func (x ImageFileScope) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ImageFileScope) Descriptor() protoreflect.EnumDescriptor {
+	return file_zpotify_service_files_proto_enumTypes[0].Descriptor()
+}
+
+func (ImageFileScope) Type() protoreflect.EnumType {
+	return &file_zpotify_service_files_proto_enumTypes[0]
+}
+
+func (x ImageFileScope) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ImageFileScope.Descriptor instead.
+func (ImageFileScope) EnumDescriptor() ([]byte, []int) {
+	return file_zpotify_service_files_proto_rawDescGZIP(), []int{0}
+}
+
 type ListUploadedFiles struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -307,6 +356,110 @@ func (*BatchDeleteFiles) Descriptor() ([]byte, []int) {
 	return file_zpotify_service_files_proto_rawDescGZIP(), []int{6}
 }
 
+type ImageFile struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Path          string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
+	SizeBytes     int64                  `protobuf:"varint,3,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
+	IsPending     bool                   `protobuf:"varint,4,opt,name=is_pending,json=isPending,proto3" json:"is_pending,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImageFile) Reset() {
+	*x = ImageFile{}
+	mi := &file_zpotify_service_files_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImageFile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImageFile) ProtoMessage() {}
+
+func (x *ImageFile) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_files_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImageFile.ProtoReflect.Descriptor instead.
+func (*ImageFile) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_files_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ImageFile) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *ImageFile) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *ImageFile) GetSizeBytes() int64 {
+	if x != nil {
+		return x.SizeBytes
+	}
+	return 0
+}
+
+func (x *ImageFile) GetIsPending() bool {
+	if x != nil {
+		return x.IsPending
+	}
+	return false
+}
+
+type SearchImageFiles struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchImageFiles) Reset() {
+	*x = SearchImageFiles{}
+	mi := &file_zpotify_service_files_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchImageFiles) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchImageFiles) ProtoMessage() {}
+
+func (x *SearchImageFiles) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_files_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchImageFiles.ProtoReflect.Descriptor instead.
+func (*SearchImageFiles) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_files_proto_rawDescGZIP(), []int{8}
+}
+
 type ListUploadedFiles_Request struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TemporaryOnly bool                   `protobuf:"varint,1,opt,name=temporary_only,json=temporaryOnly,proto3" json:"temporary_only,omitempty"`
@@ -316,7 +469,7 @@ type ListUploadedFiles_Request struct {
 
 func (x *ListUploadedFiles_Request) Reset() {
 	*x = ListUploadedFiles_Request{}
-	mi := &file_zpotify_service_files_proto_msgTypes[7]
+	mi := &file_zpotify_service_files_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -328,7 +481,7 @@ func (x *ListUploadedFiles_Request) String() string {
 func (*ListUploadedFiles_Request) ProtoMessage() {}
 
 func (x *ListUploadedFiles_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[7]
+	mi := &file_zpotify_service_files_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -360,7 +513,7 @@ type ListUploadedFiles_Response struct {
 
 func (x *ListUploadedFiles_Response) Reset() {
 	*x = ListUploadedFiles_Response{}
-	mi := &file_zpotify_service_files_proto_msgTypes[8]
+	mi := &file_zpotify_service_files_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -372,7 +525,7 @@ func (x *ListUploadedFiles_Response) String() string {
 func (*ListUploadedFiles_Response) ProtoMessage() {}
 
 func (x *ListUploadedFiles_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[8]
+	mi := &file_zpotify_service_files_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -404,7 +557,7 @@ type GetFile_Request struct {
 
 func (x *GetFile_Request) Reset() {
 	*x = GetFile_Request{}
-	mi := &file_zpotify_service_files_proto_msgTypes[9]
+	mi := &file_zpotify_service_files_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -416,7 +569,7 @@ func (x *GetFile_Request) String() string {
 func (*GetFile_Request) ProtoMessage() {}
 
 func (x *GetFile_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[9]
+	mi := &file_zpotify_service_files_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -448,7 +601,7 @@ type GetFile_Response struct {
 
 func (x *GetFile_Response) Reset() {
 	*x = GetFile_Response{}
-	mi := &file_zpotify_service_files_proto_msgTypes[10]
+	mi := &file_zpotify_service_files_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -460,7 +613,7 @@ func (x *GetFile_Response) String() string {
 func (*GetFile_Response) ProtoMessage() {}
 
 func (x *GetFile_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[10]
+	mi := &file_zpotify_service_files_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -492,7 +645,7 @@ type CheckFilesByHashes_Request struct {
 
 func (x *CheckFilesByHashes_Request) Reset() {
 	*x = CheckFilesByHashes_Request{}
-	mi := &file_zpotify_service_files_proto_msgTypes[11]
+	mi := &file_zpotify_service_files_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -504,7 +657,7 @@ func (x *CheckFilesByHashes_Request) String() string {
 func (*CheckFilesByHashes_Request) ProtoMessage() {}
 
 func (x *CheckFilesByHashes_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[11]
+	mi := &file_zpotify_service_files_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -538,7 +691,7 @@ type CheckFilesByHashes_FoundFileByHash struct {
 
 func (x *CheckFilesByHashes_FoundFileByHash) Reset() {
 	*x = CheckFilesByHashes_FoundFileByHash{}
-	mi := &file_zpotify_service_files_proto_msgTypes[12]
+	mi := &file_zpotify_service_files_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -550,7 +703,7 @@ func (x *CheckFilesByHashes_FoundFileByHash) String() string {
 func (*CheckFilesByHashes_FoundFileByHash) ProtoMessage() {}
 
 func (x *CheckFilesByHashes_FoundFileByHash) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[12]
+	mi := &file_zpotify_service_files_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -596,7 +749,7 @@ type CheckFilesByHashes_Response struct {
 
 func (x *CheckFilesByHashes_Response) Reset() {
 	*x = CheckFilesByHashes_Response{}
-	mi := &file_zpotify_service_files_proto_msgTypes[13]
+	mi := &file_zpotify_service_files_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -608,7 +761,7 @@ func (x *CheckFilesByHashes_Response) String() string {
 func (*CheckFilesByHashes_Response) ProtoMessage() {}
 
 func (x *CheckFilesByHashes_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[13]
+	mi := &file_zpotify_service_files_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -640,7 +793,7 @@ type CheckSongsByFileIds_Request struct {
 
 func (x *CheckSongsByFileIds_Request) Reset() {
 	*x = CheckSongsByFileIds_Request{}
-	mi := &file_zpotify_service_files_proto_msgTypes[14]
+	mi := &file_zpotify_service_files_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -652,7 +805,7 @@ func (x *CheckSongsByFileIds_Request) String() string {
 func (*CheckSongsByFileIds_Request) ProtoMessage() {}
 
 func (x *CheckSongsByFileIds_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[14]
+	mi := &file_zpotify_service_files_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -685,7 +838,7 @@ type CheckSongsByFileIds_FoundSongByFileId struct {
 
 func (x *CheckSongsByFileIds_FoundSongByFileId) Reset() {
 	*x = CheckSongsByFileIds_FoundSongByFileId{}
-	mi := &file_zpotify_service_files_proto_msgTypes[15]
+	mi := &file_zpotify_service_files_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -697,7 +850,7 @@ func (x *CheckSongsByFileIds_FoundSongByFileId) String() string {
 func (*CheckSongsByFileIds_FoundSongByFileId) ProtoMessage() {}
 
 func (x *CheckSongsByFileIds_FoundSongByFileId) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[15]
+	mi := &file_zpotify_service_files_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -736,7 +889,7 @@ type CheckSongsByFileIds_Response struct {
 
 func (x *CheckSongsByFileIds_Response) Reset() {
 	*x = CheckSongsByFileIds_Response{}
-	mi := &file_zpotify_service_files_proto_msgTypes[16]
+	mi := &file_zpotify_service_files_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -748,7 +901,7 @@ func (x *CheckSongsByFileIds_Response) String() string {
 func (*CheckSongsByFileIds_Response) ProtoMessage() {}
 
 func (x *CheckSongsByFileIds_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[16]
+	mi := &file_zpotify_service_files_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -780,7 +933,7 @@ type DeleteFile_Request struct {
 
 func (x *DeleteFile_Request) Reset() {
 	*x = DeleteFile_Request{}
-	mi := &file_zpotify_service_files_proto_msgTypes[17]
+	mi := &file_zpotify_service_files_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -792,7 +945,7 @@ func (x *DeleteFile_Request) String() string {
 func (*DeleteFile_Request) ProtoMessage() {}
 
 func (x *DeleteFile_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[17]
+	mi := &file_zpotify_service_files_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -823,7 +976,7 @@ type DeleteFile_Response struct {
 
 func (x *DeleteFile_Response) Reset() {
 	*x = DeleteFile_Response{}
-	mi := &file_zpotify_service_files_proto_msgTypes[18]
+	mi := &file_zpotify_service_files_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -835,7 +988,7 @@ func (x *DeleteFile_Response) String() string {
 func (*DeleteFile_Response) ProtoMessage() {}
 
 func (x *DeleteFile_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[18]
+	mi := &file_zpotify_service_files_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -860,7 +1013,7 @@ type BatchDeleteFiles_Request struct {
 
 func (x *BatchDeleteFiles_Request) Reset() {
 	*x = BatchDeleteFiles_Request{}
-	mi := &file_zpotify_service_files_proto_msgTypes[19]
+	mi := &file_zpotify_service_files_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -872,7 +1025,7 @@ func (x *BatchDeleteFiles_Request) String() string {
 func (*BatchDeleteFiles_Request) ProtoMessage() {}
 
 func (x *BatchDeleteFiles_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[19]
+	mi := &file_zpotify_service_files_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -903,7 +1056,7 @@ type BatchDeleteFiles_Response struct {
 
 func (x *BatchDeleteFiles_Response) Reset() {
 	*x = BatchDeleteFiles_Response{}
-	mi := &file_zpotify_service_files_proto_msgTypes[20]
+	mi := &file_zpotify_service_files_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -915,7 +1068,7 @@ func (x *BatchDeleteFiles_Response) String() string {
 func (*BatchDeleteFiles_Response) ProtoMessage() {}
 
 func (x *BatchDeleteFiles_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_files_proto_msgTypes[20]
+	mi := &file_zpotify_service_files_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -929,6 +1082,127 @@ func (x *BatchDeleteFiles_Response) ProtoReflect() protoreflect.Message {
 // Deprecated: Use BatchDeleteFiles_Response.ProtoReflect.Descriptor instead.
 func (*BatchDeleteFiles_Response) Descriptor() ([]byte, []int) {
 	return file_zpotify_service_files_proto_rawDescGZIP(), []int{6, 1}
+}
+
+type SearchImageFiles_Request struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// case-insensitive path substring; empty matches everything
+	Query         string         `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	Scope         ImageFileScope `protobuf:"varint,2,opt,name=scope,proto3,enum=zpotify_api.ImageFileScope" json:"scope,omitempty"`
+	Limit         uint32         `protobuf:"varint,3,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        uint32         `protobuf:"varint,4,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchImageFiles_Request) Reset() {
+	*x = SearchImageFiles_Request{}
+	mi := &file_zpotify_service_files_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchImageFiles_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchImageFiles_Request) ProtoMessage() {}
+
+func (x *SearchImageFiles_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_files_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchImageFiles_Request.ProtoReflect.Descriptor instead.
+func (*SearchImageFiles_Request) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_files_proto_rawDescGZIP(), []int{8, 0}
+}
+
+func (x *SearchImageFiles_Request) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *SearchImageFiles_Request) GetScope() ImageFileScope {
+	if x != nil {
+		return x.Scope
+	}
+	return ImageFileScope_IMAGE_FILE_SCOPE_UNSPECIFIED
+}
+
+func (x *SearchImageFiles_Request) GetLimit() uint32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *SearchImageFiles_Request) GetOffset() uint32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type SearchImageFiles_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Files         []*ImageFile           `protobuf:"bytes,1,rep,name=files,proto3" json:"files,omitempty"`
+	Total         uint32                 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchImageFiles_Response) Reset() {
+	*x = SearchImageFiles_Response{}
+	mi := &file_zpotify_service_files_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchImageFiles_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchImageFiles_Response) ProtoMessage() {}
+
+func (x *SearchImageFiles_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_files_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchImageFiles_Response.ProtoReflect.Descriptor instead.
+func (*SearchImageFiles_Response) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_files_proto_rawDescGZIP(), []int{8, 1}
+}
+
+func (x *SearchImageFiles_Response) GetFiles() []*ImageFile {
+	if x != nil {
+		return x.Files
+	}
+	return nil
+}
+
+func (x *SearchImageFiles_Response) GetTotal() uint32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
 }
 
 var File_zpotify_service_files_proto protoreflect.FileDescriptor
@@ -981,7 +1255,27 @@ const file_zpotify_service_files_proto_rawDesc = "" +
 	"\aRequest\x12\x19\n" +
 	"\bfile_ids\x18\x01 \x03(\x03R\afileIds\x1a\n" +
 	"\n" +
-	"\bResponse2\xaa\x06\n" +
+	"\bResponse\"m\n" +
+	"\tImageFile\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\x12\x1d\n" +
+	"\n" +
+	"size_bytes\x18\x03 \x01(\x03R\tsizeBytes\x12\x1d\n" +
+	"\n" +
+	"is_pending\x18\x04 \x01(\bR\tisPending\"\xe5\x01\n" +
+	"\x10SearchImageFiles\x1a\x80\x01\n" +
+	"\aRequest\x12\x14\n" +
+	"\x05query\x18\x01 \x01(\tR\x05query\x121\n" +
+	"\x05scope\x18\x02 \x01(\x0e2\x1b.zpotify_api.ImageFileScopeR\x05scope\x12\x14\n" +
+	"\x05limit\x18\x03 \x01(\rR\x05limit\x12\x16\n" +
+	"\x06offset\x18\x04 \x01(\rR\x06offset\x1aN\n" +
+	"\bResponse\x12,\n" +
+	"\x05files\x18\x01 \x03(\v2\x16.zpotify_api.ImageFileR\x05files\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\rR\x05total*N\n" +
+	"\x0eImageFileScope\x12 \n" +
+	"\x1cIMAGE_FILE_SCOPE_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aPENDING\x10\x01\x12\r\n" +
+	"\tINSTALLED\x10\x022\xb7\a\n" +
 	"\vFileMetaAPI\x12\x84\x01\n" +
 	"\x11ListUploadedFiles\x12&.zpotify_api.ListUploadedFiles.Request\x1a'.zpotify_api.ListUploadedFiles.Response\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/file_meta/list\x12h\n" +
 	"\aGetFile\x12\x1c.zpotify_api.GetFile.Request\x1a\x1d.zpotify_api.GetFile.Response\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/api/file_meta/{file_id}\x12\x8f\x01\n" +
@@ -989,7 +1283,8 @@ const file_zpotify_service_files_proto_rawDesc = "" +
 	"\x13CheckSongsByFileIds\x12(.zpotify_api.CheckSongsByFileIds.Request\x1a).zpotify_api.CheckSongsByFileIds.Response\",\x82\xd3\xe4\x93\x02&:\x01*\"!/api/file_meta/check_songs_by_ids\x12q\n" +
 	"\n" +
 	"DeleteFile\x12\x1f.zpotify_api.DeleteFile.Request\x1a .zpotify_api.DeleteFile.Response\" \x82\xd3\xe4\x93\x02\x1a*\x18/api/file_meta/{file_id}\x12\x89\x01\n" +
-	"\x10BatchDeleteFiles\x12%.zpotify_api.BatchDeleteFiles.Request\x1a&.zpotify_api.BatchDeleteFiles.Response\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/file_meta/batch_deleteBA\x92\x82\x19\f@zpotify/api\n" +
+	"\x10BatchDeleteFiles\x12%.zpotify_api.BatchDeleteFiles.Request\x1a&.zpotify_api.BatchDeleteFiles.Response\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/file_meta/batch_delete\x12\x8a\x01\n" +
+	"\x10SearchImageFiles\x12%.zpotify_api.SearchImageFiles.Request\x1a&.zpotify_api.SearchImageFiles.Response\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/file_meta/search_imagesBA\x92\x82\x19\f@zpotify/api\n" +
 	"\x13ru.zpotify.api.grpcP\x01Z\x18/zpotify_api;zpotify_apib\x06proto3"
 
 var (
@@ -1004,53 +1299,63 @@ func file_zpotify_service_files_proto_rawDescGZIP() []byte {
 	return file_zpotify_service_files_proto_rawDescData
 }
 
-var file_zpotify_service_files_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_zpotify_service_files_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_zpotify_service_files_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_zpotify_service_files_proto_goTypes = []any{
-	(*ListUploadedFiles)(nil),                     // 0: zpotify_api.ListUploadedFiles
-	(*GetFile)(nil),                               // 1: zpotify_api.GetFile
-	(*FileInfo)(nil),                              // 2: zpotify_api.FileInfo
-	(*CheckFilesByHashes)(nil),                    // 3: zpotify_api.CheckFilesByHashes
-	(*CheckSongsByFileIds)(nil),                   // 4: zpotify_api.CheckSongsByFileIds
-	(*DeleteFile)(nil),                            // 5: zpotify_api.DeleteFile
-	(*BatchDeleteFiles)(nil),                      // 6: zpotify_api.BatchDeleteFiles
-	(*ListUploadedFiles_Request)(nil),             // 7: zpotify_api.ListUploadedFiles.Request
-	(*ListUploadedFiles_Response)(nil),            // 8: zpotify_api.ListUploadedFiles.Response
-	(*GetFile_Request)(nil),                       // 9: zpotify_api.GetFile.Request
-	(*GetFile_Response)(nil),                      // 10: zpotify_api.GetFile.Response
-	(*CheckFilesByHashes_Request)(nil),            // 11: zpotify_api.CheckFilesByHashes.Request
-	(*CheckFilesByHashes_FoundFileByHash)(nil),    // 12: zpotify_api.CheckFilesByHashes.FoundFileByHash
-	(*CheckFilesByHashes_Response)(nil),           // 13: zpotify_api.CheckFilesByHashes.Response
-	(*CheckSongsByFileIds_Request)(nil),           // 14: zpotify_api.CheckSongsByFileIds.Request
-	(*CheckSongsByFileIds_FoundSongByFileId)(nil), // 15: zpotify_api.CheckSongsByFileIds.FoundSongByFileId
-	(*CheckSongsByFileIds_Response)(nil),          // 16: zpotify_api.CheckSongsByFileIds.Response
-	(*DeleteFile_Request)(nil),                    // 17: zpotify_api.DeleteFile.Request
-	(*DeleteFile_Response)(nil),                   // 18: zpotify_api.DeleteFile.Response
-	(*BatchDeleteFiles_Request)(nil),              // 19: zpotify_api.BatchDeleteFiles.Request
-	(*BatchDeleteFiles_Response)(nil),             // 20: zpotify_api.BatchDeleteFiles.Response
-	(*SongFile)(nil),                              // 21: zpotify_api.SongFile
+	(ImageFileScope)(0),                           // 0: zpotify_api.ImageFileScope
+	(*ListUploadedFiles)(nil),                     // 1: zpotify_api.ListUploadedFiles
+	(*GetFile)(nil),                               // 2: zpotify_api.GetFile
+	(*FileInfo)(nil),                              // 3: zpotify_api.FileInfo
+	(*CheckFilesByHashes)(nil),                    // 4: zpotify_api.CheckFilesByHashes
+	(*CheckSongsByFileIds)(nil),                   // 5: zpotify_api.CheckSongsByFileIds
+	(*DeleteFile)(nil),                            // 6: zpotify_api.DeleteFile
+	(*BatchDeleteFiles)(nil),                      // 7: zpotify_api.BatchDeleteFiles
+	(*ImageFile)(nil),                             // 8: zpotify_api.ImageFile
+	(*SearchImageFiles)(nil),                      // 9: zpotify_api.SearchImageFiles
+	(*ListUploadedFiles_Request)(nil),             // 10: zpotify_api.ListUploadedFiles.Request
+	(*ListUploadedFiles_Response)(nil),            // 11: zpotify_api.ListUploadedFiles.Response
+	(*GetFile_Request)(nil),                       // 12: zpotify_api.GetFile.Request
+	(*GetFile_Response)(nil),                      // 13: zpotify_api.GetFile.Response
+	(*CheckFilesByHashes_Request)(nil),            // 14: zpotify_api.CheckFilesByHashes.Request
+	(*CheckFilesByHashes_FoundFileByHash)(nil),    // 15: zpotify_api.CheckFilesByHashes.FoundFileByHash
+	(*CheckFilesByHashes_Response)(nil),           // 16: zpotify_api.CheckFilesByHashes.Response
+	(*CheckSongsByFileIds_Request)(nil),           // 17: zpotify_api.CheckSongsByFileIds.Request
+	(*CheckSongsByFileIds_FoundSongByFileId)(nil), // 18: zpotify_api.CheckSongsByFileIds.FoundSongByFileId
+	(*CheckSongsByFileIds_Response)(nil),          // 19: zpotify_api.CheckSongsByFileIds.Response
+	(*DeleteFile_Request)(nil),                    // 20: zpotify_api.DeleteFile.Request
+	(*DeleteFile_Response)(nil),                   // 21: zpotify_api.DeleteFile.Response
+	(*BatchDeleteFiles_Request)(nil),              // 22: zpotify_api.BatchDeleteFiles.Request
+	(*BatchDeleteFiles_Response)(nil),             // 23: zpotify_api.BatchDeleteFiles.Response
+	(*SearchImageFiles_Request)(nil),              // 24: zpotify_api.SearchImageFiles.Request
+	(*SearchImageFiles_Response)(nil),             // 25: zpotify_api.SearchImageFiles.Response
+	(*SongFile)(nil),                              // 26: zpotify_api.SongFile
 }
 var file_zpotify_service_files_proto_depIdxs = []int32{
-	21, // 0: zpotify_api.ListUploadedFiles.Response.files:type_name -> zpotify_api.SongFile
-	2,  // 1: zpotify_api.GetFile.Response.file:type_name -> zpotify_api.FileInfo
-	12, // 2: zpotify_api.CheckFilesByHashes.Response.found:type_name -> zpotify_api.CheckFilesByHashes.FoundFileByHash
-	15, // 3: zpotify_api.CheckSongsByFileIds.Response.found:type_name -> zpotify_api.CheckSongsByFileIds.FoundSongByFileId
-	7,  // 4: zpotify_api.FileMetaAPI.ListUploadedFiles:input_type -> zpotify_api.ListUploadedFiles.Request
-	9,  // 5: zpotify_api.FileMetaAPI.GetFile:input_type -> zpotify_api.GetFile.Request
-	11, // 6: zpotify_api.FileMetaAPI.CheckFilesByHashes:input_type -> zpotify_api.CheckFilesByHashes.Request
-	14, // 7: zpotify_api.FileMetaAPI.CheckSongsByFileIds:input_type -> zpotify_api.CheckSongsByFileIds.Request
-	17, // 8: zpotify_api.FileMetaAPI.DeleteFile:input_type -> zpotify_api.DeleteFile.Request
-	19, // 9: zpotify_api.FileMetaAPI.BatchDeleteFiles:input_type -> zpotify_api.BatchDeleteFiles.Request
-	8,  // 10: zpotify_api.FileMetaAPI.ListUploadedFiles:output_type -> zpotify_api.ListUploadedFiles.Response
-	10, // 11: zpotify_api.FileMetaAPI.GetFile:output_type -> zpotify_api.GetFile.Response
-	13, // 12: zpotify_api.FileMetaAPI.CheckFilesByHashes:output_type -> zpotify_api.CheckFilesByHashes.Response
-	16, // 13: zpotify_api.FileMetaAPI.CheckSongsByFileIds:output_type -> zpotify_api.CheckSongsByFileIds.Response
-	18, // 14: zpotify_api.FileMetaAPI.DeleteFile:output_type -> zpotify_api.DeleteFile.Response
-	20, // 15: zpotify_api.FileMetaAPI.BatchDeleteFiles:output_type -> zpotify_api.BatchDeleteFiles.Response
-	10, // [10:16] is the sub-list for method output_type
-	4,  // [4:10] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	26, // 0: zpotify_api.ListUploadedFiles.Response.files:type_name -> zpotify_api.SongFile
+	3,  // 1: zpotify_api.GetFile.Response.file:type_name -> zpotify_api.FileInfo
+	15, // 2: zpotify_api.CheckFilesByHashes.Response.found:type_name -> zpotify_api.CheckFilesByHashes.FoundFileByHash
+	18, // 3: zpotify_api.CheckSongsByFileIds.Response.found:type_name -> zpotify_api.CheckSongsByFileIds.FoundSongByFileId
+	0,  // 4: zpotify_api.SearchImageFiles.Request.scope:type_name -> zpotify_api.ImageFileScope
+	8,  // 5: zpotify_api.SearchImageFiles.Response.files:type_name -> zpotify_api.ImageFile
+	10, // 6: zpotify_api.FileMetaAPI.ListUploadedFiles:input_type -> zpotify_api.ListUploadedFiles.Request
+	12, // 7: zpotify_api.FileMetaAPI.GetFile:input_type -> zpotify_api.GetFile.Request
+	14, // 8: zpotify_api.FileMetaAPI.CheckFilesByHashes:input_type -> zpotify_api.CheckFilesByHashes.Request
+	17, // 9: zpotify_api.FileMetaAPI.CheckSongsByFileIds:input_type -> zpotify_api.CheckSongsByFileIds.Request
+	20, // 10: zpotify_api.FileMetaAPI.DeleteFile:input_type -> zpotify_api.DeleteFile.Request
+	22, // 11: zpotify_api.FileMetaAPI.BatchDeleteFiles:input_type -> zpotify_api.BatchDeleteFiles.Request
+	24, // 12: zpotify_api.FileMetaAPI.SearchImageFiles:input_type -> zpotify_api.SearchImageFiles.Request
+	11, // 13: zpotify_api.FileMetaAPI.ListUploadedFiles:output_type -> zpotify_api.ListUploadedFiles.Response
+	13, // 14: zpotify_api.FileMetaAPI.GetFile:output_type -> zpotify_api.GetFile.Response
+	16, // 15: zpotify_api.FileMetaAPI.CheckFilesByHashes:output_type -> zpotify_api.CheckFilesByHashes.Response
+	19, // 16: zpotify_api.FileMetaAPI.CheckSongsByFileIds:output_type -> zpotify_api.CheckSongsByFileIds.Response
+	21, // 17: zpotify_api.FileMetaAPI.DeleteFile:output_type -> zpotify_api.DeleteFile.Response
+	23, // 18: zpotify_api.FileMetaAPI.BatchDeleteFiles:output_type -> zpotify_api.BatchDeleteFiles.Response
+	25, // 19: zpotify_api.FileMetaAPI.SearchImageFiles:output_type -> zpotify_api.SearchImageFiles.Response
+	13, // [13:20] is the sub-list for method output_type
+	6,  // [6:13] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_zpotify_service_files_proto_init() }
@@ -1061,19 +1366,20 @@ func file_zpotify_service_files_proto_init() {
 	file_zpotify_user_proto_init()
 	file_zpotify_user_settings_proto_init()
 	file_zpotify_common_proto_init()
-	file_zpotify_service_files_proto_msgTypes[12].OneofWrappers = []any{}
+	file_zpotify_service_files_proto_msgTypes[14].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_zpotify_service_files_proto_rawDesc), len(file_zpotify_service_files_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   21,
+			NumEnums:      1,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_zpotify_service_files_proto_goTypes,
 		DependencyIndexes: file_zpotify_service_files_proto_depIdxs,
+		EnumInfos:         file_zpotify_service_files_proto_enumTypes,
 		MessageInfos:      file_zpotify_service_files_proto_msgTypes,
 	}.Build()
 	File_zpotify_service_files_proto = out.File

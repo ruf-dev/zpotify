@@ -144,6 +144,38 @@
         ]
       }
     },
+    "/api/file_meta/search_images": {
+      "post": {
+        "operationId": "FileMetaAPI_SearchImageFiles",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/zpotify_apiSearchImageFilesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/zpotify_apiSearchImageFilesRequest"
+            }
+          }
+        ],
+        "tags": [
+          "FileMetaAPI"
+        ]
+      }
+    },
     "/api/file_meta/{fileId}": {
       "get": {
         "operationId": "FileMetaAPI_GetFile",
@@ -356,6 +388,35 @@
         }
       }
     },
+    "zpotify_apiImageFile": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "path": {
+          "type": "string"
+        },
+        "sizeBytes": {
+          "type": "string",
+          "format": "int64"
+        },
+        "isPending": {
+          "type": "boolean"
+        }
+      }
+    },
+    "zpotify_apiImageFileScope": {
+      "type": "string",
+      "enum": [
+        "IMAGE_FILE_SCOPE_UNSPECIFIED",
+        "PENDING",
+        "INSTALLED"
+      ],
+      "default": "IMAGE_FILE_SCOPE_UNSPECIFIED",
+      "description": "- IMAGE_FILE_SCOPE_UNSPECIFIED: all\n - PENDING: downloaded, not installed yet (tmp/\u003cuser\u003e)\n - INSTALLED: already in the library"
+    },
     "zpotify_apiListUploadedFilesRequest": {
       "type": "object",
       "properties": {
@@ -373,6 +434,42 @@
             "type": "object",
             "$ref": "#/definitions/zpotify_apiSongFile"
           }
+        }
+      }
+    },
+    "zpotify_apiSearchImageFilesRequest": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "title": "case-insensitive path substring; empty matches everything"
+        },
+        "scope": {
+          "$ref": "#/definitions/zpotify_apiImageFileScope"
+        },
+        "limit": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "offset": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "zpotify_apiSearchImageFilesResponse": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/zpotify_apiImageFile"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "format": "int64"
         }
       }
     },

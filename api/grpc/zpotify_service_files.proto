@@ -54,6 +54,13 @@ service FileMetaAPI {
       body: "*",
     };
   }
+
+  rpc SearchImageFiles(SearchImageFiles.Request) returns (SearchImageFiles.Response) {
+    option (google.api.http) = {
+      post: "/api/file_meta/search_images"
+      body: "*",
+    };
+  }
 }
 
 message ListUploadedFiles {
@@ -128,4 +135,32 @@ message BatchDeleteFiles {
   }
 
   message Response {}
+}
+
+enum ImageFileScope {
+  IMAGE_FILE_SCOPE_UNSPECIFIED = 0; // all
+  PENDING = 1; // downloaded, not installed yet (tmp/<user>)
+  INSTALLED = 2; // already in the library
+}
+
+message ImageFile {
+  int64 id = 1;
+  string path = 2;
+  int64 size_bytes = 3;
+  bool is_pending = 4;
+}
+
+message SearchImageFiles {
+  message Request {
+    // case-insensitive path substring; empty matches everything
+    string query = 1;
+    ImageFileScope scope = 2;
+    uint32 limit = 3;
+    uint32 offset = 4;
+  }
+
+  message Response {
+    repeated ImageFile files = 1;
+    uint32 total = 2;
+  }
 }
