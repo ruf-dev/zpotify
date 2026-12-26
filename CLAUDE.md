@@ -80,7 +80,7 @@ the UI and restarts for any Go/config/UI change. It never starts a service that 
 ### Docker / Local Dev
 
 ```bash
-docker compose up          # Start PostgreSQL (port 15432) + proxy (port 8085)
+docker compose up          # Start PostgreSQL (15432), proxy (8085), Prowlarr (9696) + FlareSolverr (8191)
 make build-local-container # Build Docker image locally
 ```
 

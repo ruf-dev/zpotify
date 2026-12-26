@@ -23,6 +23,27 @@ services:
       - ./data/angie:/data/nginx
       - ./.verv/template/local-ingress.conf:/etc/nginx/nginx.conf:ro
 
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: zpotify_prowlarr
+    environment:
+      PUID: 1000
+      PGID: 1000
+    ports:
+      - '9696:9696'
+    volumes:
+      - ./data/prowlarr/config:/config
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: zpotify_flaresolverr
+    environment:
+      PROXY_URL: socks5://192.168.1.44:1080
+    ports:
+      - '8191:8191'
+    volumes:
+      - ./data/prowlarr/flaresolverr:/config
+
   test-db:
     image: postgres:18
     container_name: zpotify-test-db

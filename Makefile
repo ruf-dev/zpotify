@@ -39,7 +39,7 @@ build-ui:
 # to :8087), run concurrently. Shares :8087 with serve-rc, so run one or the other.
 serve:
 	@./.claude/hooks/rebuild-restart-on-stop.sh --stamp
-	docker compose up -d db nginx
+	docker compose up -d db nginx prowlarr flaresolverr
 	@trap 'kill 0' EXIT INT TERM; \
 	(cd pkg/client/ZpotifyUI && bun run dev) & \
 	go run ./cmd/service -dev & \
@@ -49,7 +49,7 @@ serve:
 # Shares :8087 with serve (desktop mode), so run one or the other.
 serve-rc: build-ui
 	@./.claude/hooks/rebuild-restart-on-stop.sh --stamp
-	docker compose up -d db nginx
+	docker compose up -d db nginx prowlarr flaresolverr
 	go run ./cmd/service -dev
 
 # Build UI part of project
