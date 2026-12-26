@@ -400,8 +400,8 @@
     "semantic_hash": "e026a6674f2341a67053118987f91db7"
   },
   "internal/app/custom.go": {
-    "mtime": 1792943881.565959,
-    "ast_hash": "1fcbafe9385c7694784b2d5d4c40ff59",
+    "mtime": 1795350279.3248615,
+    "ast_hash": "75033bac8840f9900193beea5e6d8382",
     "semantic_hash": ""
   },
   "internal/app/config.go": {
@@ -480,8 +480,8 @@
     "semantic_hash": "c2e06c8b92a51f2d8c8a1e68b121912d"
   },
   "internal/storage/storage.go": {
-    "mtime": 1792946344.96773,
-    "ast_hash": "25d51ca4d8182530753689fa521c2f57",
+    "mtime": 1798264530.1081707,
+    "ast_hash": "39e16298d76a1d789c4e6131060481a5",
     "semantic_hash": ""
   },
   "internal/storage/errors.go": {
@@ -520,8 +520,8 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/storage.go": {
-    "mtime": 1792087797.4429216,
-    "ast_hash": "cf68c54114313e4e698ade5e6ba5d5e1",
+    "mtime": 1795350007.6047215,
+    "ast_hash": "22e24989ca7dbcf4eaf76a53ff154e1b",
     "semantic_hash": ""
   },
   "internal/storage/pg/playlist.go": {
@@ -555,87 +555,87 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/models.go": {
-    "mtime": 1792946313.029929,
-    "ast_hash": "2b484b699485bb667b13437ed80107ec",
+    "mtime": 1798265448.2373712,
+    "ast_hash": "4f0fafd4a541e25ed17e70822095fbe5",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/user_playlist.sql.go": {
-    "mtime": 1792946313.0379558,
+    "mtime": 1798265448.2345753,
     "ast_hash": "f838f260fc016294e23048d5e74cbc21",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/playlist.sql.go": {
-    "mtime": 1792946313.0362868,
+    "mtime": 1798265448.2349522,
     "ast_hash": "6e0953dbeb93d91436898573e962b2d4",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/db.go": {
-    "mtime": 1792946313.032613,
+    "mtime": 1798265448.238694,
     "ast_hash": "3e80311b60671ad666f99090dcaa4b65",
     "semantic_hash": "3e80311b60671ad666f99090dcaa4b65"
   },
   "internal/storage/pg/generated/user_session.sql.go": {
-    "mtime": 1792946313.0297883,
+    "mtime": 1798265448.2367258,
     "ast_hash": "88e9de5d488eca009a9544f32a23b56b",
     "semantic_hash": "88e9de5d488eca009a9544f32a23b56b"
   },
   "internal/storage/pg/generated/user_settings.sql.go": {
-    "mtime": 1792946313.0305536,
+    "mtime": 1798265448.2377627,
     "ast_hash": "0f541912f183b57e09ea4d59377fc9a4",
     "semantic_hash": "0f541912f183b57e09ea4d59377fc9a4"
   },
   "internal/storage/pg/generated/user.sql.go": {
-    "mtime": 1792946313.029609,
+    "mtime": 1798265448.2354512,
     "ast_hash": "81d494b7bce1bba477172a4bf0fbc68d",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/querier.go": {
-    "mtime": 1792946313.0397592,
+    "mtime": 1798265448.2378814,
     "ast_hash": "1cacebda673756074f1d72791a3424a9",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/identity_telegram.sql.go": {
-    "mtime": 1792946313.0373049,
+    "mtime": 1798265448.2378192,
     "ast_hash": "12d05ae309004e14c1796180e27f58a3",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/song.sql.go": {
-    "mtime": 1792946313.0445378,
+    "mtime": 1798265448.2358322,
     "ast_hash": "219070929ec1e42d35eebeaeef5d60eb",
     "semantic_hash": "219070929ec1e42d35eebeaeef5d60eb"
   },
   "internal/storage/pg/generated/user_permissions.sql.go": {
-    "mtime": 1792946313.0408046,
+    "mtime": 1798265448.2370365,
     "ast_hash": "37144c8934b19b75ace3a9f893816f49",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/identity_zpotify.sql.go": {
-    "mtime": 1792946313.0361848,
+    "mtime": 1798265448.2331438,
     "ast_hash": "6a83be903d5e98a93425adfda55e9872",
     "semantic_hash": "6a83be903d5e98a93425adfda55e9872"
   },
   "internal/storage/pg/generated/file.sql.go": {
-    "mtime": 1792946313.0406694,
+    "mtime": 1798265448.237967,
     "ast_hash": "b7622901063eff2130f1ece4d61116d7",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/songs_q/models.go": {
-    "mtime": 1792946313.041222,
-    "ast_hash": "203cb5ec501b176bbb55a7b881a9ddbe",
+    "mtime": 1798265448.236234,
+    "ast_hash": "3ba7cc51f7d6bb2b6880a3b3ba7d2a26",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/songs_q/db.go": {
-    "mtime": 1792946313.0371814,
+    "mtime": 1798265448.2386398,
     "ast_hash": "41c1992fe3cd3ac629d3d3280f4009ab",
     "semantic_hash": "41c1992fe3cd3ac629d3d3280f4009ab"
   },
   "internal/storage/pg/generated/songs_q/songs.sql.go": {
-    "mtime": 1792946313.0413861,
+    "mtime": 1798265448.2385752,
     "ast_hash": "aeec468e280f8a7ce6f56f3c3d6703fe",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/songs_q/querier.go": {
-    "mtime": 1792946313.0413005,
+    "mtime": 1798265448.238749,
     "ast_hash": "ade49ec7ceae381e4665c613704e1555",
     "semantic_hash": ""
   },
@@ -660,42 +660,42 @@
     "semantic_hash": "6c86570483be1337447f47ec3546e6ca"
   },
   "internal/storage/pg/generated/file_meta_q/models.go": {
-    "mtime": 1792946313.0355177,
-    "ast_hash": "bac5e4ac790eced6fa518b803e6332e1",
+    "mtime": 1798265448.2372055,
+    "ast_hash": "c619b03a27e6efce26b62572eac6a458",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/file_meta_q/db.go": {
-    "mtime": 1792946313.0410576,
+    "mtime": 1798265448.2353284,
     "ast_hash": "c32bcb4d3319011b8fa7ab0c564714c9",
     "semantic_hash": "c32bcb4d3319011b8fa7ab0c564714c9"
   },
   "internal/storage/pg/generated/file_meta_q/querier.go": {
-    "mtime": 1792946313.0411425,
+    "mtime": 1798265448.2380347,
     "ast_hash": "7f5203a0f22aae217cb2b17e355c5223",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/file_meta_q/file_meta.sql.go": {
-    "mtime": 1792946313.0368607,
+    "mtime": 1798265448.236539,
     "ast_hash": "c2f3a1cf66b81df65889bc0e101d32f4",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/jobs_q/models.go": {
-    "mtime": 1792946313.0378613,
-    "ast_hash": "233c17547ca65c7f68067be1d2e24748",
+    "mtime": 1798265448.2389808,
+    "ast_hash": "2849110f6590a282dded3f3280eaa510",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/jobs_q/db.go": {
-    "mtime": 1792946313.044825,
+    "mtime": 1798265448.2380888,
     "ast_hash": "6491326bfe46030aef3f3aed5d3e4d5f",
     "semantic_hash": "6491326bfe46030aef3f3aed5d3e4d5f"
   },
   "internal/storage/pg/generated/jobs_q/jobs.sql.go": {
-    "mtime": 1792946313.0409746,
+    "mtime": 1798265448.2332313,
     "ast_hash": "fa94997a62792432da1ec0e185ce5609",
     "semantic_hash": "fa94997a62792432da1ec0e185ce5609"
   },
   "internal/storage/pg/generated/jobs_q/querier.go": {
-    "mtime": 1792946313.0290077,
+    "mtime": 1798265448.2374742,
     "ast_hash": "7c3ecef72c28c5b3a38b1560cca07584",
     "semantic_hash": "7c3ecef72c28c5b3a38b1560cca07584"
   },
@@ -1210,8 +1210,8 @@
     "semantic_hash": ""
   },
   "sqlc.yaml": {
-    "mtime": 1792087748.87421,
-    "ast_hash": "ee9af8eafa3eb26a04b0a2642f52abd1",
+    "mtime": 1795349884.6571198,
+    "ast_hash": "9bf337470c96ad2443cbf20e012976ea",
     "semantic_hash": ""
   },
   "easyp.yaml": {
@@ -1235,12 +1235,12 @@
     "semantic_hash": ""
   },
   "config/config.yaml": {
-    "mtime": 1792087657.6637194,
+    "mtime": 1795350443.902766,
     "ast_hash": "06f8722b93a1478d1637d57b40206618",
     "semantic_hash": ""
   },
   "config/config_template.yaml": {
-    "mtime": 1792087657.686663,
+    "mtime": 1795350443.9233992,
     "ast_hash": "a426bd81d10473089bdff3a2dd9a1cbd",
     "semantic_hash": ""
   },
@@ -1320,22 +1320,22 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/feature_flags_q/models.go": {
-    "mtime": 1792946313.0351794,
-    "ast_hash": "22e9d0143fc63fc7b76686e3e5593e04",
+    "mtime": 1798265448.2323692,
+    "ast_hash": "257527a8b38cc7610bc499c8c432b4cf",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/feature_flags_q/db.go": {
-    "mtime": 1792946313.044742,
+    "mtime": 1798265448.2381437,
     "ast_hash": "0a3f313a62cee0cfe7efbf337576f179",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/feature_flags_q/querier.go": {
-    "mtime": 1792946313.030889,
+    "mtime": 1798265448.233361,
     "ast_hash": "f6f70a49522dd09c0acbbc6334606a6f",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/feature_flags_q/feature_flags.sql.go": {
-    "mtime": 1792946313.0349295,
+    "mtime": 1798265448.2372632,
     "ast_hash": "f0e42ea1a5a7bd9910cb5346641defef",
     "semantic_hash": ""
   },
@@ -2625,22 +2625,22 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/artists_q/models.go": {
-    "mtime": 1792946313.0369852,
-    "ast_hash": "957761b7254bddeb5a471336c977c1dc",
+    "mtime": 1798265448.2368333,
+    "ast_hash": "7c8e7addf7901bcfddb24538f117d1cd",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/artists_q/db.go": {
-    "mtime": 1792946313.0405824,
+    "mtime": 1798265448.2365968,
     "ast_hash": "a9f4743f6ae65d17f2daec3f6ca9944c",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/artists_q/artists.sql.go": {
-    "mtime": 1792946313.0353699,
+    "mtime": 1798265448.2384617,
     "ast_hash": "f1254d224efd09d23cc544730d7dedf6",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/artists_q/querier.go": {
-    "mtime": 1792946313.0401926,
+    "mtime": 1798265448.2391055,
     "ast_hash": "d2e33e559a8728f51aefe8a03cd2b73a",
     "semantic_hash": ""
   },
@@ -3050,22 +3050,22 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/home_q/db.go": {
-    "mtime": 1792946313.037767,
+    "mtime": 1798265448.236881,
     "ast_hash": "5716a05e97a71589f1508088eff174c3",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/home_q/home.sql.go": {
-    "mtime": 1792946313.0324228,
+    "mtime": 1798265448.2361753,
     "ast_hash": "95e72532a90061d0a80bdaf3c2f3da0b",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/home_q/models.go": {
-    "mtime": 1792946313.040502,
-    "ast_hash": "42b7c6aa2c5e126c2b1a8d41bdb293fb",
+    "mtime": 1798265448.2353926,
+    "ast_hash": "58c5529dc338137f56d5ad9c2e55fc45",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/home_q/querier.go": {
-    "mtime": 1792946313.032327,
+    "mtime": 1798265448.2375245,
     "ast_hash": "0ca4d764ea8fdd51b61753fbe41e1a9d",
     "semantic_hash": ""
   },
@@ -3170,22 +3170,22 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/notification_q/db.go": {
-    "mtime": 1792946313.0400977,
+    "mtime": 1798265448.236355,
     "ast_hash": "03a8d2e4a80512e3234011c2164d7267",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/notification_q/models.go": {
-    "mtime": 1792946313.0446565,
-    "ast_hash": "e16dd7ab07c2ed1dc62632822851f5bf",
+    "mtime": 1798265448.2337897,
+    "ast_hash": "33eaf21ea9ba1e307ba56b189295fcd4",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/notification_q/notification.sql.go": {
-    "mtime": 1792946313.0343695,
+    "mtime": 1798265448.235256,
     "ast_hash": "22b958e5eb71aefe2c2508429f81fdd9",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/notification_q/querier.go": {
-    "mtime": 1792946313.0408828,
+    "mtime": 1798265448.236777,
     "ast_hash": "517a8018878672cad443b30a1c72bf90",
     "semantic_hash": ""
   },
@@ -3325,7 +3325,7 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/songs_q/artist_songs.sql.go": {
-    "mtime": 1792946313.0325286,
+    "mtime": 1798265448.2392883,
     "ast_hash": "ee57c5c23b7aea928e80d7aa11a9e76a",
     "semantic_hash": ""
   },
@@ -3650,22 +3650,22 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/search_history_q/db.go": {
-    "mtime": 1792946313.0399065,
+    "mtime": 1798265448.2370913,
     "ast_hash": "69f9cdd8e23bebbebef763c429881edd",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/search_history_q/models.go": {
-    "mtime": 1792946313.0400019,
-    "ast_hash": "d23e0ef56a701203b522b7e0ee745828",
+    "mtime": 1798265448.2336257,
+    "ast_hash": "cc3452d3c45677d2da16ac1febd06780",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/search_history_q/querier.go": {
-    "mtime": 1792946313.0374324,
+    "mtime": 1798265448.23372,
     "ast_hash": "a2482d1ac5fc1bbda8a584bc418adfd5",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/search_history_q/search_history.sql.go": {
-    "mtime": 1792946313.0364437,
+    "mtime": 1798265448.2358873,
     "ast_hash": "aebb52e697292ce021daf7bfd64a69cb",
     "semantic_hash": ""
   },
@@ -3835,22 +3835,22 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/torrent_downloads_q/db.go": {
-    "mtime": 1792946313.0346742,
+    "mtime": 1798265448.2332976,
     "ast_hash": "63f8c5825cb9d1c33b0fca6415c22d6b",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/torrent_downloads_q/models.go": {
-    "mtime": 1792946313.0307035,
-    "ast_hash": "1e1fde7981fa9b2ec4d46a63e7a0827c",
+    "mtime": 1798265448.237427,
+    "ast_hash": "58b3492362edf59f4d2feedc9174066e",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/torrent_downloads_q/querier.go": {
-    "mtime": 1792946313.0375779,
+    "mtime": 1798265448.236412,
     "ast_hash": "0196672250d8fd189b519f0fae99222a",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/torrent_downloads_q/torrent_downloads.sql.go": {
-    "mtime": 1792946313.034544,
+    "mtime": 1798265448.2361054,
     "ast_hash": "2d9270962cd1db0e8fdde9fa2afd8d2a",
     "semantic_hash": ""
   },
@@ -3910,8 +3910,8 @@
     "semantic_hash": ""
   },
   "internal/service/v1/torrent_service.go": {
-    "mtime": 1792943984.459179,
-    "ast_hash": "bfca9ad46ffb44960948782634e46c25",
+    "mtime": 1798264592.8350456,
+    "ast_hash": "44d31d80ab01853a92ea4133a2a9ff98",
     "semantic_hash": ""
   },
   "internal/service/v1/upload_pipeline.go": {
@@ -4100,8 +4100,8 @@
     "semantic_hash": ""
   },
   "internal/service/v1/torrent_files.go": {
-    "mtime": 1791717218.8493533,
-    "ast_hash": "a10403740092b838c91be704e7b733c4",
+    "mtime": 1795350268.8141305,
+    "ast_hash": "e21625beda321b1bb304d70f335d8add",
     "semantic_hash": ""
   },
   "internal/transport/torrent_api_impl/get_torrent_file.go": {
@@ -4250,7 +4250,7 @@
     "semantic_hash": ""
   },
   "internal/config/skeleton.yaml": {
-    "mtime": 1792087671.7636058,
+    "mtime": 1795350443.9436216,
     "ast_hash": "06f8722b93a1478d1637d57b40206618",
     "semantic_hash": ""
   },
@@ -4475,8 +4475,8 @@
     "semantic_hash": ""
   },
   "internal/service/v1/torrent_magnet_test.go": {
-    "mtime": 1791662236.2755032,
-    "ast_hash": "2cd392a1432af8906a0e6a57490af46e",
+    "mtime": 1798264806.7317483,
+    "ast_hash": "83a36f2f0ec55959e18a637c4bcba757",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/dialogs/AddTrack/screens/TorrentFilesScreen.resolving.test.tsx": {
@@ -4600,8 +4600,8 @@
     "semantic_hash": ""
   },
   "internal/service/v1/torrent_search_service.go": {
-    "mtime": 1791899135.863595,
-    "ast_hash": "e4c9fa2f2a8818e99f1bcbf72a964118",
+    "mtime": 1798264592.8387108,
+    "ast_hash": "f283ba99b67ed7c4c04b18662ab13b25",
     "semantic_hash": ""
   },
   "internal/transport/torrent_api_impl/add_torrent_search_result.go": {
@@ -4625,8 +4625,8 @@
     "semantic_hash": ""
   },
   "internal/service/v1/torrent_search_result_id.go": {
-    "mtime": 1791720340.9349928,
-    "ast_hash": "3dd61f334cd1ea3796e0e37e654c547f",
+    "mtime": 1795350220.9045925,
+    "ast_hash": "31813f18379d481754c121c37e0905bc",
     "semantic_hash": ""
   },
   "internal/service/v1/torrent_search_result_id_test.go": {
@@ -4675,8 +4675,8 @@
     "semantic_hash": ""
   },
   "internal/service/v1/torrent_search_e2e_test.go": {
-    "mtime": 1791899135.865194,
-    "ast_hash": "5466bbe020d1976554f25459d80c51a8",
+    "mtime": 1798264865.845533,
+    "ast_hash": "739198e1ccdda95a257d5ec80d41bc3b",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/dialogs/AddTrack/screens/components/TorrentCard/TorrentCard.test.tsx": {
@@ -4945,22 +4945,22 @@
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/storages_q/db.go": {
-    "mtime": 1792946313.0402737,
+    "mtime": 1798265448.232752,
     "ast_hash": "b070caf7be57b979e2bd0ab9290b9713",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/storages_q/models.go": {
-    "mtime": 1792946313.0376775,
-    "ast_hash": "8a7bd731b851ae642fb00028b145da38",
+    "mtime": 1798265448.2373207,
+    "ast_hash": "530b7f0843b1c3254b0bc8ab030d314b",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/storages_q/querier.go": {
-    "mtime": 1792946313.0352807,
+    "mtime": 1798265448.2343051,
     "ast_hash": "9c85bbc46ec78fbc1347f00d789407ec",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/storages_q/storages.sql.go": {
-    "mtime": 1792946313.0403647,
+    "mtime": 1798265448.2392273,
     "ast_hash": "0a82e54ff323b48de0ebfe3ebd31fce3",
     "semantic_hash": ""
   },
@@ -5462,6 +5462,81 @@
   ".github/workflows/release-minor.yaml": {
     "mtime": 1792493365.2749245,
     "ast_hash": "8a1af1d8e21fdce93b0450b879b40e89",
+    "semantic_hash": ""
+  },
+  "internal/background/torrent_fetch/task.go": {
+    "mtime": 1798264597.7096825,
+    "ast_hash": "7ebd0a1e26f019c8cee4bc0f9183cde4",
+    "semantic_hash": ""
+  },
+  "internal/background/torrent_fetch/task_test.go": {
+    "mtime": 1798264752.2902226,
+    "ast_hash": "2027144d5bd696ddbab74b223091122f",
+    "semantic_hash": ""
+  },
+  "internal/domain/torrent_cache.go": {
+    "mtime": 1798264530.1003373,
+    "ast_hash": "f2c2fc99b5a1bba18a8515a717d34669",
+    "semantic_hash": ""
+  },
+  "internal/service/v1/torrent_cache.go": {
+    "mtime": 1798264558.708656,
+    "ast_hash": "98be125996e1dae040fad171b4133946",
+    "semantic_hash": ""
+  },
+  "internal/service/v1/torrent_cache_submit.go": {
+    "mtime": 1798264558.716361,
+    "ast_hash": "93c872ebcabe3c0e1a8b3f9bf02e534c",
+    "semantic_hash": ""
+  },
+  "internal/service/v1/torrent_cache_test.go": {
+    "mtime": 1798264762.059687,
+    "ast_hash": "b82f0d1f42daf3c904120c1164dba083",
+    "semantic_hash": ""
+  },
+  "internal/storage/pg/generated/torrent_cache_q/db.go": {
+    "mtime": 1798265448.2338774,
+    "ast_hash": "81506148c9735830daa06c406f380e62",
+    "semantic_hash": ""
+  },
+  "internal/storage/pg/generated/torrent_cache_q/models.go": {
+    "mtime": 1798265448.2342322,
+    "ast_hash": "2697aa0bc14d4dc5ec9fdf7a827a83f0",
+    "semantic_hash": ""
+  },
+  "internal/storage/pg/generated/torrent_cache_q/querier.go": {
+    "mtime": 1798265448.2371466,
+    "ast_hash": "13cb99376f1d306d787760bf27e4f4d5",
+    "semantic_hash": ""
+  },
+  "internal/storage/pg/generated/torrent_cache_q/torrent_cache.sql.go": {
+    "mtime": 1798265448.2391613,
+    "ast_hash": "2c1e4c5d545ee946fe250de15bf82482",
+    "semantic_hash": ""
+  },
+  "internal/storage/pg/queries/torrent_cache/torrent_cache.sql": {
+    "mtime": 1798265446.9699817,
+    "ast_hash": "0db13e45ccc103e31de5ea36539f09b0",
+    "semantic_hash": ""
+  },
+  "internal/storage/pg/torrent_cache.go": {
+    "mtime": 1798264762.054157,
+    "ast_hash": "e2dd43c70344381590a56fc4dc108c5c",
+    "semantic_hash": ""
+  },
+  "migrations/20261122000000_torrent_cache.sql": {
+    "mtime": 1798264530.0871854,
+    "ast_hash": "11206ea914f930ab21cc8ea7262cfb89",
+    "semantic_hash": ""
+  },
+  ".agents/machine-facts.md": {
+    "mtime": 1795349777.0963335,
+    "ast_hash": "6a8e64390fa60d8d2dcdf9bd68ead6fa",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1793681001.022067,
+    "ast_hash": "a8fd62dd13ce431156dcc65b89e371ec",
     "semantic_hash": ""
   }
 }
