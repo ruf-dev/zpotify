@@ -18,6 +18,8 @@ import (
 	"go.zpotify.ru/zpotify/internal/user_errors"
 )
 
+const torrentSearchRefreshCooldown = 30 * time.Second
+
 type TorrentSearchServiceConfig struct {
 	ProwlarrUrl    string
 	ProwlarrApiKey string
@@ -33,9 +35,10 @@ type TorrentSearchService struct {
 	cache          *TorrentCacheService
 	importer       torrentImporter
 	// prowlarr is nil when no Prowlarr url is configured.
-	prowlarr  *prowlarr.Client
-	isHealthy atomic.Bool
-	inflight  sync.Map
+	prowlarr    *prowlarr.Client
+	isHealthy   atomic.Bool
+	inflight    sync.Map
+	lastRefresh sync.Map
 }
 
 func NewTorrentSearchService(
@@ -92,31 +95,50 @@ func (s *TorrentSearchService) CheckHealth(ctx context.Context) error {
 	return nil
 }
 
-func (s *TorrentSearchService) Search(ctx context.Context, query string) ([]domain.TorrentSearchResult, error) {
+func (s *TorrentSearchService) Search(
+	ctx context.Context,
+	query string,
+) ([]domain.TorrentSearchResult, bool, error) {
 	err := authorizeTorrentSearch(ctx)
 	if err != nil {
-		return nil, rerrors.Wrap(err)
+		return nil, false, rerrors.Wrap(err)
 	}
 
 	trimmedQuery := strings.TrimSpace(query)
 	if trimmedQuery == "" {
-		return nil, rerrors.Wrap(service_errors.ErrInvalidTorrentSearchQuery)
+		return nil, false, rerrors.Wrap(service_errors.ErrInvalidTorrentSearchQuery)
 	}
 
+	refreshing := s.ensureRefreshStarted(context.WithoutCancel(ctx), trimmedQuery)
 	cached, err := s.cache.Search(ctx, trimmedQuery)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "error searching torrent cache")
+		return nil, false, rerrors.Wrap(err, "error searching torrent cache")
 	}
 	results, err := s.cachedSearchResults(ctx, cached)
 	if err != nil {
-		return nil, rerrors.Wrap(err)
+		return nil, false, rerrors.Wrap(err)
 	}
-	if s.prowlarr != nil && s.isHealthy.Load() {
-		if _, loaded := s.inflight.LoadOrStore(trimmedQuery, struct{}{}); !loaded {
-			go s.cacheProwlarrSearch(context.WithoutCancel(ctx), trimmedQuery)
+	return results, refreshing, nil
+}
+
+func (s *TorrentSearchService) ensureRefreshStarted(ctx context.Context, query string) bool {
+	if s.prowlarr == nil || !s.isHealthy.Load() {
+		return false
+	}
+	if _, loaded := s.inflight.LoadOrStore(query, struct{}{}); loaded {
+		return true
+	}
+	if lastRaw, ok := s.lastRefresh.Load(query); ok {
+		lastTime, isTime := lastRaw.(time.Time)
+		if isTime && time.Since(lastTime) < torrentSearchRefreshCooldown {
+			s.inflight.Delete(query)
+			return false
 		}
 	}
-	return results, nil
+	s.lastRefresh.Store(query, time.Now())
+	go s.cacheProwlarrSearch(ctx, query)
+	_, active := s.inflight.Load(query)
+	return active
 }
 
 func (s *TorrentSearchService) AddResult(ctx context.Context, resultId string) (domain.TorrentMagnetAdd, error) {

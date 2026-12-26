@@ -11,13 +11,14 @@ import (
 )
 
 func (impl *Impl) SearchTorrents(ctx context.Context, req *zpotify_api.SearchTorrents_Request) (*zpotify_api.SearchTorrents_Response, error) {
-	results, err := impl.torrentSearchService.Search(ctx, req.Query)
+	results, refreshing, err := impl.torrentSearchService.Search(ctx, req.Query)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error searching torrents")
 	}
 
 	resp := &zpotify_api.SearchTorrents_Response{
-		Results: make([]*zpotify_api.TorrentSearchResult, 0, len(results)),
+		Results:    make([]*zpotify_api.TorrentSearchResult, 0, len(results)),
+		Refreshing: refreshing,
 	}
 	for _, result := range results {
 		resp.Results = append(resp.Results, toTorrentSearchResult(result))

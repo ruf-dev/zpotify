@@ -11,6 +11,7 @@ import { ServiceError } from '@/shared/api/Errors.ts';
 import { torrentService } from '@/shared/api/TorrentService.ts';
 
 const STATUS_PRECONDITION_FAILED = 412;
+const REFRESH_POLL_INTERVAL_MS = 1500;
 
 function errorMessage(error: unknown): string {
     if (error instanceof ServiceError && error.statusCode === STATUS_PRECONDITION_FAILED) {
@@ -27,14 +28,18 @@ export default function SearchScreen({
 }: AddTrackContext) {
     const query = useQuery({
         queryKey: ['torrentSearch', searchQuery],
-        queryFn: () => torrentService.SearchTorrents({ query: searchQuery }).then((r) => r.results ?? []),
+        queryFn: () => torrentService.SearchTorrents({ query: searchQuery }),
         enabled: searchQuery !== '',
         retry: false,
+        refetchInterval: (state) => (state.state.data?.refreshing ? REFRESH_POLL_INTERVAL_MS : false),
     });
+
+    const results = useMemo(() => query.data?.results ?? [], [query.data]);
+    const refreshing = query.data?.refreshing ?? false;
 
     const rows = useMemo(
         () =>
-            (query.data ?? []).map((result) => (
+            results.map((result) => (
                 <TorrentSearchResultRow
                     key={result.id}
                     result={result}
@@ -42,7 +47,7 @@ export default function SearchScreen({
                     onPick={handleTorrentSearchResult}
                 />
             )),
-        [query.data, uploading, handleTorrentSearchResult],
+        [results, uploading, handleTorrentSearchResult],
     );
 
     function handleRetry() {
@@ -55,7 +60,18 @@ export default function SearchScreen({
         }
         if (query.isLoading) return <TorrentSearchSkeleton />;
         if (query.isError) return <TorrentSearchError message={errorMessage(query.error)} onRetry={handleRetry} />;
-        if (rows.length === 0) return <span className={cls.Hint}>Nothing found</span>;
+        if (refreshing && results.length === 0) {
+            return <span className={cls.Hint}>Searching trackers — nothing in cache yet…</span>;
+        }
+        if (results.length === 0) return <span className={cls.Hint}>Nothing found</span>;
+        if (refreshing) {
+            return (
+                <>
+                    <span className={cls.RefreshHint}>Showing cached results — searching trackers for more…</span>
+                    <div className={cls.ResultList}>{rows}</div>
+                </>
+            );
+        }
 
         return <div className={cls.ResultList}>{rows}</div>;
     }

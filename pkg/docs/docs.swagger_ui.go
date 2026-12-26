@@ -21,76 +21,77 @@ const (
 func Swagger() (p string, handler http.HandlerFunc) {
 	mux := http.NewServeMux()
 
+	specUrls := []swaggerui.SpecURL{
+		{
+			Name: "ZpotifyCommon",
+			URL:  path.Join(swaggerPath, "zpotify_common.swagger.json"),
+		},
+		{
+			Name: "ZpotifyServiceApi",
+			URL:  path.Join(swaggerPath, "zpotify_service_api.swagger.json"),
+		},
+		{
+			Name: "ZpotifyServiceArtists",
+			URL:  path.Join(swaggerPath, "zpotify_service_artists.swagger.json"),
+		},
+		{
+			Name: "ZpotifyServiceAuth",
+			URL:  path.Join(swaggerPath, "zpotify_service_auth.swagger.json"),
+		},
+		{
+			Name: "ZpotifyServiceFeatureFlags",
+			URL:  path.Join(swaggerPath, "zpotify_service_feature_flags.swagger.json"),
+		},
+		{
+			Name: "ZpotifyServiceFiles",
+			URL:  path.Join(swaggerPath, "zpotify_service_files.swagger.json"),
+		},
+		{
+			Name: "ZpotifyServiceHome",
+			URL:  path.Join(swaggerPath, "zpotify_service_home.swagger.json"),
+		},
+		{
+			Name: "ZpotifyServiceNotification",
+			URL:  path.Join(swaggerPath, "zpotify_service_notification.swagger.json"),
+		},
+		{
+			Name: "ZpotifyServicePlaylist",
+			URL:  path.Join(swaggerPath, "zpotify_service_playlist.swagger.json"),
+		},
+		{
+			Name: "ZpotifyServiceSearch",
+			URL:  path.Join(swaggerPath, "zpotify_service_search.swagger.json"),
+		},
+		{
+			Name: "ZpotifyServiceSong",
+			URL:  path.Join(swaggerPath, "zpotify_service_song.swagger.json"),
+		},
+		{
+			Name: "ZpotifyServiceStorage",
+			URL:  path.Join(swaggerPath, "zpotify_service_storage.swagger.json"),
+		},
+		{
+			Name: "ZpotifyServiceTorrents",
+			URL:  path.Join(swaggerPath, "zpotify_service_torrents.swagger.json"),
+		},
+		{
+			Name: "ZpotifyServiceUser",
+			URL:  path.Join(swaggerPath, "zpotify_service_user.swagger.json"),
+		},
+		{
+			Name: "ZpotifyUser",
+			URL:  path.Join(swaggerPath, "zpotify_user.swagger.json"),
+		},
+		{
+			Name: "ZpotifyUserSettings",
+			URL:  path.Join(swaggerPath, "zpotify_user_settings.swagger.json"),
+		},
+	}
+
 	mux.Handle(BasePath, swaggerui.NewHandler(
 		swaggerui.WithBasePath(BasePath),
 		swaggerui.WithHTMLTitle("Swagger"),
-		swaggerui.WithSpecURLs("ZpotifyCommon",
-			[]swaggerui.SpecURL{
-				{
-					Name: "ZpotifyCommon",
-					URL:  path.Join(swaggerPath, "zpotify_common.swagger.json"),
-				},
-				{
-					Name: "ZpotifyServiceApi",
-					URL:  path.Join(swaggerPath, "zpotify_service_api.swagger.json"),
-				},
-				{
-					Name: "ZpotifyServiceArtists",
-					URL:  path.Join(swaggerPath, "zpotify_service_artists.swagger.json"),
-				},
-				{
-					Name: "ZpotifyServiceAuth",
-					URL:  path.Join(swaggerPath, "zpotify_service_auth.swagger.json"),
-				},
-				{
-					Name: "ZpotifyServiceFeatureFlags",
-					URL:  path.Join(swaggerPath, "zpotify_service_feature_flags.swagger.json"),
-				},
-				{
-					Name: "ZpotifyServiceFiles",
-					URL:  path.Join(swaggerPath, "zpotify_service_files.swagger.json"),
-				},
-				{
-					Name: "ZpotifyServiceHome",
-					URL:  path.Join(swaggerPath, "zpotify_service_home.swagger.json"),
-				},
-				{
-					Name: "ZpotifyServiceNotification",
-					URL:  path.Join(swaggerPath, "zpotify_service_notification.swagger.json"),
-				},
-				{
-					Name: "ZpotifyServicePlaylist",
-					URL:  path.Join(swaggerPath, "zpotify_service_playlist.swagger.json"),
-				},
-				{
-					Name: "ZpotifyServiceSearch",
-					URL:  path.Join(swaggerPath, "zpotify_service_search.swagger.json"),
-				},
-				{
-					Name: "ZpotifyServiceSong",
-					URL:  path.Join(swaggerPath, "zpotify_service_song.swagger.json"),
-				},
-				{
-					Name: "ZpotifyServiceStorage",
-					URL:  path.Join(swaggerPath, "zpotify_service_storage.swagger.json"),
-				},
-				{
-					Name: "ZpotifyServiceTorrents",
-					URL:  path.Join(swaggerPath, "zpotify_service_torrents.swagger.json"),
-				},
-				{
-					Name: "ZpotifyServiceUser",
-					URL:  path.Join(swaggerPath, "zpotify_service_user.swagger.json"),
-				},
-				{
-					Name: "ZpotifyUser",
-					URL:  path.Join(swaggerPath, "zpotify_user.swagger.json"),
-				},
-				{
-					Name: "ZpotifyUserSettings",
-					URL:  path.Join(swaggerPath, "zpotify_user_settings.swagger.json"),
-				},
-			}),
+		swaggerui.WithSpecURLs("ZpotifyCommon", specUrls),
 		swaggerui.WithShowExtensions(true),
 	))
 

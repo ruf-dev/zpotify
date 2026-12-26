@@ -346,7 +346,7 @@ type TorrentService interface {
 
 // TorrentSearchService finds torrents through the configured Prowlarr instance and hands a picked result to the torrent import flow.
 type TorrentSearchService interface {
-	Search(ctx context.Context, query string) ([]domain.TorrentSearchResult, error)
+	Search(ctx context.Context, query string) (results []domain.TorrentSearchResult, refreshing bool, err error)
 	AddResult(ctx context.Context, resultId string) (domain.TorrentMagnetAdd, error)
 }
 

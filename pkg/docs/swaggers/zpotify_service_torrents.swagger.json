@@ -647,6 +647,10 @@
             "type": "object",
             "$ref": "#/definitions/zpotify_apiTorrentSearchResult"
           }
+        },
+        "refreshing": {
+          "type": "boolean",
+          "description": "True while a background Prowlarr refresh for this query is still running, so results are a partial cache snapshot."
         }
       }
     },

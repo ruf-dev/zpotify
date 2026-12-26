@@ -19,6 +19,12 @@
         text-align: center;
     }
 
+    & .RefreshHint {
+        font-size: var(--font-size-sm);
+        color: var(--color-fg-secondary);
+        text-align: center;
+    }
+
     & .ResultList {
         display: flex;
         flex-direction: column;

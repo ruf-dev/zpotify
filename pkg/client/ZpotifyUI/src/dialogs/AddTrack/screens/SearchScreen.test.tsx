@@ -90,6 +90,7 @@ const result: TorrentSearchResult = {
 describe('SearchScreen', () => {
     beforeEach(() => {
         vi.mocked(torrentService.SearchTorrents).mockReset();
+        vi.mocked(torrentService.SearchTorrents).mockResolvedValue({ results: [] });
     });
 
     afterEach(() => {
@@ -168,12 +169,46 @@ describe('SearchScreen', () => {
         expect(await screen.findByText('Torrent search is unavailable right now')).toBeTruthy();
     });
 
-    it('shows Nothing found when the result list is empty', async () => {
-        vi.mocked(torrentService.SearchTorrents).mockResolvedValue({ results: [] });
+    it('shows Nothing found when the result list is empty and not refreshing', async () => {
+        vi.mocked(torrentService.SearchTorrents).mockResolvedValue({ results: [], refreshing: false });
         renderScreen();
 
         searchFor('artist');
 
         expect(await screen.findByText('Nothing found')).toBeTruthy();
+    });
+
+    it('shows tracker refresh progress instead of Nothing found while cache refresh is running', async () => {
+        vi.mocked(torrentService.SearchTorrents).mockResolvedValue({ results: [], refreshing: true });
+        renderScreen();
+
+        searchFor('artist');
+
+        expect(await screen.findByText('Searching trackers — nothing in cache yet…')).toBeTruthy();
+        expect(screen.queryByText('Nothing found')).toBeNull();
+    });
+
+    it('polls while refreshing and renders cached results once the refresh settles', async () => {
+        vi.mocked(torrentService.SearchTorrents)
+            .mockResolvedValueOnce({ results: [], refreshing: true })
+            .mockResolvedValue({ results: [result], refreshing: false });
+        renderScreen();
+
+        searchFor('artist');
+        expect(await screen.findByText('Searching trackers — nothing in cache yet…')).toBeTruthy();
+        expect(await screen.findByText('Artist - Album [FLAC]', {}, { timeout: 4000 })).toBeTruthy();
+        expect(vi.mocked(torrentService.SearchTorrents).mock.calls.length).toBeGreaterThanOrEqual(2);
+        expect(screen.queryByText('Nothing found')).toBeNull();
+    });
+
+    it('keeps cached rows visible with a refresh notice while more results are loading', async () => {
+        vi.mocked(torrentService.SearchTorrents).mockResolvedValue({ results: [result], refreshing: true });
+        renderScreen();
+
+        searchFor('artist');
+
+        expect(await screen.findByText('Artist - Album [FLAC]')).toBeTruthy();
+        expect(screen.getByText('Showing cached results — searching trackers for more…')).toBeTruthy();
+        expect(screen.queryByText('Nothing found')).toBeNull();
     });
 });

@@ -284,6 +284,8 @@ message SearchTorrents {
 
   message Response {
     repeated TorrentSearchResult results = 1;
+    // True while a background Prowlarr refresh for this query is still running, so results are a partial cache snapshot.
+    bool refreshing = 2;
   }
 }
 

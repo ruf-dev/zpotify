@@ -192,6 +192,7 @@ export type SearchTorrentsRequest = {
 
 export type SearchTorrentsResponse = {
   results?: TorrentSearchResult[];
+  refreshing?: boolean;
 };
 
 export type SearchTorrents = Record<string, never>;

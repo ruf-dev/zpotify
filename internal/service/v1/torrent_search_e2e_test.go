@@ -184,7 +184,7 @@ func newTorrentSearchFixture(t *testing.T) *torrentSearchFixture {
 	txStorage := &torrentSearchTestStorage{
 		Storage:      realStorage,
 		downloads:    realStorage.TorrentDownloads().WithTx(tx),
-		torrentCache: realStorage.TorrentCache().WithTx(tx),
+		torrentCache: realStorage.TorrentCache(),
 	}
 
 	binaryStorage, err := file_storage_providers.NewLocalStorageProvider(t.TempDir())
@@ -204,6 +204,9 @@ func newTorrentSearchFixture(t *testing.T) *torrentSearchFixture {
 		userId:      userId,
 		otherUserId: otherUserId,
 	}
+	var maxCacheId int64
+	err = db.QueryRowContext(context.Background(), "SELECT COALESCE(MAX(id), 0) FROM torrents").Scan(&maxCacheId)
+	require.NoError(t, err)
 	t.Cleanup(func() {
 		for _, svc := range fx.services {
 			require.Eventually(t, func() bool {
@@ -215,6 +218,8 @@ func newTorrentSearchFixture(t *testing.T) *torrentSearchFixture {
 				return !busy
 			}, 5*time.Second, 50*time.Millisecond)
 		}
+		_, cleanupErr := db.ExecContext(context.Background(), "DELETE FROM torrents WHERE id > $1", maxCacheId)
+		require.NoError(t, cleanupErr)
 	})
 
 	return fx
@@ -293,8 +298,8 @@ func newSearchRelease(title string, protocol string, seeders *int64) searchWireR
 		Guid:        "guid-" + title,
 		Title:       title,
 		Size:        1 << 20,
-		Indexer:     "TestIndexer",
-		PublishDate: "2026-01-02T03:04:05Z",
+		Indexer:     testCacheIndexerName,
+		PublishDate: testCachePublishDate,
 		Protocol:    protocol,
 		Seeders:     seeders,
 	}
@@ -401,7 +406,7 @@ func Test_TorrentSearch_FiltersAndMarksImported(t *testing.T) {
 	}
 	svc := fx.newHealthyService(t)
 
-	coldResults, err := svc.Search(fx.userCtx(), "pink floyd")
+	coldResults, _, err := svc.Search(fx.userCtx(), "pink floyd")
 	require.NoError(t, err)
 	require.Empty(t, coldResults)
 
@@ -443,11 +448,12 @@ func Test_TorrentSearch_ReturnsCacheWhenProwlarrUnhealthy(t *testing.T) {
 	}, "/12/download?link=cached")
 	require.NoError(t, err)
 
-	results, err := svc.Search(fx.userCtx(), "cached")
+	results, refreshing, err := svc.Search(fx.userCtx(), "cached")
 	require.NoError(t, err)
 	require.Len(t, results, 1)
 	require.Equal(t, "cached hit", results[0].Title)
 	require.Equal(t, cacheTorrentSearchResultId(seeded.Id), results[0].Id)
+	require.False(t, refreshing)
 	require.Empty(t, fx.prowlarr.requestsTo(searchTestSearchPath))
 }
 
@@ -466,7 +472,7 @@ func Test_TorrentSearch_ReturnsCacheWhenProwlarrNotConfigured(t *testing.T) {
 	}, "/12/download?link=offline")
 	require.NoError(t, err)
 
-	results, err := svc.Search(fx.userCtx(), "offline")
+	results, _, err := svc.Search(fx.userCtx(), "offline")
 	require.NoError(t, err)
 	require.Len(t, results, 1)
 	require.Equal(t, "offline cached hit", results[0].Title)
@@ -480,7 +486,7 @@ func Test_TorrentSearch_DeniedWithoutUploadPermission(t *testing.T) {
 	require.Equal(t, domain.TorrentSearchStatusAvailable, svc.Status(fx.userCtx()))
 	require.Equal(t, domain.TorrentSearchStatusDisabled, svc.Status(deniedCtx))
 
-	_, err := svc.Search(deniedCtx, "query")
+	_, _, err := svc.Search(deniedCtx, "query")
 	require.ErrorIs(t, err, user_errors.ErrPermissionDenied)
 	require.Empty(t, fx.prowlarr.requestsTo(searchTestSearchPath))
 }
@@ -511,7 +517,7 @@ func Test_TorrentSearch_AddResult_MagnetFromCache(t *testing.T) {
 	}, "")
 	require.NoError(t, err)
 
-	results, err := svc.Search(fx.userCtx(), "magnet-only")
+	results, _, err := svc.Search(fx.userCtx(), "magnet-only")
 	require.NoError(t, err)
 	require.Len(t, results, 1)
 

@@ -23,6 +23,11 @@ import (
 
 const cacheTestTorrentProtocol = "torrent"
 
+const (
+	testCacheIndexerName = "TestIndexer"
+	testCachePublishDate = "2026-01-02T03:04:05Z"
+)
+
 var errFakeTorrentCacheNotFound = rerrors.New("fake torrent cache row not found")
 
 type fakeTorrentCacheStorage struct {
@@ -285,7 +290,7 @@ func TestTorrentCache_SearchAndAddFromCacheWithoutProwlarr(t *testing.T) {
 	seeded, err := svc.cache.UpsertFromTorrentBytes(context.Background(), torrentBytes, domain.TorrentCache{Name: "seed"})
 	require.NoError(t, err)
 
-	results, err := svc.Search(contextWithUploadPermission(), "Album")
+	results, _, err := svc.Search(contextWithUploadPermission(), "Album")
 	require.NoError(t, err)
 	require.Len(t, results, 1)
 	require.Equal(t, cacheTorrentSearchResultId(seeded.Id), results[0].Id)
@@ -313,8 +318,8 @@ func TestTorrentCache_SearchCachesProwlarrResultsAndAddUsesCachedBytes(t *testin
 			"guid":        "guid-1",
 			"title":       "Pink Album",
 			"size":        2048,
-			"indexer":     "TestIndexer",
-			"publishDate": "2026-01-02T03:04:05Z",
+			"indexer":     testCacheIndexerName,
+			"publishDate": testCachePublishDate,
 			"protocol":    cacheTestTorrentProtocol,
 			"seeders":     5,
 			"infoHash":    "ABCDEF1234567890ABCDEF1234567890ABCDEF12",
@@ -331,7 +336,7 @@ func TestTorrentCache_SearchCachesProwlarrResultsAndAddUsesCachedBytes(t *testin
 	svc.isHealthy.Store(true)
 	ctx := contextWithUploadPermission()
 
-	first, err := svc.Search(ctx, "pink")
+	first, _, err := svc.Search(ctx, "pink")
 	require.NoError(t, err)
 	require.Empty(t, first)
 
@@ -349,7 +354,7 @@ func TestTorrentCache_SearchCachesProwlarrResultsAndAddUsesCachedBytes(t *testin
 	require.Equal(t, jobOne.Id, jobTwo.Id)
 	require.Equal(t, 1, cacheStore.jobCount())
 
-	second, err := svc.Search(ctx, "pink")
+	second, _, err := svc.Search(ctx, "pink")
 	require.NoError(t, err)
 	require.Len(t, second, 1)
 	require.Equal(t, cacheTorrentSearchResultId(cachedRows[0].Id), second[0].Id)
@@ -379,4 +384,58 @@ func TestCacheTorrentFileKindOf(t *testing.T) {
 	for extension, expected := range cases {
 		require.Equal(t, expected, cacheTorrentFileKindOf(extension))
 	}
+}
+
+func TestTorrentCache_SearchReportsRefreshingUntilBackgroundRefreshFinishes(t *testing.T) {
+	cacheStore := newFakeTorrentCacheStorage()
+	importer := &fakeTorrentImporter{}
+	var searchCalls atomic.Int32
+	unblock := make(chan struct{}, 4)
+
+	mux := http.NewServeMux()
+	server := httptest.NewServer(mux)
+	defer server.Close()
+	mux.HandleFunc("/api/v1/search", func(w http.ResponseWriter, _ *http.Request) {
+		searchCalls.Add(1)
+		<-unblock
+		wire := []map[string]any{{
+			"guid":        "guid-refresh",
+			"title":       "Cold Cache Hit",
+			"size":        4096,
+			"indexer":     testCacheIndexerName,
+			"publishDate": testCachePublishDate,
+			"protocol":    cacheTestTorrentProtocol,
+			"seeders":     4,
+			"infoHash":    "ABCDEF1234567890ABCDEF1234567890ABCDEF99",
+		}}
+		_ = json.NewEncoder(w).Encode(wire)
+	})
+
+	svc := newUnitTorrentSearchService(cacheStore, importer, server.URL)
+	svc.isHealthy.Store(true)
+	ctx := contextWithUploadPermission()
+
+	cold, refreshing, err := svc.Search(ctx, "cold")
+	require.NoError(t, err)
+	require.Empty(t, cold)
+	require.True(t, refreshing)
+
+	_, refreshingAgain, err := svc.Search(ctx, "cold")
+	require.NoError(t, err)
+	require.True(t, refreshingAgain)
+	require.LessOrEqual(t, searchCalls.Load(), int32(1), "concurrent poll must not start a second Prowlarr search")
+
+	unblock <- struct{}{}
+	waitForTorrentSearchRefresh(t, svc)
+
+	settled, stillRefreshing, err := svc.Search(ctx, "cold")
+	require.NoError(t, err)
+	require.False(t, stillRefreshing)
+	require.Len(t, settled, 1)
+	require.Equal(t, "Cold Cache Hit", settled[0].Title)
+
+	_, refreshingNext, err := svc.Search(ctx, "cold")
+	require.NoError(t, err)
+	require.False(t, refreshingNext, "cooldown must not immediately re-trigger a refresh and loop the UI")
+	require.EqualValues(t, 1, searchCalls.Load())
 }
