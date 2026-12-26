@@ -780,47 +780,47 @@
     "semantic_hash": "198da2d87ea47feb62bf88a3c9736d1e"
   },
   "internal/api/server/zpotify_api/zpotify_service_user.pb.gw.go": {
-    "mtime": 1792946312.7107418,
+    "mtime": 1798267141.2605784,
     "ast_hash": "9288875f525ec99f302acfd65da5855c",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_api.pb.go": {
-    "mtime": 1792946312.7038646,
+    "mtime": 1798267161.2947102,
     "ast_hash": "86e02474cc289ba38b9c63a618f8a707",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_song.pb.gw.go": {
-    "mtime": 1792946312.7097557,
+    "mtime": 1798267141.2590253,
     "ast_hash": "a79cee5f886e79e9a411bee7dbd37005",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_files.pb.gw.go": {
-    "mtime": 1792946312.7062643,
+    "mtime": 1798267141.2580078,
     "ast_hash": "168728e2e4ef9885c9afa614981868c0",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_api_grpc.pb.go": {
-    "mtime": 1792946312.7041276,
+    "mtime": 1798267141.257039,
     "ast_hash": "dea161e1ccbd8ad59f345f97fb1141bc",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_auth.pb.gw.go": {
-    "mtime": 1792946312.7048519,
+    "mtime": 1798267141.257427,
     "ast_hash": "40d0993e32c2adc36fbd78ac059528e6",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_api.pb.gw.go": {
-    "mtime": 1792946312.703989,
+    "mtime": 1798267141.2569816,
     "ast_hash": "d80eb020f063d4fa60db54599d3fab9b",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_common.pb.go": {
-    "mtime": 1792946312.7037764,
+    "mtime": 1798267161.2629333,
     "ast_hash": "eac845eb80bc5d11b2756f7b088c34cc",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_auth_grpc.pb.go": {
-    "mtime": 1792946312.7051768,
+    "mtime": 1798267141.257475,
     "ast_hash": "287212fb9959f997215ec68d0ec4539f",
     "semantic_hash": ""
   },
@@ -830,12 +830,12 @@
     "semantic_hash": "0875bdb16125ed9f592bc10d40b5ff20"
   },
   "internal/api/server/zpotify_api/zpotify_service_files.pb.go": {
-    "mtime": 1792946312.7061725,
+    "mtime": 1798267161.425702,
     "ast_hash": "43cede07772a8a9e4554d2d26ed39833",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_files_grpc.pb.go": {
-    "mtime": 1792946312.7063384,
+    "mtime": 1798267141.258157,
     "ast_hash": "b86d0d53f2be78af3894a77d82526b50",
     "semantic_hash": ""
   },
@@ -845,67 +845,67 @@
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_user.pb.go": {
-    "mtime": 1792946312.7106538,
+    "mtime": 1798267161.640171,
     "ast_hash": "96a9240800f455f1e29156ca89fb6235",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_user.pb.go": {
-    "mtime": 1792946312.7113295,
+    "mtime": 1798267161.6837647,
     "ast_hash": "b72348d4ba2f3539071dce3a67f0be6b",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_auth.pb.go": {
-    "mtime": 1792946312.7047737,
+    "mtime": 1798267161.3518486,
     "ast_hash": "d370c96e92e3cd24eb956daded3cd442",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_playlist_grpc.pb.go": {
-    "mtime": 1792946312.7075636,
+    "mtime": 1798267141.2587638,
     "ast_hash": "82ffe9fa53d0548254d27d44485dd41e",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_playlist.pb.gw.go": {
-    "mtime": 1792946312.70748,
+    "mtime": 1798267141.258633,
     "ast_hash": "8fac8a2475555e61bb93a5e748951693",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_artists_grpc.pb.go": {
-    "mtime": 1792946312.7046723,
+    "mtime": 1798267141.2573245,
     "ast_hash": "f7db5f49a03b282eaa53ed388610e1c9",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_song.pb.go": {
-    "mtime": 1792946312.7096682,
+    "mtime": 1798267161.572539,
     "ast_hash": "47a5322ac0a5c9bd401f68828ff4d35b",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_user_settings.pb.go": {
-    "mtime": 1792946312.7114646,
+    "mtime": 1798267161.6619244,
     "ast_hash": "f3ea209ebbd13970c7e6f23ad4dcb494",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_artists.pb.go": {
-    "mtime": 1792946312.7044957,
+    "mtime": 1798267161.323143,
     "ast_hash": "661a6277db36cf464fcfb6f58545d427",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_song_grpc.pb.go": {
-    "mtime": 1792946312.7098331,
+    "mtime": 1798267141.259079,
     "ast_hash": "8fbee9b162104930bae3a535f0d9ed40",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_playlist.pb.go": {
-    "mtime": 1792946312.7073777,
+    "mtime": 1798267161.512892,
     "ast_hash": "bc8a4135180dee2b18a3fc80e127516f",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_artists.pb.gw.go": {
-    "mtime": 1792946312.7045922,
+    "mtime": 1798267141.2572734,
     "ast_hash": "4038b1dc52dc697ef189656708fa41e7",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_user_grpc.pb.go": {
-    "mtime": 1792946312.7111857,
+    "mtime": 1798267141.260763,
     "ast_hash": "92fa363748deb29993952fff8d6f2093",
     "semantic_hash": ""
   },
@@ -915,8 +915,8 @@
     "semantic_hash": "fabd70b7f363a262440e394e26156525"
   },
   "internal/service/service.go": {
-    "mtime": 1792946344.9725716,
-    "ast_hash": "ae579226263a623d14c63c1e81b9556b",
+    "mtime": 1798267128.1492827,
+    "ast_hash": "c798b8e234700428a0137cf3312b4992",
     "semantic_hash": ""
   },
   "internal/service/v1/file_service.go": {
@@ -1050,12 +1050,12 @@
     "semantic_hash": "7a281cdb9908775e7c7d549ae5877853"
   },
   "pkg/docs/docs.swagger_ui.go": {
-    "mtime": 1792946312.711699,
-    "ast_hash": "5b96f22b3e0ebbccc89711d0382f729b",
+    "mtime": 1798267141.2609339,
+    "ast_hash": "aa296758dc021205472810e0305ef2fa",
     "semantic_hash": ""
   },
   "pkg/docs/swaggers/zpotify_service_auth.swagger.json": {
-    "mtime": 1792946312.7006876,
+    "mtime": 1798267141.252073,
     "ast_hash": "dcda1cf2abfe71a2506e486e4b15bc7e",
     "semantic_hash": "dcda1cf2abfe71a2506e486e4b15bc7e"
   },
@@ -1070,17 +1070,17 @@
     "semantic_hash": "2f7541663b2751a4435151a492273330"
   },
   "pkg/docs/swaggers/zpotify_user.swagger.json": {
-    "mtime": 1792946312.7030509,
+    "mtime": 1798267141.2563446,
     "ast_hash": "265e1cc1dd81d2167a559126e4aafa5e",
     "semantic_hash": "265e1cc1dd81d2167a559126e4aafa5e"
   },
   "pkg/docs/swaggers/zpotify_service_api.swagger.json": {
-    "mtime": 1792946312.7000637,
+    "mtime": 1798267141.2506618,
     "ast_hash": "fa4b7cb25325b6badca9a1c3114302fe",
     "semantic_hash": ""
   },
   "pkg/docs/swaggers/zpotify_user_settings.swagger.json": {
-    "mtime": 1792946312.7036824,
+    "mtime": 1798267141.2567103,
     "ast_hash": "926c21db044a31166a68c4bb66256fcd",
     "semantic_hash": "926c21db044a31166a68c4bb66256fcd"
   },
@@ -1090,22 +1090,22 @@
     "semantic_hash": "c01a625a0d919ce9f3d40634219640cb"
   },
   "pkg/docs/swaggers/zpotify_service_artists.swagger.json": {
-    "mtime": 1792946312.7004054,
+    "mtime": 1798267141.2514331,
     "ast_hash": "936081ee944d1158da8f248adeaf300e",
     "semantic_hash": ""
   },
   "pkg/docs/swaggers/zpotify_service_user.swagger.json": {
-    "mtime": 1792946312.7028074,
+    "mtime": 1798267141.255917,
     "ast_hash": "b0b89703c53529a7a634ad8739cd3a72",
     "semantic_hash": ""
   },
   "pkg/docs/swaggers/zpotify_common.swagger.json": {
-    "mtime": 1792946312.6999254,
+    "mtime": 1798267141.2504854,
     "ast_hash": "1be98415490d6bf1f26764d448e57212",
     "semantic_hash": "1be98415490d6bf1f26764d448e57212"
   },
   "pkg/docs/swaggers/zpotify_service_playlist.swagger.json": {
-    "mtime": 1792946312.7015991,
+    "mtime": 1798267141.2542865,
     "ast_hash": "c131e4559267267f6676844fad458e88",
     "semantic_hash": ""
   },
@@ -1115,12 +1115,12 @@
     "semantic_hash": "491318e4236b1b0a4f3415d0c33b2ef1"
   },
   "pkg/docs/swaggers/zpotify_service_song.swagger.json": {
-    "mtime": 1792946312.7020724,
+    "mtime": 1798267141.2547154,
     "ast_hash": "07f73f91c7ed8343e6172b3056b636f5",
     "semantic_hash": ""
   },
   "pkg/docs/swaggers/zpotify_service_files.swagger.json": {
-    "mtime": 1792946312.70107,
+    "mtime": 1798267141.253261,
     "ast_hash": "cedad9297d46bb96c6a4b07c8e065d15",
     "semantic_hash": ""
   },
@@ -1345,17 +1345,17 @@
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_feature_flags_grpc.pb.go": {
-    "mtime": 1792946312.705855,
+    "mtime": 1798267141.257869,
     "ast_hash": "85a451b5d61f21d46724a1965ce9e916",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_feature_flags.pb.go": {
-    "mtime": 1792946312.7052739,
+    "mtime": 1798267161.3804927,
     "ast_hash": "63d3d6d78c85c28f78f6b7a2ee6d3d82",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_feature_flags.pb.gw.go": {
-    "mtime": 1792946312.7055802,
+    "mtime": 1798267141.257672,
     "ast_hash": "c2fbe3118665f2e63f8a45a5634d1306",
     "semantic_hash": ""
   },
@@ -1370,7 +1370,7 @@
     "semantic_hash": ""
   },
   "pkg/docs/swaggers/zpotify_service_feature_flags.swagger.json": {
-    "mtime": 1792946312.7008383,
+    "mtime": 1798267141.2527118,
     "ast_hash": "266bbcc9ab0d64c0fd79d4a737302b63",
     "semantic_hash": ""
   },
@@ -1500,67 +1500,67 @@
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_service_song.pb.ts": {
-    "mtime": 1792946317.528209,
+    "mtime": 1798267142.3219993,
     "ast_hash": "e8e8aec13b74afa92bc62ee00f80f377",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_user_settings.pb.ts": {
-    "mtime": 1792946317.5313642,
+    "mtime": 1798267142.32258,
     "ast_hash": "e11631862e26664e615b3de646d07f70",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_service_artists.pb.ts": {
-    "mtime": 1792946317.5200074,
+    "mtime": 1798267142.3198302,
     "ast_hash": "109937db217cc35785397f03aefc26f8",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_service_playlist.pb.ts": {
-    "mtime": 1792946317.5275817,
+    "mtime": 1798267142.3209584,
     "ast_hash": "1f74dcea2fd91eaebc99d8254bc3449a",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_service_user.pb.ts": {
-    "mtime": 1792946317.529706,
+    "mtime": 1798267142.322379,
     "ast_hash": "e2ed3bd3dfeff35c1e271e49f46db0ae",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_user.pb.ts": {
-    "mtime": 1792946317.5297902,
+    "mtime": 1798267142.322426,
     "ast_hash": "88e229db77d6cde1d7d30d93a74d149e",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_service_auth.pb.ts": {
-    "mtime": 1792946317.52363,
+    "mtime": 1798267142.3202448,
     "ast_hash": "b0f6996d7061a81d76189b7832bf39c6",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_common.pb.ts": {
-    "mtime": 1792946317.5177903,
+    "mtime": 1798267142.3193877,
     "ast_hash": "1630f309e340f01088969e800c4fae5a",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_service_files.pb.ts": {
-    "mtime": 1792946317.5240486,
+    "mtime": 1798267142.3204694,
     "ast_hash": "aae343eba8b4467d6254050252f76fcf",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_service_feature_flags.pb.ts": {
-    "mtime": 1792946317.5239325,
+    "mtime": 1798267142.3204062,
     "ast_hash": "362bbfdf3de02e6851e014a5987e94d3",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/index.ts": {
-    "mtime": 1792946317.5173397,
+    "mtime": 1798267142.3187127,
     "ast_hash": "7a337ea843f6560d6d77f9e8cd0f95aa",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/fetch.pb.ts": {
-    "mtime": 1792946317.5176654,
+    "mtime": 1798267142.3191948,
     "ast_hash": "611a00bd7dd14cbdfe7c5ea6170b6625",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_service_api.pb.ts": {
-    "mtime": 1792946317.5198922,
+    "mtime": 1798267142.3194487,
     "ast_hash": "b6f192f3118363cbe6d5ab0cd37d792f",
     "semantic_hash": ""
   },
@@ -3035,17 +3035,17 @@
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_home.pb.go": {
-    "mtime": 1792946312.7064345,
+    "mtime": 1798267161.4544692,
     "ast_hash": "dd29690f2e7a7fcce9c0a4e3e85571ad",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_home.pb.gw.go": {
-    "mtime": 1792946312.7065394,
+    "mtime": 1798267141.2582867,
     "ast_hash": "55e3a6507b831ae0ff0d8e8d61c5fbd7",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_home_grpc.pb.go": {
-    "mtime": 1792946312.7066612,
+    "mtime": 1798267141.2583468,
     "ast_hash": "bcbb6bd7c233c8d5f8a42668bdb2bcf5",
     "semantic_hash": ""
   },
@@ -3080,12 +3080,12 @@
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_service_home.pb.ts": {
-    "mtime": 1792946317.524207,
+    "mtime": 1798267142.3208058,
     "ast_hash": "0fd67268b9043789aa4756e216994ae0",
     "semantic_hash": ""
   },
   "pkg/docs/swaggers/zpotify_service_home.swagger.json": {
-    "mtime": 1792946312.7011847,
+    "mtime": 1798267141.2534766,
     "ast_hash": "b634b75547cc52c2dfbac3b6a02b11e7",
     "semantic_hash": ""
   },
@@ -3145,17 +3145,17 @@
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_notification.pb.go": {
-    "mtime": 1792946312.706801,
+    "mtime": 1798267161.4834213,
     "ast_hash": "b899fb2b150ef9bb468f374d1e002993",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_notification.pb.gw.go": {
-    "mtime": 1792946312.7068791,
+    "mtime": 1798267141.258463,
     "ast_hash": "e0b52f9f665fecbc5790308f50a834cf",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_notification_grpc.pb.go": {
-    "mtime": 1792946312.7070541,
+    "mtime": 1798267141.2585144,
     "ast_hash": "ad2abd3d61f6255b69e6ecdaeca9c4e9",
     "semantic_hash": ""
   },
@@ -3240,7 +3240,7 @@
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_service_notification.pb.ts": {
-    "mtime": 1792946317.5243914,
+    "mtime": 1798267142.320853,
     "ast_hash": "c26d9a310126e56ddd115b38f5b9d2de",
     "semantic_hash": ""
   },
@@ -3270,7 +3270,7 @@
     "semantic_hash": ""
   },
   "pkg/docs/swaggers/zpotify_service_notification.swagger.json": {
-    "mtime": 1792946312.7013247,
+    "mtime": 1798267141.2539012,
     "ast_hash": "de733c059193033103ea725e9e2583a3",
     "semantic_hash": ""
   },
@@ -3460,17 +3460,17 @@
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_search.pb.go": {
-    "mtime": 1792946312.7076485,
+    "mtime": 1798267161.542662,
     "ast_hash": "bc4701605d493478b6a6fda9a2fbe598",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_search.pb.gw.go": {
-    "mtime": 1792946312.7077246,
+    "mtime": 1798267141.2588632,
     "ast_hash": "bf50f09377301be94bf5d9c115ecbe6e",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_search_grpc.pb.go": {
-    "mtime": 1792946312.7077913,
+    "mtime": 1798267141.2589145,
     "ast_hash": "be107e002ad1c5940beaa5598b8fb066",
     "semantic_hash": ""
   },
@@ -3485,12 +3485,12 @@
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_service_search.pb.ts": {
-    "mtime": 1792946317.528119,
+    "mtime": 1798267142.3210185,
     "ast_hash": "7993040d698779d979590ed3be916be5",
     "semantic_hash": ""
   },
   "pkg/docs/swaggers/zpotify_service_search.swagger.json": {
-    "mtime": 1792946312.701702,
+    "mtime": 1798267141.2545705,
     "ast_hash": "f016c8b6379dd25c06010790fdf5a728",
     "semantic_hash": ""
   },
@@ -3820,17 +3820,17 @@
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_torrents.pb.go": {
-    "mtime": 1792946312.7103817,
-    "ast_hash": "95c1bbebe0d5738cbebdd6e4b67a0efe",
+    "mtime": 1798267141.25957,
+    "ast_hash": "1efef03bf66da268b575256246c7ca09",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_torrents.pb.gw.go": {
-    "mtime": 1792946312.7104928,
+    "mtime": 1798267141.2600226,
     "ast_hash": "3a660b7705a70144621db5459c6441d4",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_torrents_grpc.pb.go": {
-    "mtime": 1792946312.7105784,
+    "mtime": 1798267141.2602386,
     "ast_hash": "94f5d7b9c7913aa44e9d7494b9f7a7cc",
     "semantic_hash": ""
   },
@@ -3865,13 +3865,13 @@
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_service_torrents.pb.ts": {
-    "mtime": 1792946317.5295894,
-    "ast_hash": "bd18dd2e0f7fbccab2e11e727af93176",
+    "mtime": 1798267142.322192,
+    "ast_hash": "b76bb56f26d37baa05f67379c1453e3d",
     "semantic_hash": ""
   },
   "pkg/docs/swaggers/zpotify_service_torrents.swagger.json": {
-    "mtime": 1792946312.7027295,
-    "ast_hash": "39c97bbfe3b43872219b8cb1af94aed6",
+    "mtime": 1798267141.2554727,
+    "ast_hash": "f71e53baf9f7890d8d2ab749a2b912f8",
     "semantic_hash": ""
   },
   "docs/release_notes/v1.1.2.md": {
@@ -4600,8 +4600,8 @@
     "semantic_hash": ""
   },
   "internal/service/v1/torrent_search_service.go": {
-    "mtime": 1798264592.8387108,
-    "ast_hash": "f283ba99b67ed7c4c04b18662ab13b25",
+    "mtime": 1798267201.8662481,
+    "ast_hash": "498c547707472e91bd00518b31f77e22",
     "semantic_hash": ""
   },
   "internal/transport/torrent_api_impl/add_torrent_search_result.go": {
@@ -4610,8 +4610,8 @@
     "semantic_hash": ""
   },
   "internal/transport/torrent_api_impl/search_torrents.go": {
-    "mtime": 1791720104.4782758,
-    "ast_hash": "8941329ba006b6f1ce8eb196c23d5f83",
+    "mtime": 1798267128.1578946,
+    "ast_hash": "cc0049e0bdeaa939e67253067ffe995f",
     "semantic_hash": ""
   },
   "internal/clients/prowlarr/client_test.go": {
@@ -4635,13 +4635,13 @@
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/dialogs/AddTrack/screens/SearchScreen.test.tsx": {
-    "mtime": 1792492161.5254161,
-    "ast_hash": "f038ea862dfaea076a67a64685efa786",
+    "mtime": 1798267230.0671422,
+    "ast_hash": "f6a29ce17fcfb564de0748e071a2dc9e",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/dialogs/AddTrack/screens/SearchScreen.tsx": {
-    "mtime": 1791902111.3252425,
-    "ast_hash": "c0669ce1dc1af01b5eb21f47f8cbcdfa",
+    "mtime": 1798267205.7667873,
+    "ast_hash": "58dafd723e483155ba6cf55799bb28b2",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/dialogs/AddTrack/screens/components/TorrentSearchError/TorrentSearchError.tsx": {
@@ -4675,8 +4675,8 @@
     "semantic_hash": ""
   },
   "internal/service/v1/torrent_search_e2e_test.go": {
-    "mtime": 1798264865.845533,
-    "ast_hash": "739198e1ccdda95a257d5ec80d41bc3b",
+    "mtime": 1798267300.113333,
+    "ast_hash": "e8f9f760dc7391454df6b09767e54b1e",
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/dialogs/AddTrack/screens/components/TorrentCard/TorrentCard.test.tsx": {
@@ -4820,17 +4820,17 @@
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_storage.pb.go": {
-    "mtime": 1792946312.709937,
+    "mtime": 1798267161.6027143,
     "ast_hash": "1eb679804ce2a6012693d9be73e6e276",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_storage.pb.gw.go": {
-    "mtime": 1792946312.7100463,
+    "mtime": 1798267141.2593832,
     "ast_hash": "a5a50909fad7383f6ca860754f17d034",
     "semantic_hash": ""
   },
   "internal/api/server/zpotify_api/zpotify_service_storage_grpc.pb.go": {
-    "mtime": 1792946312.7101226,
+    "mtime": 1798267141.2594297,
     "ast_hash": "adb551b1d851d9891c6d59b9ea83a9d4",
     "semantic_hash": ""
   },
@@ -5070,7 +5070,7 @@
     "semantic_hash": ""
   },
   "pkg/client/ZpotifyUI/src/app/api/zpotify/zpotify_service_storage.pb.ts": {
-    "mtime": 1792946317.529439,
+    "mtime": 1798267142.3220768,
     "ast_hash": "0893431c8ee3b4a774cb0d94826ba89e",
     "semantic_hash": ""
   },
@@ -5160,7 +5160,7 @@
     "semantic_hash": ""
   },
   "pkg/docs/swaggers/zpotify_service_storage.swagger.json": {
-    "mtime": 1792946312.7024279,
+    "mtime": 1798267141.255404,
     "ast_hash": "98c8d8e148ce85b69e5018fc669f752f",
     "semantic_hash": ""
   },
@@ -5490,8 +5490,8 @@
     "semantic_hash": ""
   },
   "internal/service/v1/torrent_cache_test.go": {
-    "mtime": 1798264762.059687,
-    "ast_hash": "b82f0d1f42daf3c904120c1164dba083",
+    "mtime": 1798267258.8604746,
+    "ast_hash": "a4454339ce946ecf54131db140bf44aa",
     "semantic_hash": ""
   },
   "internal/storage/pg/generated/torrent_cache_q/db.go": {
@@ -5537,6 +5537,11 @@
   "AGENTS.md": {
     "mtime": 1793681001.022067,
     "ast_hash": "a8fd62dd13ce431156dcc65b89e371ec",
+    "semantic_hash": ""
+  },
+  "pkg/client/ZpotifyUI/public/dev-login.html": {
+    "mtime": 1798267743.0854082,
+    "ast_hash": "b2afd65c99a08d2704f5d17a2d8a3191",
     "semantic_hash": ""
   }
 }
