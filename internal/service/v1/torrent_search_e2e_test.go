@@ -11,12 +11,14 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/anacrolix/torrent"
 	"github.com/anacrolix/torrent/bencode"
 	"github.com/anacrolix/torrent/metainfo"
 	"github.com/stretchr/testify/require"
 
+	"go.zpotify.ru/zpotify/internal/clients/prowlarr"
 	"go.zpotify.ru/zpotify/internal/domain"
 	"go.zpotify.ru/zpotify/internal/service/service_errors"
 	"go.zpotify.ru/zpotify/internal/storage"
@@ -148,11 +150,16 @@ func (p *fakeProwlarr) downloadUrl(link string) string {
 // transaction that is rolled back on cleanup; everything else is the real storage.
 type torrentSearchTestStorage struct {
 	storage.Storage
-	downloads storage.TorrentDownloadStorage
+	downloads    storage.TorrentDownloadStorage
+	torrentCache storage.TorrentCacheStorage
 }
 
 func (s *torrentSearchTestStorage) TorrentDownloads() storage.TorrentDownloadStorage {
 	return s.downloads
+}
+
+func (s *torrentSearchTestStorage) TorrentCache() storage.TorrentCacheStorage {
+	return s.torrentCache
 }
 
 type torrentSearchFixture struct {
@@ -162,6 +169,7 @@ type torrentSearchFixture struct {
 	client      *torrent.Client
 	userId      int64
 	otherUserId int64
+	services    []*TorrentSearchService
 }
 
 func newTorrentSearchFixture(t *testing.T) *torrentSearchFixture {
@@ -174,8 +182,9 @@ func newTorrentSearchFixture(t *testing.T) *torrentSearchFixture {
 
 	realStorage := pg.NewStorage(db)
 	txStorage := &torrentSearchTestStorage{
-		Storage:   realStorage,
-		downloads: realStorage.TorrentDownloads().WithTx(tx),
+		Storage:      realStorage,
+		downloads:    realStorage.TorrentDownloads().WithTx(tx),
+		torrentCache: realStorage.TorrentCache().WithTx(tx),
 	}
 
 	binaryStorage, err := file_storage_providers.NewLocalStorageProvider(t.TempDir())
@@ -195,6 +204,18 @@ func newTorrentSearchFixture(t *testing.T) *torrentSearchFixture {
 		userId:      userId,
 		otherUserId: otherUserId,
 	}
+	t.Cleanup(func() {
+		for _, svc := range fx.services {
+			require.Eventually(t, func() bool {
+				busy := false
+				svc.inflight.Range(func(_, _ any) bool {
+					busy = true
+					return false
+				})
+				return !busy
+			}, 5*time.Second, 50*time.Millisecond)
+		}
+	})
 
 	return fx
 }
@@ -218,6 +239,7 @@ func (fx *torrentSearchFixture) newService(t *testing.T, prowlarrUrl string) *To
 	svc, err := NewTorrentSearchService(fx.storage, fx.importer, cfg)
 	require.NoError(t, err)
 
+	fx.services = append(fx.services, svc)
 	return svc
 }
 
@@ -343,6 +365,18 @@ func resultByTitle(t *testing.T, results []domain.TorrentSearchResult, title str
 	return domain.TorrentSearchResult{}
 }
 
+func waitForTorrentSearchRefresh(t *testing.T, svc *TorrentSearchService) {
+	t.Helper()
+	require.Eventually(t, func() bool {
+		busy := false
+		svc.inflight.Range(func(_, _ any) bool {
+			busy = true
+			return false
+		})
+		return !busy
+	}, 5*time.Second, 20*time.Millisecond)
+}
+
 func Test_TorrentSearch_FiltersAndMarksImported(t *testing.T) {
 	fx := newTorrentSearchFixture(t)
 	hashA := randomInfoHash(t).HexString()
@@ -367,14 +401,24 @@ func Test_TorrentSearch_FiltersAndMarksImported(t *testing.T) {
 	}
 	svc := fx.newHealthyService(t)
 
-	results, err := svc.Search(fx.userCtx(), "pink floyd")
+	coldResults, err := svc.Search(fx.userCtx(), "pink floyd")
+	require.NoError(t, err)
+	require.Empty(t, coldResults)
+
+	waitForTorrentSearchRefresh(t, svc)
+	cached, err := svc.cache.Search(fx.userCtx(), "")
+	require.NoError(t, err)
+	results, err := svc.cachedSearchResults(fx.userCtx(), cached)
 	require.NoError(t, err)
 
-	require.Equal(t, []string{"normal", "null-seeders", "imported", "failed-only"}, titlesOf(results))
+	require.ElementsMatch(t, []string{"normal", "null-seeders", "imported", "failed-only"}, titlesOf(results))
 	require.False(t, resultByTitle(t, results, "normal").IsAlreadyImported)
 	require.False(t, resultByTitle(t, results, "null-seeders").IsAlreadyImported)
 	require.True(t, resultByTitle(t, results, "imported").IsAlreadyImported)
 	require.False(t, resultByTitle(t, results, "failed-only").IsAlreadyImported)
+	for _, result := range results {
+		require.True(t, strings.HasPrefix(result.Id, torrentSearchCachePrefix))
+	}
 
 	searches := fx.prowlarr.requestsTo(searchTestSearchPath)
 	require.Len(t, searches, 1)
@@ -383,32 +427,49 @@ func Test_TorrentSearch_FiltersAndMarksImported(t *testing.T) {
 	require.Equal(t, "pink floyd", searches[0].Query.Get("query"))
 }
 
-func Test_TorrentSearch_UnavailableWhenProwlarrUnhealthy(t *testing.T) {
+func Test_TorrentSearch_ReturnsCacheWhenProwlarrUnhealthy(t *testing.T) {
 	fx := newTorrentSearchFixture(t)
 	fx.prowlarr.statusCode = http.StatusInternalServerError
 	svc := fx.newService(t, fx.prowlarr.server.URL)
 
 	err := svc.CheckHealth(context.Background())
 	require.Error(t, err)
-
 	require.Equal(t, domain.TorrentSearchStatusUnreachable, svc.Status(fx.userCtx()))
 
-	_, err = svc.Search(fx.userCtx(), "query")
-	require.ErrorIs(t, err, service_errors.ErrTorrentSearchUnavailable)
+	seeded, err := svc.cache.UpsertFromRelease(fx.userCtx(), prowlarr.Release{
+		Title:    "cached hit",
+		InfoHash: "abcdef123456",
+		Protocol: cacheTestTorrentProtocol,
+	}, "/12/download?link=cached")
+	require.NoError(t, err)
+
+	results, err := svc.Search(fx.userCtx(), "cached")
+	require.NoError(t, err)
+	require.Len(t, results, 1)
+	require.Equal(t, "cached hit", results[0].Title)
+	require.Equal(t, cacheTorrentSearchResultId(seeded.Id), results[0].Id)
 	require.Empty(t, fx.prowlarr.requestsTo(searchTestSearchPath))
 }
 
-func Test_TorrentSearch_UnavailableWhenNotConfigured(t *testing.T) {
+func Test_TorrentSearch_ReturnsCacheWhenProwlarrNotConfigured(t *testing.T) {
 	fx := newTorrentSearchFixture(t)
 	svc := fx.newService(t, "")
 
 	err := svc.CheckHealth(context.Background())
 	require.NoError(t, err)
-
 	require.Equal(t, domain.TorrentSearchStatusDisabled, svc.Status(fx.userCtx()))
 
-	_, err = svc.Search(fx.userCtx(), "query")
-	require.ErrorIs(t, err, service_errors.ErrTorrentSearchUnavailable)
+	_, err = svc.cache.UpsertFromRelease(fx.userCtx(), prowlarr.Release{
+		Title:    "offline cached hit",
+		InfoHash: "abcdef123457",
+		Protocol: cacheTestTorrentProtocol,
+	}, "/12/download?link=offline")
+	require.NoError(t, err)
+
+	results, err := svc.Search(fx.userCtx(), "offline")
+	require.NoError(t, err)
+	require.Len(t, results, 1)
+	require.Equal(t, "offline cached hit", results[0].Title)
 }
 
 func Test_TorrentSearch_DeniedWithoutUploadPermission(t *testing.T) {
@@ -427,20 +488,30 @@ func Test_TorrentSearch_DeniedWithoutUploadPermission(t *testing.T) {
 func Test_TorrentSearch_IndexerFailureHidesUpstreamBody(t *testing.T) {
 	fx := newTorrentSearchFixture(t)
 	svc := fx.newHealthyService(t)
-	fx.prowlarr.searchCode = http.StatusBadGateway
+	fx.prowlarr.downloadHandler = func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusBadGateway)
+		_, _ = w.Write([]byte(searchTestBodyMarker))
+	}
+	proxyId := encodeTorrentSearchResultId(torrentSearchProxyPrefix + "/12/download?link=abc")
 
-	_, err := svc.Search(fx.userCtx(), "query")
+	_, err := svc.AddResult(fx.userCtx(), proxyId)
 	require.ErrorIs(t, err, service_errors.ErrTorrentSearchIndexerFailed)
 	require.NotContains(t, err.Error(), searchTestBodyMarker)
 }
 
-func Test_TorrentSearch_AddResult_Magnet(t *testing.T) {
+func Test_TorrentSearch_AddResult_MagnetFromCache(t *testing.T) {
 	fx := newTorrentSearchFixture(t)
 	hash := randomInfoHash(t).HexString()
-	fx.prowlarr.releases = []searchWireRelease{newMagnetSearchRelease("magnet-only", int64Ptr(4), hash)}
-	svc := fx.newHealthyService(t)
+	svc := fx.newService(t, "")
+	_, err := svc.cache.UpsertFromRelease(fx.userCtx(), prowlarr.Release{
+		Title:     "magnet-only",
+		InfoHash:  hash,
+		MagnetUrl: searchTestMagnetPeerSet + hash + "&dn=magnet-only",
+		Protocol:  cacheTestTorrentProtocol,
+	}, "")
+	require.NoError(t, err)
 
-	results, err := svc.Search(fx.userCtx(), "query")
+	results, err := svc.Search(fx.userCtx(), "magnet-only")
 	require.NoError(t, err)
 	require.Len(t, results, 1)
 
@@ -458,16 +529,10 @@ func Test_TorrentSearch_AddResult_TorrentFileDownload(t *testing.T) {
 	fx.prowlarr.downloadHandler = func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write(torrentBytes)
 	}
-	fx.prowlarr.releases = []searchWireRelease{
-		newDownloadSearchRelease("torrent-only", fx.prowlarr.downloadUrl("abc")),
-	}
 	svc := fx.newHealthyService(t)
+	proxyId := encodeTorrentSearchResultId(torrentSearchProxyPrefix + "/12/download?apikey=" + searchTestApiKey + "&link=abc&file=x")
 
-	results, err := svc.Search(fx.userCtx(), "query")
-	require.NoError(t, err)
-	require.Len(t, results, 1)
-
-	added, err := svc.AddResult(fx.userCtx(), results[0].Id)
+	added, err := svc.AddResult(fx.userCtx(), proxyId)
 	require.NoError(t, err)
 	fx.discardOnCleanup(t, added.UploadId)
 	require.NotEmpty(t, added.UploadId)
@@ -481,6 +546,12 @@ func Test_TorrentSearch_AddResult_TorrentFileDownload(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, searchTestAlbumName, file.TorrentName)
 	require.Len(t, file.Files, 2)
+
+	cached, err := svc.cache.Search(fx.userCtx(), searchTestAlbumName)
+	require.NoError(t, err)
+	require.Len(t, cached, 1)
+	require.True(t, cached[0].HasTorrentFile)
+	require.Equal(t, torrentBytes, cached[0].TorrentFile)
 }
 
 func Test_TorrentSearch_AddResult_RedirectToMagnet(t *testing.T) {
@@ -490,16 +561,10 @@ func Test_TorrentSearch_AddResult_RedirectToMagnet(t *testing.T) {
 	fx.prowlarr.downloadHandler = func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, location, http.StatusFound)
 	}
-	fx.prowlarr.releases = []searchWireRelease{
-		newDownloadSearchRelease("redirecting", fx.prowlarr.downloadUrl("abc")),
-	}
 	svc := fx.newHealthyService(t)
+	proxyId := encodeTorrentSearchResultId(torrentSearchProxyPrefix + "/12/download?link=abc")
 
-	results, err := svc.Search(fx.userCtx(), "query")
-	require.NoError(t, err)
-	require.Len(t, results, 1)
-
-	added, err := svc.AddResult(fx.userCtx(), results[0].Id)
+	added, err := svc.AddResult(fx.userCtx(), proxyId)
 	require.NoError(t, err)
 	fx.discardOnCleanup(t, added.UploadId)
 	require.NotEmpty(t, added.UploadId)

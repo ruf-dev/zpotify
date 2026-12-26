@@ -57,6 +57,7 @@ type torrentBroadcaster interface {
 // upload pipeline direct HTTP uploads use.
 type TorrentService struct {
 	torrentStorage storage.TorrentDownloadStorage
+	torrentCache   *TorrentCacheService
 	fileMeta       storage.FileMetaStorage
 	userStorage    storage.UserStorage
 
@@ -85,6 +86,7 @@ func NewTorrentService(
 ) *TorrentService {
 	return &TorrentService{
 		torrentStorage: dataStorage.TorrentDownloads(),
+		torrentCache:   NewTorrentCacheService(dataStorage.TorrentCache()),
 		fileMeta:       dataStorage.FileMeta(),
 		userStorage:    dataStorage.User(),
 		binaryStorage:  binaryStorage,
@@ -164,6 +166,7 @@ func (s *TorrentService) SubmitTorrent(ctx context.Context, torrentFileBytes []b
 	case <-ctx.Done():
 		return 0, rerrors.Wrap(ctx.Err(), "context canceled while waiting for torrent info")
 	}
+	s.cacheTorrentBytes(ctx, torrentFileBytes)
 
 	audioFiles := applyAudioOnlyPriority(tor)
 	if len(audioFiles) == 0 {

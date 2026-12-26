@@ -89,6 +89,7 @@ func (s *TorrentService) UploadTorrentFile(ctx context.Context, torrentFileBytes
 	}
 
 	entries := torrentFileEntriesOf(&info)
+	s.cacheTorrentBytes(ctx, torrentFileBytes)
 
 	pending := pendingTorrentUpload{
 		userId:      uCtx.UserId,
@@ -517,15 +518,16 @@ func (s *TorrentService) resolveMagnet(ctx context.Context, id string, tor *torr
 
 	select {
 	case <-tor.GotInfo():
-		s.publishMagnetInfo(id, tor)
+		s.publishMagnetInfo(ctx, id, tor)
 	case <-timeout.C:
 		s.timeOutMagnet(ctx, id)
 	case <-done:
 	}
 }
 
-func (s *TorrentService) publishMagnetInfo(id string, tor *torrent.Torrent) {
+func (s *TorrentService) publishMagnetInfo(ctx context.Context, id string, tor *torrent.Torrent) {
 	info := tor.Info()
+	s.cacheTorrentMetainfo(ctx, tor)
 
 	s.pendingUploadsMu.Lock()
 	defer s.pendingUploadsMu.Unlock()

@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"go.redsock.ru/rerrors"
@@ -15,6 +16,7 @@ import (
 const (
 	torrentSearchMagnetPrefix   = "m:"
 	torrentSearchProxyPrefix    = "p:"
+	torrentSearchCachePrefix    = "cache://"
 	torrentSearchMagnetScheme   = "magnet:"
 	torrentSearchApiKeyQueryKey = "apikey"
 )
@@ -26,6 +28,11 @@ var torrentSearchDownloadPath = regexp.MustCompile(`^/\d+/download$`)
 type torrentSearchResultSource struct {
 	magnetUri            string
 	downloadPathAndQuery string
+	cacheId              int64
+}
+
+func cacheTorrentSearchResultId(id int64) string {
+	return torrentSearchCachePrefix + strconv.FormatInt(id, 10)
 }
 
 func torrentSearchResultIdOf(release prowlarr.Release, baseUrl *url.URL) (string, bool) {
@@ -81,6 +88,14 @@ func encodeTorrentSearchResultId(payload string) string {
 }
 
 func parseTorrentSearchResultId(id string) (torrentSearchResultSource, error) {
+	cacheId, isCache := strings.CutPrefix(id, torrentSearchCachePrefix)
+	if isCache {
+		parsed, err := strconv.ParseInt(cacheId, 10, 64)
+		if err != nil || parsed <= 0 {
+			return torrentSearchResultSource{}, rerrors.Wrap(service_errors.ErrInvalidTorrentSearchResultId)
+		}
+		return torrentSearchResultSource{cacheId: parsed}, nil
+	}
 	decoded, err := base64.RawURLEncoding.DecodeString(id)
 	if err != nil {
 		return torrentSearchResultSource{}, rerrors.Wrap(service_errors.ErrInvalidTorrentSearchResultId)

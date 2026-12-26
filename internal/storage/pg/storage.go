@@ -35,6 +35,7 @@ type dataStorage struct {
 	notificationStorage     *NotificationStorage
 	searchHistoryStorage    *SearchHistoryStorage
 	torrentDownloadsStorage *TorrentDownloadsStorage
+	torrentCacheStorage     *TorrentCacheStorage
 
 	conn *sql.DB
 }
@@ -59,6 +60,7 @@ func NewStorage(conn *sql.DB) storage.Storage {
 		notificationStorage:     NewNotificationStorage(conn),
 		searchHistoryStorage:    NewSearchHistoryStorage(conn),
 		torrentDownloadsStorage: NewTorrentDownloadsStorage(conn),
+		torrentCacheStorage:     NewTorrentCacheStorage(conn),
 		conn:                    conn,
 	}
 }
@@ -125,6 +127,10 @@ func (d *dataStorage) SearchHistory() storage.SearchHistoryStorage {
 
 func (d *dataStorage) TorrentDownloads() storage.TorrentDownloadStorage {
 	return d.torrentDownloadsStorage
+}
+
+func (d *dataStorage) TorrentCache() storage.TorrentCacheStorage {
+	return d.torrentCacheStorage
 }
 
 func (d *dataStorage) TxManager() *tx_manager.TxManager {

@@ -33,6 +33,7 @@ type Storage interface {
 	Notification() NotificationStorage
 	SearchHistory() SearchHistoryStorage
 	TorrentDownloads() TorrentDownloadStorage
+	TorrentCache() TorrentCacheStorage
 
 	TxManager() *tx_manager.TxManager
 }
@@ -404,4 +405,19 @@ type TorrentDownloadStorage interface {
 
 	// Delete - deletes a torrent download by id, scoped to userId for auth safety.
 	Delete(ctx context.Context, id int64, userId int64) error
+}
+
+// TorrentCacheStorage manages the globally shared Prowlarr torrent cache and fetch queue.
+type TorrentCacheStorage interface {
+	WithTx(tx *sql.Tx) TorrentCacheStorage
+
+	Upsert(ctx context.Context, torrent domain.TorrentCache) (domain.TorrentCache, error)
+	SetMagnet(ctx context.Context, id int64, magnetUri string) (domain.TorrentCache, error)
+	Get(ctx context.Context, id int64) (domain.TorrentCache, error)
+	Search(ctx context.Context, query string) ([]domain.TorrentCache, error)
+	ReplaceFiles(ctx context.Context, torrentId int64, files []domain.TorrentCachedFile) error
+	EnqueueFetch(ctx context.Context, dedupKey string, torrentId int64) (domain.TorrentFetchJob, error)
+	ClaimNextFetch(ctx context.Context) (sql.Null[domain.TorrentFetchJob], error)
+	MarkFetchDone(ctx context.Context, id int64) error
+	MarkFetchFailed(ctx context.Context, id int64, errMsg string, maxAttempts int32) error
 }

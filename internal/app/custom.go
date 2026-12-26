@@ -26,6 +26,7 @@ import (
 	"go.zpotify.ru/zpotify/internal/async/provider/pgqueue"
 	"go.zpotify.ru/zpotify/internal/background"
 	"go.zpotify.ru/zpotify/internal/background/sessions_gc"
+	"go.zpotify.ru/zpotify/internal/background/torrent_fetch"
 	"go.zpotify.ru/zpotify/internal/background/torrent_search_health"
 	"go.zpotify.ru/zpotify/internal/background/torrent_sync"
 	"go.zpotify.ru/zpotify/internal/clients/postgres"
@@ -187,6 +188,14 @@ func (c *Custom) Init(app *App) (err error) {
 	if err != nil {
 		return rerrors.Wrap(err, "error creating torrent search service")
 	}
+	torrentFetchCfg := torrent_fetch.Config{
+		ProwlarrUrl:    app.Cfg.Environment.ProwlarrURL,
+		ProwlarrApiKey: app.Cfg.Environment.ProwlarrAPIKey,
+	}
+	torrentFetchTask, err := torrent_fetch.New(c.dataStorage, torrentFetchCfg)
+	if err != nil {
+		return rerrors.Wrap(err, "error creating torrent cache fetch task")
+	}
 
 	c.Service, err = service.New(c.dataStorage, fc, c.binaryStorage, c.storageRegistry, adminNotifier, trackSender, torrentService, torrentSearchService, app.Cfg)
 	if err != nil {
@@ -208,6 +217,7 @@ func (c *Custom) Init(app *App) (err error) {
 	c.BackgroundWorker = background.New(
 		sessions_gc.New(c.dataStorage),
 		torrent_sync.New(c.dataStorage, torrentLookup, torrentService, torrentSyncPeriod),
+		torrentFetchTask,
 		torrent_search_health.New(torrentSearchService),
 	)
 

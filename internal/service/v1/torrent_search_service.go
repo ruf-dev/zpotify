@@ -3,12 +3,15 @@ package v1
 import (
 	"context"
 	"strings"
+	"sync"
 	"sync/atomic"
+	"time"
 
 	"go.redsock.ru/rerrors"
 
 	"go.zpotify.ru/zpotify/internal/clients/prowlarr"
 	"go.zpotify.ru/zpotify/internal/domain"
+	"go.zpotify.ru/zpotify/internal/log"
 	"go.zpotify.ru/zpotify/internal/middleware/user_context"
 	"go.zpotify.ru/zpotify/internal/service/service_errors"
 	"go.zpotify.ru/zpotify/internal/storage"
@@ -27,10 +30,12 @@ type torrentImporter interface {
 
 type TorrentSearchService struct {
 	torrentStorage storage.TorrentDownloadStorage
+	cache          *TorrentCacheService
 	importer       torrentImporter
 	// prowlarr is nil when no Prowlarr url is configured.
 	prowlarr  *prowlarr.Client
 	isHealthy atomic.Bool
+	inflight  sync.Map
 }
 
 func NewTorrentSearchService(
@@ -40,6 +45,7 @@ func NewTorrentSearchService(
 ) (*TorrentSearchService, error) {
 	s := &TorrentSearchService{
 		torrentStorage: dataStorage.TorrentDownloads(),
+		cache:          NewTorrentCacheService(dataStorage.TorrentCache()),
 		importer:       importer,
 	}
 
@@ -92,27 +98,25 @@ func (s *TorrentSearchService) Search(ctx context.Context, query string) ([]doma
 		return nil, rerrors.Wrap(err)
 	}
 
-	if strings.TrimSpace(query) == "" {
+	trimmedQuery := strings.TrimSpace(query)
+	if trimmedQuery == "" {
 		return nil, rerrors.Wrap(service_errors.ErrInvalidTorrentSearchQuery)
 	}
 
-	if s.prowlarr == nil || !s.isHealthy.Load() {
-		return nil, rerrors.Wrap(service_errors.ErrTorrentSearchUnavailable)
-	}
-
-	releases, err := s.prowlarr.Search(ctx, query)
+	cached, err := s.cache.Search(ctx, trimmedQuery)
 	if err != nil {
-		return nil, rerrors.Wrap(service_errors.ErrTorrentSearchIndexerFailed, err.Error())
+		return nil, rerrors.Wrap(err, "error searching torrent cache")
 	}
-
-	results := s.filterReleases(releases)
-
-	err = s.markImported(ctx, results)
+	results, err := s.cachedSearchResults(ctx, cached)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "error marking imported torrent search results")
+		return nil, rerrors.Wrap(err)
 	}
-
-	return toTorrentSearchResults(results), nil
+	if s.prowlarr != nil && s.isHealthy.Load() {
+		if _, loaded := s.inflight.LoadOrStore(trimmedQuery, struct{}{}); !loaded {
+			go s.cacheProwlarrSearch(context.WithoutCancel(ctx), trimmedQuery)
+		}
+	}
+	return results, nil
 }
 
 func (s *TorrentSearchService) AddResult(ctx context.Context, resultId string) (domain.TorrentMagnetAdd, error) {
@@ -121,15 +125,21 @@ func (s *TorrentSearchService) AddResult(ctx context.Context, resultId string) (
 		return domain.TorrentMagnetAdd{}, rerrors.Wrap(err)
 	}
 
-	if s.prowlarr == nil {
-		return domain.TorrentMagnetAdd{}, rerrors.Wrap(service_errors.ErrTorrentSearchUnavailable)
-	}
-
 	source, err := parseTorrentSearchResultId(resultId)
 	if err != nil {
 		return domain.TorrentMagnetAdd{}, rerrors.Wrap(err)
 	}
 
+	if source.cacheId != 0 {
+		added, cacheErr := s.importCached(ctx, source.cacheId)
+		if cacheErr != nil {
+			return domain.TorrentMagnetAdd{}, rerrors.Wrap(cacheErr, "error importing cached torrent search result")
+		}
+		return added, nil
+	}
+	if s.prowlarr == nil {
+		return domain.TorrentMagnetAdd{}, rerrors.Wrap(service_errors.ErrTorrentSearchUnavailable)
+	}
 	added, err := s.importSource(ctx, source)
 	if err != nil {
 		return domain.TorrentMagnetAdd{}, rerrors.Wrap(err, "error importing torrent search result")
@@ -138,11 +148,70 @@ func (s *TorrentSearchService) AddResult(ctx context.Context, resultId string) (
 	return added, nil
 }
 
+func (s *TorrentSearchService) cachedSearchResults(
+	ctx context.Context,
+	cached []domain.TorrentCache,
+) ([]domain.TorrentSearchResult, error) {
+	infoHashes := make([]string, 0, len(cached))
+	for _, item := range cached {
+		if item.InfoHash != "" {
+			infoHashes = append(infoHashes, item.InfoHash)
+		}
+	}
+	importedSet, err := s.importedInfoHashes(ctx, infoHashes)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error marking cached torrent search results")
+	}
+	results := make([]domain.TorrentSearchResult, 0, len(cached))
+	for _, item := range cached {
+		result := domain.TorrentSearchResult{
+			Id:                cacheTorrentSearchResultId(item.Id),
+			Title:             item.Name,
+			SizeBytes:         item.TotalSize,
+			Indexer:           item.SourceIndexer,
+			PublishedAt:       item.PublishedAt,
+			IsAlreadyImported: item.InfoHash != "" && importedSet[strings.ToLower(item.InfoHash)],
+		}
+		results = append(results, result)
+	}
+	return results, nil
+}
+
+func (s *TorrentSearchService) cacheProwlarrSearch(ctx context.Context, query string) {
+	defer s.inflight.Delete(query)
+	ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+	defer cancel()
+
+	releases, err := s.prowlarr.Search(ctx, query)
+	if err != nil {
+		log.Warn(ctx).Err(err).Msg("failed to refresh torrent search cache")
+		return
+	}
+	filtered := s.filterReleases(releases)
+	for _, release := range filtered {
+		source, parseErr := parseTorrentSearchResultId(release.resultId)
+		if parseErr != nil {
+			log.Warn(ctx).Err(parseErr).Msg("failed to parse torrent cache source")
+			continue
+		}
+		row, upsertErr := s.cache.UpsertFromRelease(ctx, release.release, source.downloadPathAndQuery)
+		if upsertErr != nil {
+			log.Warn(ctx).Err(upsertErr).Msg("failed to cache torrent search result")
+			continue
+		}
+		if row.DownloadUrl == "" || row.HasTorrentFile {
+			continue
+		}
+		_, enqueueErr := s.cache.EnqueueFetch(ctx, row)
+		if enqueueErr != nil {
+			log.Warn(ctx).Err(enqueueErr).Msg("failed to enqueue torrent cache fetch")
+		}
+	}
+}
+
 type searchedRelease struct {
 	resultId string
-	infoHash string
 	release  prowlarr.Release
-	imported bool
 }
 
 func authorizeTorrentSearch(ctx context.Context) error {
@@ -175,7 +244,6 @@ func (s *TorrentSearchService) filterReleases(releases []prowlarr.Release) []sea
 
 		searched := searchedRelease{
 			resultId: resultId,
-			infoHash: strings.ToLower(release.InfoHash),
 			release:  release,
 		}
 		kept = append(kept, searched)
@@ -184,50 +252,16 @@ func (s *TorrentSearchService) filterReleases(releases []prowlarr.Release) []sea
 	return kept
 }
 
-func (s *TorrentSearchService) markImported(ctx context.Context, results []searchedRelease) error {
-	infoHashes := make([]string, 0, len(results))
-	for _, result := range results {
-		if result.infoHash != "" {
-			infoHashes = append(infoHashes, result.infoHash)
-		}
-	}
-	if len(infoHashes) == 0 {
-		return nil
-	}
-
+func (s *TorrentSearchService) importedInfoHashes(ctx context.Context, infoHashes []string) (map[string]bool, error) {
 	imported, err := s.torrentStorage.ListImportedInfoHashes(ctx, infoHashes)
 	if err != nil {
-		return rerrors.Wrap(err, "error listing imported info hashes")
+		return nil, rerrors.Wrap(err, "error listing imported info hashes")
 	}
-
-	importedSet := make(map[string]struct{}, len(imported))
+	result := make(map[string]bool, len(imported))
 	for _, infoHash := range imported {
-		importedSet[strings.ToLower(infoHash)] = struct{}{}
+		result[strings.ToLower(infoHash)] = true
 	}
-
-	for i := range results {
-		_, isImported := importedSet[results[i].infoHash]
-		results[i].imported = results[i].infoHash != "" && isImported
-	}
-
-	return nil
-}
-
-func toTorrentSearchResults(results []searchedRelease) []domain.TorrentSearchResult {
-	mapped := make([]domain.TorrentSearchResult, 0, len(results))
-	for _, result := range results {
-		item := domain.TorrentSearchResult{
-			Id:                result.resultId,
-			Title:             result.release.Title,
-			SizeBytes:         result.release.SizeBytes,
-			Indexer:           result.release.Indexer,
-			PublishedAt:       result.release.PublishedAt,
-			IsAlreadyImported: result.imported,
-		}
-		mapped = append(mapped, item)
-	}
-
-	return mapped
+	return result, nil
 }
 
 func (s *TorrentSearchService) importSource(
@@ -247,11 +281,84 @@ func (s *TorrentSearchService) importSource(
 		return s.importMagnet(ctx, grab.MagnetUri)
 	}
 
+	cacheCtx, cancelCache := context.WithTimeout(context.WithoutCancel(ctx), 15*time.Second)
+	defer cancelCache()
+	cacheSource := domain.TorrentCache{DownloadUrl: source.downloadPathAndQuery}
+	_, cacheErr := s.cache.UpsertFromTorrentBytes(cacheCtx, grab.TorrentBytes, cacheSource)
+	if cacheErr != nil {
+		log.Warn(ctx).Err(cacheErr).Msg("failed to cache grabbed torrent file")
+	}
+
 	file, err := s.importer.UploadTorrentFile(ctx, grab.TorrentBytes)
 	if err != nil {
 		return domain.TorrentMagnetAdd{}, rerrors.Wrap(err, "error uploading torrent file")
 	}
 
+	return domain.TorrentMagnetAdd{UploadId: file.Id}, nil
+}
+
+func (s *TorrentSearchService) importCached(ctx context.Context, id int64) (domain.TorrentMagnetAdd, error) {
+	cached, err := s.cache.Get(ctx, id)
+	if err != nil {
+		return domain.TorrentMagnetAdd{}, rerrors.Wrap(err, "error getting cached torrent")
+	}
+	if cached.HasTorrentFile {
+		return s.importCachedTorrentFile(ctx, cached)
+	}
+	if cached.MagnetUri != "" {
+		return s.importMagnet(ctx, cached.MagnetUri)
+	}
+	if cached.DownloadUrl == "" && cached.InfoHash != "" {
+		return s.importMagnet(ctx, magnetUriOfInfoHash(cached.InfoHash, cached.Name))
+	}
+	_, err = s.cache.EnqueueFetch(ctx, cached)
+	if err != nil {
+		return domain.TorrentMagnetAdd{}, rerrors.Wrap(err, "error enqueueing cached torrent fetch")
+	}
+	deadline := time.NewTimer(30 * time.Second)
+	defer deadline.Stop()
+	ticker := time.NewTicker(200 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return domain.TorrentMagnetAdd{}, rerrors.Wrap(ctx.Err(), "context canceled while waiting for cached torrent")
+		case <-deadline.C:
+			if cached.MagnetUri != "" {
+				return s.importMagnet(ctx, cached.MagnetUri)
+			}
+			if cached.DownloadUrl != "" && s.prowlarr != nil {
+				source := torrentSearchResultSource{downloadPathAndQuery: cached.DownloadUrl}
+				return s.importSource(ctx, source)
+			}
+			if cached.InfoHash != "" {
+				magnetUri := magnetUriOfInfoHash(cached.InfoHash, cached.Name)
+				return s.importMagnet(ctx, magnetUri)
+			}
+			return domain.TorrentMagnetAdd{}, rerrors.Wrap(service_errors.ErrTorrentSearchUnavailable)
+		case <-ticker.C:
+			cached, err = s.cache.Get(ctx, id)
+			if err != nil {
+				return domain.TorrentMagnetAdd{}, rerrors.Wrap(err, "error refreshing cached torrent")
+			}
+			if cached.HasTorrentFile {
+				return s.importCachedTorrentFile(ctx, cached)
+			}
+			if cached.MagnetUri != "" {
+				return s.importMagnet(ctx, cached.MagnetUri)
+			}
+		}
+	}
+}
+
+func (s *TorrentSearchService) importCachedTorrentFile(
+	ctx context.Context,
+	cached domain.TorrentCache,
+) (domain.TorrentMagnetAdd, error) {
+	file, err := s.importer.UploadTorrentFile(ctx, cached.TorrentFile)
+	if err != nil {
+		return domain.TorrentMagnetAdd{}, rerrors.Wrap(err, "error uploading cached torrent file")
+	}
 	return domain.TorrentMagnetAdd{UploadId: file.Id}, nil
 }
 

@@ -789,6 +789,26 @@ type Storage struct {
 	CreatedAt   time.Time
 }
 
+type Torrent struct {
+	ID             int64
+	DedupKey       string
+	InfoHash       sql.NullString
+	Name           string
+	TotalSize      int64
+	IsPrivate      bool
+	Trackers       json.RawMessage
+	TorrentFile    []byte
+	HasTorrentFile bool
+	MagnetUri      string
+	SourceIndexer  string
+	SourceGuid     string
+	DownloadUrl    string
+	Seeders        int64
+	PublishedAt    sql.NullTime
+	FileKinds      []string
+	CreatedAt      time.Time
+}
+
 type TorrentDownload struct {
 	ID              int64
 	UserID          int64
@@ -805,6 +825,26 @@ type TorrentDownload struct {
 	FileProgress    json.RawMessage
 	Trackers        []string
 	IsPrivate       bool
+}
+
+type TorrentFetchJob struct {
+	ID        int64
+	DedupKey  string
+	TorrentID int64
+	Status    string
+	Attempts  int32
+	Error     string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+type TorrentFile struct {
+	ID        int64
+	TorrentID int64
+	Path      string
+	SizeBytes int64
+	Kind      string
+	Extension string
 }
 
 type User struct {

@@ -113,6 +113,7 @@ func newMagnetTestService(
 	torrentStorage := newFakeTorrentDownloadStorage()
 	svc := &TorrentService{
 		torrentStorage: torrentStorage,
+		torrentCache:   NewTorrentCacheService(newFakeTorrentCacheStorage()),
 		binaryStorage:  newFakePendingBinaryStorage(0),
 		torrentClient:  client,
 		cfg:            TorrentServiceConfig{MetadataTimeout: metadataTimeout},
