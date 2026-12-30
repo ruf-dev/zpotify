@@ -31,6 +31,7 @@ import (
 	"go.zpotify.ru/zpotify/internal/background/torrent_sync"
 	"go.zpotify.ru/zpotify/internal/clients/postgres"
 	tgclient "go.zpotify.ru/zpotify/internal/clients/telegram"
+	"go.zpotify.ru/zpotify/internal/config"
 	"go.zpotify.ru/zpotify/internal/middleware"
 	"go.zpotify.ru/zpotify/internal/service"
 	v1 "go.zpotify.ru/zpotify/internal/service/v1"
@@ -45,6 +46,7 @@ import (
 	"go.zpotify.ru/zpotify/internal/transport/file_api_impl"
 	"go.zpotify.ru/zpotify/internal/transport/home_api_impl"
 	"go.zpotify.ru/zpotify/internal/transport/notification_api_impl"
+	"go.zpotify.ru/zpotify/internal/transport/playback_api_impl"
 	"go.zpotify.ru/zpotify/internal/transport/playlist_api_impl"
 	"go.zpotify.ru/zpotify/internal/transport/search_api_impl"
 	"go.zpotify.ru/zpotify/internal/transport/song_api_impl"
@@ -87,6 +89,7 @@ type Custom struct {
 	SongApiImpl      *song_api_impl.Impl
 	HomeApiImpl      *home_api_impl.Impl
 	NotificationImpl *notification_api_impl.Impl
+	PlaybackApiImpl  *playback_api_impl.Impl
 	SearchApiImpl    *search_api_impl.Impl
 	TorrentApiImpl   *torrent_api_impl.Impl
 	ZpotifyApiImpl   *zpotify_api_impl.Impl
@@ -107,6 +110,11 @@ func (c *Custom) Init(app *App) (err error) {
 	if app.Cfg.Environment.OtelEndpoint != "" {
 		hook := middleware.NewOtelLogHook("zpotify")
 		log.Logger = log.Logger.Hook(hook)
+	}
+
+	crossPlayCfg, err := config.LoadCrossPlayConfig()
+	if err != nil {
+		return rerrors.Wrap(err, "error loading cross play config")
 	}
 
 	err = postgres.MigrateToPostgres()
@@ -251,6 +259,12 @@ func (c *Custom) Init(app *App) (err error) {
 	c.SongApiImpl = song_api_impl.New(c.Service)
 	c.HomeApiImpl = home_api_impl.New(c.Service)
 	c.NotificationImpl = notification_api_impl.New(c.Service)
+	var playbackService service.PlaybackService = v1.NewDisabledPlaybackService()
+	if crossPlayCfg.Enabled {
+		playbackStore := v1.NewPlaybackStreamStore()
+		playbackService = v1.NewPlaybackService(playbackStore)
+	}
+	c.PlaybackApiImpl = playback_api_impl.New(playbackService)
 	c.SearchApiImpl = search_api_impl.New(c.Service)
 	c.TorrentApiImpl = torrent_api_impl.New(c.Service)
 	c.ZpotifyApiImpl = zpotify_api_impl.New(c.Service, app.Cfg.AppInfo.Version, app.Cfg.Environment.DevMode, startedAt)
@@ -276,6 +290,7 @@ func (c *Custom) Init(app *App) (err error) {
 		middleware.PanicInterceptor(),
 		middleware.TraceInterceptor(),
 		middleware.LogInterceptor(),
+		middleware.GrpcPlaybackStreamAuthInterceptor(c.Service, app.Cfg.Environment.DebugAuth),
 		grpc.StatsHandler(otelServerHandler),
 		middleware.GrpcAuthInterceptor(
 			c.Service,
@@ -303,6 +318,7 @@ func (c *Custom) Init(app *App) (err error) {
 		c.PlaylistApiImpl,
 		c.HomeApiImpl,
 		c.NotificationImpl,
+		c.PlaybackApiImpl,
 		c.SearchApiImpl,
 		c.TorrentApiImpl,
 		c.ZpotifyApiImpl,
