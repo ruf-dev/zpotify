@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -76,6 +77,8 @@ fun SessionBottomBar(
     val shell = LocalShellActions.current
     val effectiveSettings = onSettings ?: shell?.openSettings
     val searchBoundsState = LocalSearchButtonBounds.current
+    val appUpdateState = LocalAppUpdateUi.current
+    val appUpdateActions = LocalAppUpdateActions.current
     var expanded by remember { mutableStateOf(false) }
     Column(
         Modifier
@@ -150,18 +153,7 @@ fun SessionBottomBar(
                                 .semantics { contentDescription = menuDescription }
                                 .testTag("userMenu"),
                     ) {
-                        when {
-                            userLoading && user == null -> {
-                                ShimmerBlock(
-                                    modifier = Modifier.size(SessionSizes.Avatar),
-                                    shape = CircleShape,
-                                )
-                            }
-
-                            else -> {
-                                SessionUserAvatar(user)
-                            }
-                        }
+                        SessionAvatarSlot(user, userLoading, appUpdateState)
                     }
                     DropdownMenu(
                         expanded = expanded,
@@ -184,6 +176,15 @@ fun SessionBottomBar(
                         shadowElevation = SessionSizes.MenuShadow,
                     ) {
                         androidx.activity.compose.BackHandler(onBack = { expanded = false })
+                        if (appUpdateState != null && appUpdateActions != null) {
+                            SessionUpdateMenuItem(
+                                state = appUpdateState,
+                                onClick = {
+                                    expanded = false
+                                    appUpdateActions.onClick()
+                                },
+                            )
+                        }
                         if (effectiveSettings != null) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.session_settings)) },
@@ -251,6 +252,65 @@ fun SessionBottomBar(
 }
 
 @Composable
+private fun SessionAvatarSlot(
+    user: FavoritesUser?,
+    userLoading: Boolean,
+    appUpdateState: AppUpdateUiState?,
+) {
+    Box(contentAlignment = Alignment.Center) {
+        when {
+            userLoading && user == null -> {
+                ShimmerBlock(
+                    modifier = Modifier.size(SessionSizes.Avatar),
+                    shape = CircleShape,
+                )
+            }
+
+            else -> {
+                SessionUserAvatar(user)
+            }
+        }
+        val downloadProgress = appUpdateState?.progressPercent
+        if (appUpdateState?.downloading == true && downloadProgress != null) {
+            CircularProgressIndicator(
+                progress = { (downloadProgress / 100f).coerceIn(0f, 1f) },
+                modifier = Modifier.size(SessionSizes.AvatarProgressRing),
+                color = BrandColors.ColorFgAccent,
+                strokeWidth = SessionSizes.Hairline * 2,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SessionUpdateMenuItem(
+    state: AppUpdateUiState,
+    onClick: () -> Unit,
+) {
+    val percent = state.progressPercent ?: 0
+    DropdownMenuItem(
+        text = {
+            Text(
+                if (state.downloading) {
+                    stringResource(R.string.session_update_downloading, percent)
+                } else {
+                    stringResource(R.string.session_update_app)
+                },
+            )
+        },
+        onClick = onClick,
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Filled.SystemUpdate,
+                contentDescription = null,
+                tint = BrandColors.ColorFgSecondary,
+            )
+        },
+        modifier = Modifier.testTag("appUpdateMenuItem"),
+    )
+}
+
+@Composable
 private fun SessionUserAvatar(user: FavoritesUser?) {
     var imageFailed by remember(user?.pictureUrl) { mutableStateOf(false) }
     Box(
@@ -308,6 +368,7 @@ private object SessionSizes {
     val BottomBarHeight = 54.dp
     val BottomBrand = 32.dp
     val Avatar = 40.dp
+    val AvatarProgressRing = 48.dp
     val LeadingIconSlot = 24.dp
     val MenuWidth = 184.dp
     val MenuRadius = 16.dp

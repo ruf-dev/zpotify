@@ -38,4 +38,24 @@
     <string name="settings_home_order_desc">Long-press any section on Home to drag and reorder it. Your order is saved on this device.</string>
     <string name="settings_reset_home_order">Reset Home order</string>
     <string name="artist_coming_soon">Artist page coming soon</string>
+    <string name="dev_update_dialog_title">Download update</string>
+    <string name="dev_update_app_subtitle">Zpotify Dev build</string>
+    <string name="dev_update_checking">Checking for a new build…</string>
+    <string name="dev_update_size_mb">%1$.1f MB</string>
+    <string name="dev_update_size_downloaded">%1$s of %2$s</string>
+    <string name="dev_update_version_name_build">Version %1$s · Build %2$d</string>
+    <string name="dev_update_progress_percent">%1$d%%</string>
+    <string name="dev_update_downloaded_label">Downloading update</string>
+    <string name="dev_update_ready_title">Ready to install</string>
+    <string name="dev_update_ready_desc">Installer opened. Confirm the update in the system prompt. Your session and downloads stay intact.</string>
+    <string name="dev_update_permission_desc">Android requires permission to install updates from Zpotify. Allow it in Settings, then come back — installation will continue automatically.</string>
+    <string name="dev_update_open_settings">Allow in settings</string>
+    <string name="dev_update_install_now">Install</string>
+    <string name="dev_update_retry">Retry</string>
+    <string name="dev_update_cancel">Cancel</string>
+    <string name="dev_update_close">Close</string>
+    <string name="dev_update_install_open_failed">Could not open the installer. Tap Install to try again.</string>
+    <string name="dev_update_error_generic">Download failed. Check your connection and try again.</string>
+    <string name="dev_update_failed_title">Update failed</string>
+    <string name="dev_update_permission_title">Allow installs</string>
 </resources>

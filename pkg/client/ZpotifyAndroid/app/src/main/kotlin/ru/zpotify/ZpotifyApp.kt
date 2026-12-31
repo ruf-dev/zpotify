@@ -132,15 +132,22 @@ fun ZpotifyApp(
                 }
 
                 SessionState.SignedIn -> {
-                    AuthenticatedNavigation(
-                        onLogout = {
-                            playbackController?.clear()
-                            viewModel.logout()
-                        },
-                        loggingOut = loggingOut,
-                        onSong = onSong,
-                        playbackController = playbackController,
-                    )
+                    val authenticatedContent: @Composable () -> Unit = {
+                        AuthenticatedNavigation(
+                            onLogout = {
+                                playbackController?.clear()
+                                viewModel.logout()
+                            },
+                            loggingOut = loggingOut,
+                            onSong = onSong,
+                            playbackController = playbackController,
+                        )
+                    }
+                    if (BuildConfig.DEV_UPDATER_ENABLED) {
+                        DevUpdateHost(content = authenticatedContent)
+                    } else {
+                        authenticatedContent()
+                    }
                 }
             }
         }

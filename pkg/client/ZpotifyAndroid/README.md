@@ -239,3 +239,24 @@ Metadata and 100-song pages load independently. Append failures retain loaded ro
 Playlist goldens live in `feature/playlist/src/test/screenshots/`. Build the device test APK with `./gradlew :feature:playlist:assembleDevDebugAndroidTest`, then record and inspect images before `./gradlew verifyRoborazziDevDebug`.
 
 The credential-free debug-only playlist fixture is selected with `playlist_fixture=content|loading|empty|not_found|pagination_error|save_rollback|like_rollback|deep_link|recreate`. It drives the real authenticated navigation with in-memory data and never creates or modifies a session. Save/like rollback scenarios expose deterministic completion controls while their fake mutation is pending; `recreate` exposes an actual activity-recreation control. Release fixture code always declines the override. With a deliberately connected device, run `maestro test .maestro/playlist.yaml`; the flow covers Home→detail→Back, pagination/retry, save/like success and rollback, empty/not-found/loading, deep link, and recreation. It does not test the real backend or real logout.
+
+
+## Dev APK publishing and in-app updates
+
+Built APKs are stored in Garage S3 (replicated across `de`, `nl`, and `rf` nodes) in separate buckets: `zpotify-android-dev` and `zpotify-android-prod`. Public HTTPS downloads are proxied at `https://zpotify.ru/apk/dev/` and `https://zpotify.ru/apk/prod/` (for example `https://zpotify.ru/apk/dev/zpotify-dev-latest.apk`).
+
+To build `devDebug` (signed with the local debug keystore, same signature as `make build` USB installs), upload to the dev bucket, and verify the public manifest:
+
+```bash
+./scripts/publish-apk.sh dev   # or prod for assembleProdRelease -> zpotify-android-prod
+```
+
+Uploader credentials and endpoint overrides are read from env or `~/.config/zpotify/apk-garage.env` (outside git, chmod 600):
+
+```properties
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
+ZPOTIFY_GARAGE_S3_ENDPOINT=http://151.243.171.161:3900
+```
+
+In dev builds only, the bottom-bar avatar menu contains **Download and install update**. It downloads with Telegram-style progress (dialog bar + avatar progress ring, cancel supported), verifies SHA-256, and opens the Android system installer. The first install from this source requires granting "Install unknown apps" permission in Settings; returning to the app resumes installation automatically. Dev icons carry a small amber bug badge in the bottom-right corner; prod icons and manifests do not have the dev updater badge or enabled menu item.

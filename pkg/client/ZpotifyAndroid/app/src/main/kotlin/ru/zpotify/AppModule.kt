@@ -156,6 +156,13 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun devUpdateClient(impl: HttpDevUpdateClient): DevUpdateClient = impl
+
+    @Provides
+    fun devUpdateInstaller(impl: AndroidDevUpdateInstaller): DevUpdateInstaller = impl
+
+    @Provides
+    @Singleton
     fun grpcAuthApi(channel: ManagedChannel): GrpcAuthApi = GrpcAuthApi(channel)
 
     @Provides

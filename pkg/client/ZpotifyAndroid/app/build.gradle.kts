@@ -72,6 +72,17 @@ val parsedDevBackendUseTls = parseUseTls(devBackendUseTls)
 val prodBackendHost = prodDefaults.getProperty("zpotify.backend.host")
 val prodBackendPort = parsePort(prodDefaults.getProperty("zpotify.backend.port"))
 val prodBackendUseTls = parseUseTls(prodDefaults.getProperty("zpotify.backend.use.tls"))
+val devUpdateManifestUrl =
+    providers
+        .gradleProperty("zpotify.dev.update.manifest.url")
+        .orElse(providers.environmentVariable("ZPOTIFY_DEV_UPDATE_MANIFEST_URL"))
+        .getOrElse("https://zpotify.ru/apk/dev/latest.json")
+val prodUpdateManifestUrl =
+    providers
+        .gradleProperty("zpotify.prod.update.manifest.url")
+        .orElse(providers.environmentVariable("ZPOTIFY_PROD_UPDATE_MANIFEST_URL"))
+        .getOrElse("https://zpotify.ru/apk/prod/latest.json")
+val defaultDevVersionCode = (System.currentTimeMillis() / 1000L).toInt()
 
 require(devBackendHost.isNotBlank()) { "Dev backend host must not be blank" }
 require(prodBackendHost.isNotBlank()) { "Prod backend host must not be blank" }
@@ -100,6 +111,12 @@ android {
         create("dev") {
             dimension = "environment"
             applicationId = "ru.zpotify.dev"
+            versionCode =
+                providers
+                    .gradleProperty("zpotify.versionCode")
+                    .map(String::toInt)
+                    .orElse(defaultDevVersionCode)
+                    .get()
             manifestPlaceholders["telegramRedirectHost"] = telegramRedirectHost(devTelegramRedirectUri)
             manifestPlaceholders["backendUsesCleartextTraffic"] = (!parsedDevBackendUseTls).toString()
             buildConfigField("String", "ENVIRONMENT", quoted("dev"))
@@ -107,6 +124,8 @@ android {
             buildConfigField("int", "BACKEND_PORT", parsedDevBackendPort.toString())
             buildConfigField("boolean", "BACKEND_USE_TLS", parsedDevBackendUseTls.toString())
             buildConfigField("String", "TELEGRAM_REDIRECT_URI", quoted(devTelegramRedirectUri))
+            buildConfigField("boolean", "DEV_UPDATER_ENABLED", "true")
+            buildConfigField("String", "UPDATE_MANIFEST_URL", quoted(devUpdateManifestUrl))
         }
         create("prod") {
             dimension = "environment"
@@ -118,6 +137,8 @@ android {
             buildConfigField("int", "BACKEND_PORT", prodBackendPort.toString())
             buildConfigField("boolean", "BACKEND_USE_TLS", "true")
             buildConfigField("String", "TELEGRAM_REDIRECT_URI", quoted(prodTelegramRedirectUri))
+            buildConfigField("boolean", "DEV_UPDATER_ENABLED", "false")
+            buildConfigField("String", "UPDATE_MANIFEST_URL", quoted(prodUpdateManifestUrl))
         }
     }
     androidComponents {
