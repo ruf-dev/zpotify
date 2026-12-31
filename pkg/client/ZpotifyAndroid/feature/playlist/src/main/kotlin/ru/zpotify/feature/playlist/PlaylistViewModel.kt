@@ -732,7 +732,13 @@ class PlaylistViewModel
 
         private var reorderSnapshot: List<FavoriteSong>? = null
 
+        fun setReorderEnabled(enabled: Boolean) {
+            if (!enabled && state.value.reorderPending) return
+            mutableState.update { it.copy(reorderEnabled = enabled) }
+        }
+
         fun beginTrackReorder() {
+            if (!state.value.reorderEnabled) return
             if (reorderSnapshot == null) reorderSnapshot = state.value.songs
         }
 

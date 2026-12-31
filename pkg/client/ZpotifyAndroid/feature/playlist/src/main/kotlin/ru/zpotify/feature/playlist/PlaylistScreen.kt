@@ -49,6 +49,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import ru.zpotify.core.data.FavoriteSong
 import ru.zpotify.designsystem.LocalBackGestureProgress
+import ru.zpotify.designsystem.LocalOpenCoverProgress
 import ru.zpotify.designsystem.LocalReducedMotion
 import ru.zpotify.designsystem.SessionBottomBar
 import ru.zpotify.designsystem.tokens.BrandColors
@@ -92,8 +93,7 @@ internal fun PlaylistScreen(
     actions: PlaylistActions,
     loggingOut: Boolean,
     artworkUrl: (String?) -> String?,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
+    collectionUuid: String = "",
     listState: LazyListState = rememberLazyListState(),
     isAlbum: Boolean = false,
     bottomAccessory: @Composable () -> Unit = {},
@@ -122,6 +122,7 @@ internal fun PlaylistScreen(
     }
     val phaseProgress = phaseHolder.floatState.floatValue
     val closeProgress = LocalBackGestureProgress.current
+    val openCoverProgress = LocalOpenCoverProgress.current
     var selectedSong by remember { mutableStateOf<FavoriteSong?>(null) }
     var editingTrack by remember { mutableStateOf<FavoriteSong?>(null) }
     var draggingTrackId by remember { mutableStateOf<Long?>(null) }
@@ -134,18 +135,19 @@ internal fun PlaylistScreen(
                 .drawBehind {
                     drawRect(
                         color = BrandColors.ColorBgBase,
-                        alpha = (1f - closeProgress.value * 2.4f).coerceIn(0f, 1f),
+                        alpha = (1f - closeProgress.value * 2.4f).coerceIn(0f, 1f) * openCoverProgress.value,
                     )
                 }.semantics { testTagsAsResourceId = true }
                 .testTag("playlistScreen"),
     ) {
         val viewportHeight = maxHeight
-        val coverHeight = viewportHeight * PlaylistSizes.COVER_EXPANDED_FRACTION
+        val coverHeight = minOf(maxWidth - 24.dp, viewportHeight * 0.42f)
         Box(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .height(PlaylistSizes.AmbientHeight)
+                    .graphicsLayer { alpha = (1f - closeProgress.value * 2f).coerceIn(0f, 1f) }
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(BrandColors.ColorAccentSurface, Color.Transparent),
@@ -162,7 +164,7 @@ internal fun PlaylistScreen(
         val tracksEnter = remember { Animatable(if (reducedMotion) 1f else 0f) }
         LaunchedEffect(state.metadata?.uuid, reducedMotion) {
             tracksEnter.snapTo(if (reducedMotion) 1f else 0f)
-            tracksEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS, delayMillis = 70))
+            tracksEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS, delayMillis = 230))
         }
         val flashState = rememberDeepLinkFlash(deepLinkTrackId, state, listState)
         Column(modifier = Modifier.fillMaxSize()) {
@@ -193,8 +195,7 @@ internal fun PlaylistScreen(
                     onBack = actions.onBack,
                     onRetryMetadata = actions.onRetryMetadata,
                     onToggleSave = actions.onToggleSave,
-                    sharedTransitionScope = sharedTransitionScope,
-                    animatedVisibilityScope = animatedVisibilityScope,
+                    collectionUuid = collectionUuid,
                 )
             }
             LazyColumn(
@@ -230,7 +231,7 @@ internal fun PlaylistScreen(
                     draggingTrackId = draggingTrackId,
                     trackDragOffset = trackDragOffset.floatValue,
                     onTrackDragStart = { song ->
-                        if (!state.reorderPending) {
+                        if (state.reorderEnabled && !state.reorderPending) {
                             draggingTrackId = song.id
                             trackDragOffset.floatValue = 0f
                             actions.onTrackReorderStart()

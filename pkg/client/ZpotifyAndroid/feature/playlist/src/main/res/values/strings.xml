@@ -82,4 +82,5 @@
     <string name="downloads_removed_all">Downloads removed</string>
     <string name="add_selected">Add selected (%1$d)</string>
     <string name="close_dialog">Close</string>
+    <string name="reorder_tracks_mode">Track reordering</string>
 </resources>

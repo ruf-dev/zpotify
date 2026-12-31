@@ -28,8 +28,6 @@ fun PlaylistRoute(
     onDownloads: () -> Unit = {},
     bottomAccessory: @Composable () -> Unit = {},
     viewModel: PlaylistViewModel = hiltViewModel(),
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.metadata) {
@@ -73,6 +71,7 @@ fun PlaylistRoute(
             onTrackReorderStart = viewModel::beginTrackReorder,
             onTrackReorderPreview = viewModel::previewTrackReorder,
             onTrackReorderCommit = viewModel::commitTrackOrder,
+            onSetReorderEnabled = viewModel::setReorderEnabled,
             onDismissFeedback = viewModel::dismissFeedback,
             onShareUrl = viewModel::shareUrl,
         )
@@ -83,8 +82,7 @@ fun PlaylistRoute(
         loggingOut = loggingOut,
         artworkUrl = viewModel::artworkUrl,
         bottomAccessory = bottomAccessory,
-        sharedTransitionScope = sharedTransitionScope,
-        animatedVisibilityScope = animatedVisibilityScope,
+        collectionUuid = uuid,
     )
 }
 
@@ -102,8 +100,6 @@ fun AlbumRoute(
     onDownloads: () -> Unit = {},
     bottomAccessory: @Composable () -> Unit = {},
     viewModel: PlaylistViewModel = hiltViewModel(),
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.metadata) {
@@ -147,6 +143,7 @@ fun AlbumRoute(
             onTrackReorderStart = viewModel::beginTrackReorder,
             onTrackReorderPreview = viewModel::previewTrackReorder,
             onTrackReorderCommit = viewModel::commitTrackOrder,
+            onSetReorderEnabled = viewModel::setReorderEnabled,
             onDismissFeedback = viewModel::dismissFeedback,
             onShareUrl = viewModel::shareUrl,
         )
@@ -158,7 +155,6 @@ fun AlbumRoute(
         viewModel::artworkUrl,
         isAlbum = true,
         bottomAccessory = bottomAccessory,
-        sharedTransitionScope = sharedTransitionScope,
-        animatedVisibilityScope = animatedVisibilityScope,
+        collectionUuid = uuid,
     )
 }

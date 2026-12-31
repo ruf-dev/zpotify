@@ -515,6 +515,18 @@ class PlaylistViewModelTest {
             assertEquals(PlaylistSongsStatus.Content, viewModel.state.value.songsStatus)
         }
 
+    @Test
+    fun reorderDisabledByDefaultAndEnabledByToggle() {
+        val fake = Fake()
+        val vm = viewModel(fake)
+        assertEquals(false, vm.state.value.reorderEnabled)
+        vm.beginTrackReorder()
+        vm.setReorderEnabled(true)
+        assertEquals(true, vm.state.value.reorderEnabled)
+        vm.setReorderEnabled(false)
+        assertEquals(false, vm.state.value.reorderEnabled)
+    }
+
     private fun viewModel(
         fake: Fake,
         sessionState: PlaylistSessionState = PlaylistSessionState(),

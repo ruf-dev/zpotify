@@ -3,8 +3,10 @@
 package ru.zpotify.designsystem
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
@@ -41,6 +43,9 @@ import kotlin.math.abs
 val LocalBackGestureProgress: ProvidableCompositionLocal<State<Float>> =
     staticCompositionLocalOf { mutableFloatStateOf(0f) }
 
+val LocalOpenCoverProgress: ProvidableCompositionLocal<State<Float>> =
+    staticCompositionLocalOf { mutableFloatStateOf(1f) }
+
 val LocalSearchButtonBounds: ProvidableCompositionLocal<MutableState<Rect>> =
     staticCompositionLocalOf { mutableStateOf(Rect.Zero) }
 
@@ -50,6 +55,7 @@ val LocalSharedCoverEnabled: ProvidableCompositionLocal<State<Boolean>> =
 object CoverFlightRegistry {
     val heroRestRect = mutableStateOf(Rect.Zero)
     val cardRects = mutableStateMapOf<String, Rect>()
+    val cardArtUrls = mutableStateMapOf<String, String?>()
 }
 
 class InteractiveBackController(
@@ -57,6 +63,9 @@ class InteractiveBackController(
 ) {
     private val mutableProgress = mutableFloatStateOf(0f)
     val progress: State<Float> = mutableProgress
+    private val mutableOpenProgress = mutableFloatStateOf(1f)
+    val openProgress: State<Float> = mutableOpenProgress
+    private var openJob: Job? = null
     val searchBounds = mutableStateOf(Rect.Zero)
     val sharedCoverEnabled = mutableStateOf(true)
     var isDragging by mutableStateOf(false)
@@ -69,7 +78,26 @@ class InteractiveBackController(
     private var closingToEnd = false
     private var restoreCoverJob: Job? = null
 
+    fun startOpen() {
+        openJob?.cancel()
+        mutableOpenProgress.floatValue = 0f
+        openJob =
+            scope.launch {
+                val startNs = System.nanoTime()
+                while (true) {
+                    kotlinx.coroutines.delay(16)
+                    val elapsedMs = (System.nanoTime() - startNs) / 1_000_000f
+                    val raw = (elapsedMs / OPEN_COVER_DURATION_MS).coerceIn(0f, 1f)
+                    mutableOpenProgress.floatValue = FastOutSlowInEasing.transform(raw)
+                    if (raw >= 1f) break
+                }
+                mutableOpenProgress.floatValue = 1f
+            }
+    }
+
     fun begin() {
+        openJob?.cancel()
+        mutableOpenProgress.floatValue = 1f
         activeJob?.cancel()
         restoreCoverJob?.cancel()
         closingToEnd = false
@@ -113,6 +141,8 @@ class InteractiveBackController(
     }
 
     fun closeAnimatedVisual(onComplete: () -> Unit) {
+        openJob?.cancel()
+        mutableOpenProgress.floatValue = 1f
         if (closingToEnd) return
         activeJob?.cancel()
         restoreCoverJob?.cancel()
@@ -182,6 +212,7 @@ class InteractiveBackController(
         const val DRAG_FULL_PROGRESS_FRACTION = 0.72f
         const val SHARED_COVER_RESTORE_DELAY_MS = 300L
         const val DISPOSAL_SETTLE_MS = 100L
+        const val OPEN_COVER_DURATION_MS = 380
         val RELEASE_SPRING =
             spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
 

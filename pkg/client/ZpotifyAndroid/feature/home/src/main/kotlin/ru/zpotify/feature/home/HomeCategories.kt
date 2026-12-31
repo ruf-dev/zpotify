@@ -29,6 +29,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ru.zpotify.core.data.HomeSectionOrder
+import ru.zpotify.designsystem.CoverFlightRegistry
 import ru.zpotify.designsystem.CoverWithFallback
 import ru.zpotify.designsystem.sharedPlaylistCover
 import ru.zpotify.designsystem.tokens.BrandColors
@@ -107,8 +108,12 @@ private fun LikedPlaylistCategory(
                             Modifier
                                 .size(64.dp)
                                 .clip(RoundedCornerShape(BrandShape.BorderRadiusSm))
-                                .coverRectReporter(user.likedPlaylistId, actions.onCoverRectReported, false)
-                                .sharedPlaylistCover(
+                                .coverRectReporter(
+                                    user.likedPlaylistId,
+                                    actions.onCoverRectReported,
+                                    false,
+                                    artworkUrl(playlist?.coverPath ?: songs.firstOrNull()?.coverPath),
+                                ).sharedPlaylistCover(
                                     user.likedPlaylistId,
                                     actions.sharedTransitionScope,
                                     actions.animatedVisibilityScope,
@@ -198,7 +203,12 @@ private fun AlbumsCategory(
                                     modifier =
                                         Modifier
                                             .weight(1f)
-                                            .coverRectReporter(album.uuid, actions.onCoverRectReported, false),
+                                            .coverRectReporter(
+                                                album.uuid,
+                                                actions.onCoverRectReported,
+                                                false,
+                                                artworkUrl(album.coverPath),
+                                            ),
                                 )
                             }
                             if (row.size < 2) Spacer(Modifier.weight(1f))
@@ -252,7 +262,12 @@ private fun PlaylistsCategory(
                                 Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = BrandSpacing.Space4, vertical = BrandSpacing.Space1)
-                                    .coverRectReporter(playlist.uuid, actions.onCoverRectReported, true),
+                                    .coverRectReporter(
+                                        playlist.uuid,
+                                        actions.onCoverRectReported,
+                                        true,
+                                        artworkUrl(playlist.coverPath),
+                                    ),
                         )
                     }
                 }
@@ -265,9 +280,11 @@ private fun Modifier.coverRectReporter(
     uuid: String,
     callback: ((String, androidx.compose.ui.geometry.Rect) -> Unit)?,
     wideCover: Boolean,
+    coverUrl: String? = null,
 ): Modifier {
-    if (callback == null) return this
+    if (callback == null && coverUrl == null) return this
     return this.onGloballyPositioned { coords ->
+        if (coverUrl != null) CoverFlightRegistry.cardArtUrls[uuid] = coverUrl
         val b = coords.boundsInWindow()
         val rect =
             if (wideCover) {
@@ -276,6 +293,6 @@ private fun Modifier.coverRectReporter(
             } else {
                 b
             }
-        callback(uuid, rect)
+        callback?.invoke(uuid, rect)
     }
 }

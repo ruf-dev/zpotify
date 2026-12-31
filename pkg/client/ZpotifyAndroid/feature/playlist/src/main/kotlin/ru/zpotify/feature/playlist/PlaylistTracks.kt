@@ -443,7 +443,7 @@ private fun TrackRow(
                 modifier = Modifier.size(PlaylistSizes.ActionIcon),
             )
         }
-        if (state.canManagePlaylist) {
+        if (state.canManagePlaylist && state.reorderEnabled) {
             IconButton(
                 onClick = {},
                 modifier =

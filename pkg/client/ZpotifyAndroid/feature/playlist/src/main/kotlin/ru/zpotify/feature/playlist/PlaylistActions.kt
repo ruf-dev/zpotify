@@ -37,6 +37,7 @@ internal data class PlaylistActions(
     val onTrackReorderStart: () -> Unit = {},
     val onTrackReorderPreview: (Long, Int) -> Unit = { _, _ -> },
     val onTrackReorderCommit: () -> Unit = {},
+    val onSetReorderEnabled: (Boolean) -> Unit = {},
     val onDismissFeedback: () -> Unit = {},
     val onShareUrl: () -> String = { "" },
 )

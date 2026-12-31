@@ -73,6 +73,7 @@ data class PlaylistUiState(
     val batchAddingTracks: Boolean = false,
     val downloadAllPending: Boolean = false,
     val reorderPending: Boolean = false,
+    val reorderEnabled: Boolean = false,
     val artistSuggestions: List<FavoriteArtist> = emptyList(),
     val artistSuggestionsLoading: Boolean = false,
     val feedbackMessageRes: Int? = null,

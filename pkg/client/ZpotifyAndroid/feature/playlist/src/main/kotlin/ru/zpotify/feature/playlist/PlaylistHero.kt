@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -80,6 +81,7 @@ import ru.zpotify.core.data.FavoritePlaylist
 import ru.zpotify.designsystem.CoverFlightRegistry
 import ru.zpotify.designsystem.CoverWithFallback
 import ru.zpotify.designsystem.LocalBackGestureProgress
+import ru.zpotify.designsystem.LocalOpenCoverProgress
 import ru.zpotify.designsystem.LocalReducedMotion
 import ru.zpotify.designsystem.LocalSharedCoverEnabled
 import ru.zpotify.designsystem.ShimmerBlock
@@ -90,9 +92,10 @@ import ru.zpotify.designsystem.tokens.BrandShape
 import ru.zpotify.designsystem.tokens.BrandSpacing
 import ru.zpotify.designsystem.tokens.BrandTypography
 import ru.zpotify.designsystem.uuidToSeed
+import kotlin.math.roundToInt
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
+@Suppress("LongMethod", "CyclomaticComplexMethod")
 internal fun PlaylistHero(
     state: PlaylistUiState,
     isAlbum: Boolean,
@@ -104,110 +107,356 @@ internal fun PlaylistHero(
     onBack: () -> Unit,
     onRetryMetadata: () -> Unit,
     onToggleSave: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope?,
-    animatedVisibilityScope: AnimatedVisibilityScope?,
+    collectionUuid: String = "",
 ) {
     var editOpen by rememberSaveable { mutableStateOf(false) }
     var addOpen by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val onEdit: () -> Unit = { editOpen = true }
+    val onAdd: () -> Unit = { addOpen = true }
+    val closeProgress = LocalBackGestureProgress.current
+    val reducedMotion = LocalReducedMotion.current
+    val textEnter = remember { Animatable(if (reducedMotion) 1f else 0f) }
+    val controlsEnter = remember { Animatable(if (reducedMotion) 1f else 0f) }
+    LaunchedEffect(collectionUuid, reducedMotion) {
+        textEnter.snapTo(if (reducedMotion) 1f else 0f)
+        controlsEnter.snapTo(if (reducedMotion) 1f else 0f)
+        textEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS, delayMillis = 210))
+        controlsEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS, delayMillis = 260))
+    }
     if (editOpen && state.metadata != null) EditPlaylistDialog(state, actions, onDismiss = { editOpen = false })
     if (addOpen) AddTracksDialog(state, actions, onDismiss = { addOpen = false })
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(bottom = PlaylistSizes.HeroBottom),
-        verticalArrangement = Arrangement.spacedBy(PlaylistSizes.HeroGap),
-    ) {
-        when {
-            state.metadata != null -> {
-                PlaylistHeroContent(
-                    state,
-                    isAlbum,
-                    onPlayAll,
-                    coverHeight,
-                    phaseProgress,
-                    artworkUrl,
-                    onBack,
-                    onToggleSave,
-                    actions,
-                    { editOpen = true },
-                    { addOpen = true },
-                    sharedTransitionScope,
-                    animatedVisibilityScope,
-                )
-            }
 
-            state.metadataStatus == PlaylistMetadataStatus.Loading -> {
-                PlaylistBackButton(onBack)
-                PlaylistHeroSkeleton(coverHeight)
-            }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Box(
+            modifier =
+                Modifier
+                    .statusBarsPadding()
+                    .padding(start = 20.dp, top = 4.dp)
+                    .graphicsLayer { alpha = (1f - closeProgress.value * 5f).coerceIn(0f, 1f) },
+        ) {
+            PlaylistBackButton(onBack)
+        }
 
-            else -> {
-                PlaylistBackButton(onBack)
-                PlaylistMetadataError(state.metadataStatus, onRetryMetadata, isAlbum)
+        PlaylistHeroStage(
+            state = state,
+            coverHeight = coverHeight,
+            phaseProgress = phaseProgress,
+            artworkUrl = artworkUrl,
+            coverUuid = collectionUuid.ifEmpty { state.metadata?.uuid.orEmpty() },
+            bodyContent = {
+                val playlist = state.metadata
+                when {
+                    playlist != null -> {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
+                            modifier =
+                                Modifier.graphicsLayer {
+                                    alpha = (textEnter.value * (1f - closeProgress.value * 4f)).coerceIn(0f, 1f)
+                                    translationY =
+                                        (1f - textEnter.value) * 26.dp.toPx() + closeProgress.value * 36.dp.toPx()
+                                },
+                        ) {
+                            Text(
+                                text =
+                                    stringResource(
+                                        if (isAlbum) {
+                                            if (playlist.kind == 2) R.string.single_type else R.string.album_type
+                                        } else {
+                                            R.string.playlist_type
+                                        },
+                                    ),
+                                color = BrandColors.ColorFgTertiary,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = PlaylistTypography.TypeLetterSpacing,
+                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = playlist.name,
+                                    color = BrandColors.ColorFgPrimary,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (!playlist.isPublic) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Lock,
+                                        contentDescription = stringResource(R.string.private_playlist),
+                                        tint = BrandColors.ColorFgTertiary,
+                                        modifier =
+                                            Modifier
+                                                .padding(start = BrandSpacing.Space2)
+                                                .size(PlaylistSizes.SmallIcon),
+                                    )
+                                }
+                            }
+                            Text(
+                                text =
+                                    if (isAlbum) {
+                                        playlist.artists
+                                            .firstOrNull()
+                                            ?.name
+                                            .orEmpty()
+                                    } else {
+                                        stringResource(
+                                            R.string.playlist_author,
+                                            playlist.ownerUsername ?: stringResource(R.string.unknown),
+                                        )
+                                    },
+                                color = BrandColors.ColorFgAccent,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            PlaylistMeta(state, isAlbum)
+                        }
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
+                            verticalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
+                            modifier =
+                                Modifier.graphicsLayer {
+                                    alpha = (controlsEnter.value * (1f - closeProgress.value * 4f)).coerceIn(0f, 1f)
+                                    translationY =
+                                        (1f - controlsEnter.value) * 28.dp.toPx() + closeProgress.value * 44.dp.toPx()
+                                },
+                        ) {
+                            if (state.songs.any { it.filePath.isNotBlank() }) {
+                                Button(
+                                    onClick = onPlayAll,
+                                    modifier = Modifier.heightIn(min = PlaylistSizes.TouchTarget),
+                                ) {
+                                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                                    Text(stringResource(R.string.play))
+                                }
+                                IconButton(
+                                    onClick = actions.onShufflePlay,
+                                    modifier = Modifier.size(PlaylistSizes.TouchTarget).testTag("playlistShuffle"),
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Shuffle,
+                                        contentDescription = stringResource(R.string.shuffle_play),
+                                        tint = BrandColors.ColorFgPrimary,
+                                    )
+                                }
+                            }
+                            if (state.saveVisible) SaveButton(state, onToggleSave)
+                            IconButton(
+                                onClick = actions.onDownloadAll,
+                                enabled = !state.downloadAllPending,
+                                modifier = Modifier.size(PlaylistSizes.TouchTarget).testTag("playlistDownloadAll"),
+                            ) {
+                                if (state.downloadAllPending) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(PlaylistSizes.Progress),
+                                        strokeWidth = 2.dp,
+                                        color = BrandColors.ColorFgAccent,
+                                    )
+                                } else {
+                                    val allDownloaded =
+                                        state.songs.isNotEmpty() && state.songs.all { it.id in state.downloadedIds }
+                                    Icon(
+                                        imageVector = if (allDownloaded) Icons.Filled.Check else Icons.Filled.Download,
+                                        contentDescription =
+                                            stringResource(
+                                                if (allDownloaded) {
+                                                    R.string.remove_all_downloads
+                                                } else {
+                                                    R.string.download_all
+                                                },
+                                            ),
+                                        tint =
+                                            if (allDownloaded) {
+                                                BrandColors.ColorFgAccent
+                                            } else {
+                                                BrandColors.ColorFgPrimary
+                                            },
+                                    )
+                                }
+                            }
+                            if (state.canManagePlaylist) {
+                                IconButton(
+                                    onClick = actions.onTogglePublic,
+                                    enabled = !state.managementPending,
+                                    modifier = Modifier.size(PlaylistSizes.TouchTarget).testTag("playlistPublicToggle"),
+                                ) {
+                                    Icon(
+                                        imageVector =
+                                            if (playlist.isPublic) {
+                                                Icons.Filled.LockOpen
+                                            } else {
+                                                Icons.Filled.Lock
+                                            },
+                                        contentDescription =
+                                            stringResource(
+                                                if (playlist.isPublic) R.string.make_private else R.string.make_public,
+                                            ),
+                                        tint = BrandColors.ColorFgPrimary,
+                                    )
+                                }
+                            }
+                            Box {
+                                var menuOpen by remember { mutableStateOf(false) }
+                                IconButton(
+                                    onClick = { menuOpen = true },
+                                    modifier = Modifier.testTag("playlistOverflow"),
+                                ) {
+                                    Icon(
+                                        Icons.Filled.MoreVert,
+                                        contentDescription =
+                                            stringResource(
+                                                if (isAlbum) R.string.album_options else R.string.playlist_options,
+                                            ),
+                                        tint = BrandColors.ColorFgPrimary,
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = menuOpen,
+                                    onDismissRequest = { menuOpen = false },
+                                    shape = RoundedCornerShape(BrandShape.BorderRadiusMd),
+                                    containerColor = BrandColors.ColorBgSecondary,
+                                    modifier = Modifier.semantics { testTagsAsResourceId = true },
+                                ) {
+                                    androidx.activity.compose.BackHandler(onBack = { menuOpen = false })
+                                    if (state.canManagePlaylist) {
+                                        DropdownMenuItem(text = {
+                                            Text(
+                                                stringResource(R.string.edit_playlist),
+                                            )
+                                        }, onClick = {
+                                            menuOpen = false
+                                            onEdit()
+                                        }, modifier = Modifier.testTag("menuEditPlaylist"))
+                                        DropdownMenuItem(text = {
+                                            Text(
+                                                stringResource(R.string.add_tracks),
+                                            )
+                                        }, onClick = {
+                                            menuOpen = false
+                                            onAdd()
+                                        }, modifier = Modifier.testTag("menuAddTracks"))
+                                    }
+                                    if (state.saveVisible) {
+                                        DropdownMenuItem(text = {
+                                            Text(
+                                                stringResource(
+                                                    if (state.isSaved) {
+                                                        R.string.unsave_playlist
+                                                    } else {
+                                                        R.string.save_playlist
+                                                    },
+                                                ),
+                                            )
+                                        }, onClick = {
+                                            menuOpen = false
+                                            actions.onToggleSave()
+                                        })
+                                    }
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.share_link)) },
+                                        onClick = {
+                                            menuOpen = false
+                                            val url = actions.onShareUrl()
+                                            if (url.isNotBlank()) {
+                                                val intent =
+                                                    android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                                        type = "text/plain"
+                                                        putExtra(android.content.Intent.EXTRA_TEXT, url)
+                                                    }
+                                                context.startActivity(
+                                                    android.content.Intent.createChooser(
+                                                        intent,
+                                                        context.getString(R.string.share_link),
+                                                    ),
+                                                )
+                                            }
+                                        },
+                                        modifier = Modifier.testTag("menuShare"),
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    state.metadataStatus == PlaylistMetadataStatus.Loading -> {
+                        Box(Modifier.height(150.dp))
+                    }
+
+                    else -> {
+                        PlaylistMetadataError(state.metadataStatus, onRetryMetadata, isAlbum)
+                    }
+                }
+            },
+        )
+
+        val playlist = state.metadata
+        if (playlist != null) {
+            Column(
+                modifier =
+                    Modifier
+                        .padding(horizontal = PlaylistSizes.HeroHorizontal)
+                        .padding(top = PlaylistSizes.HeroGap)
+                        .graphicsLayer {
+                            alpha = (1f - closeProgress.value * 3.5f).coerceIn(0f, 1f)
+                            translationY = closeProgress.value * 40.dp.toPx()
+                        },
+                verticalArrangement = Arrangement.spacedBy(PlaylistSizes.HeroGap),
+            ) {
+                PlaylistTags(playlist)
+                if (state.saveError) {
+                    Text(
+                        text = stringResource(R.string.save_error),
+                        color = BrandColors.ColorError,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("saveError"),
+                    )
+                }
+                PlaylistDescription(playlist)
             }
         }
     }
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-@Suppress("CyclomaticComplexMethod", "LongMethod")
-private fun PlaylistHeroContent(
+@Suppress("LongMethod", "CyclomaticComplexMethod")
+private fun PlaylistHeroStage(
     state: PlaylistUiState,
-    isAlbum: Boolean,
-    onPlayAll: () -> Unit,
     coverHeight: Dp,
     phaseProgress: Float,
     artworkUrl: (String?) -> String?,
-    onBack: () -> Unit,
-    onToggleSave: () -> Unit,
-    actions: PlaylistActions,
-    onEdit: () -> Unit,
-    onAdd: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope?,
-    animatedVisibilityScope: AnimatedVisibilityScope?,
+    coverUuid: String,
+    bodyContent: @Composable () -> Unit,
 ) {
-    val playlist = requireNotNull(state.metadata)
-    val context = LocalContext.current
-    val density = LocalDensity.current
     val closeProgress = LocalBackGestureProgress.current
-    val sharedEnabled = LocalSharedCoverEnabled.current
-    val coverSharedModifier =
-        if (sharedEnabled.value) {
-            Modifier.sharedPlaylistCover(playlist.uuid, sharedTransitionScope, animatedVisibilityScope)
-        } else {
-            Modifier
-        }
-    val reducedMotion = LocalReducedMotion.current
-    val textEnter = remember { Animatable(if (reducedMotion) 1f else 0f) }
-    val controlsEnter = remember { Animatable(if (reducedMotion) 1f else 0f) }
-    var infoBlockHeightPx by remember { mutableIntStateOf(0) }
-    LaunchedEffect(playlist.uuid) {
-        textEnter.snapTo(if (reducedMotion) 1f else 0f)
-        controlsEnter.snapTo(if (reducedMotion) 1f else 0f)
-        textEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS, delayMillis = 40))
-        controlsEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS, delayMillis = 95))
-    }
-    val coverPx = with(density) { coverHeight.toPx() }
+    val openProgress = LocalOpenCoverProgress.current
+    val density = LocalDensity.current
+    val p = phaseProgress.coerceIn(0f, 1f)
     val gapPx = with(density) { 8.dp.toPx() }
     val onCoverInsetPx = with(density) { 10.dp.toPx() }
-    val infoPx = if (infoBlockHeightPx > 0) infoBlockHeightPx.toFloat() else with(density) { 150.dp.toPx() }
-    val p = phaseProgress.coerceIn(0f, 1f)
-    val belowOffsetPx = coverPx + gapPx
-    val onCoverOffsetPx = (coverPx - infoPx - onCoverInsetPx).coerceAtLeast(coverPx * 0.42f)
-    val totalHeroHeightDp = with(density) { (coverPx + infoPx * (1f - p) + gapPx * (1f - p)).toDp() }
+    val horizontalPaddingPx = with(density) { PlaylistSizes.HeroHorizontal.toPx() }.roundToInt()
+    val playlist = state.metadata
+    val coverModel = CoverFlightRegistry.cardArtUrls[coverUuid] ?: artworkUrl(playlist?.coverPath)
 
-    Box(modifier = Modifier.fillMaxWidth().height(totalHeroHeightDp)) {
+    val coverContent: @Composable () -> Unit = {
         Box(
             modifier =
                 Modifier
-                    .fillMaxWidth()
-                    .height(coverHeight)
+                    .size(coverHeight)
+                    .clip(RoundedCornerShape(PlaylistSizes.CoverRadius))
+                    .background(BrandColors.ColorBgBase, RoundedCornerShape(PlaylistSizes.CoverRadius))
                     .graphicsLayer {
-                        val t = closeProgress.value.coerceIn(0f, 1f)
+                        val closeT = closeProgress.value.coerceIn(0f, 1f)
+                        val t = maxOf(closeT, 1f - openProgress.value).coerceIn(0f, 1f)
                         val r0 = CoverFlightRegistry.heroRestRect.value
-                        val r1 = CoverFlightRegistry.cardRects[playlist.uuid]
+                        val r1 = CoverFlightRegistry.cardRects[coverUuid]
                         transformOrigin = TransformOrigin(0f, 0f)
                         val canFlyToCard = r1 != null && r0.width > 0f && r0.height > 0f
-                        if (t > 0.0005f && canFlyToCard) {
+                        if (t > 0.0005f && !canFlyToCard) {
+                            alpha = 0f
+                        } else if (t > 0.0005f && canFlyToCard) {
                             val w = r0.width
                             val h = r0.height
                             scaleX = 1f + (r1.width / w - 1f) * t
@@ -215,11 +464,6 @@ private fun PlaylistHeroContent(
                             translationX = (r1.left - r0.left) * t
                             translationY = (r1.top - r0.top) * t
                             alpha = 1f
-                        } else if (t > 0.0005f) {
-                            transformOrigin = TransformOrigin(0.5f, 0f)
-                            scaleX = 1f - 0.15f * t
-                            scaleY = 1f - 0.15f * t
-                            alpha = (1f - t).coerceIn(0f, 1f)
                         } else {
                             alpha = 1f
                             scaleX = 1f
@@ -228,293 +472,81 @@ private fun PlaylistHeroContent(
                             translationY = 0f
                         }
                     }.onGloballyPositioned { coords ->
-                        if (closeProgress.value <= 0.001f) {
+                        if (closeProgress.value <= 0.001f && openProgress.value >= 0.999f) {
                             CoverFlightRegistry.heroRestRect.value = coords.boundsInWindow()
                         }
                     },
         ) {
             CoverWithFallback(
-                coverUrl = artworkUrl(playlist.coverPath),
-                seed = uuidToSeed(playlist.uuid),
-                name = playlist.name,
+                coverUrl = coverModel,
+                seed = uuidToSeed(coverUuid),
+                name = playlist?.name.orEmpty(),
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                        .drawWithContent {
-                            drawContent()
-                            val closeT = closeProgress.value.coerceIn(0f, 1f)
-                            if (p > 0.002f && closeT <= 0.001f) {
-                                val fadeStart = (1f - 0.62f * p).coerceIn(0.32f, 1f)
-                                drawRect(
-                                    brush =
-                                        Brush.verticalGradient(
-                                            0f to Color.Black,
-                                            fadeStart to Color.Black,
-                                            1f to Color.Transparent,
-                                        ),
-                                    blendMode = BlendMode.DstIn,
-                                )
-                            }
-                        }.clip(RoundedCornerShape(PlaylistSizes.CoverRadius))
-                        .then(coverSharedModifier)
+                        .clip(RoundedCornerShape(PlaylistSizes.CoverRadius))
                         .testTag("playlistCover"),
-                avatarUrl = state.user?.pictureUrl?.takeIf { state.user.likedPlaylistId == playlist.uuid },
-                avatarLabel = playlist.name,
-                centerSquare = true,
+                avatarUrl =
+                    state.user?.pictureUrl?.takeIf {
+                        playlist != null &&
+                            state.user.likedPlaylistId == playlist.uuid
+                    },
+                avatarLabel = playlist?.name,
+                centerSquare = false,
             )
             if (p > 0.002f) {
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .graphicsLayer { alpha = (1f - closeProgress.value).coerceIn(0f, 1f) }
+                        .graphicsLayer { alpha = p * (1f - closeProgress.value).coerceIn(0f, 1f) }
                         .background(
                             Brush.verticalGradient(
-                                listOf(Color.Transparent, BrandColors.ColorBgBase.copy(alpha = 0.42f * p)),
+                                colorStops =
+                                    arrayOf(
+                                        0f to Color.Transparent,
+                                        (1f - 0.55f * p).coerceIn(0.35f, 1f) to Color.Transparent,
+                                        1f to BrandColors.ColorBgBase.copy(alpha = 0.94f * p),
+                                    ),
                             ),
                         ),
                 )
             }
-            Box(
-                Modifier.fillMaxWidth().height(68.dp).background(
-                    Brush.verticalGradient(
-                        listOf(Color.Black.copy(alpha = 0.32f), Color.Transparent),
-                    ),
-                ),
-            )
-        }
-        Box(
-            Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 32.dp, top = 32.dp)
-                .graphicsLayer { alpha = (1f - closeProgress.value * 5f).coerceIn(0f, 1f) },
-        ) { PlaylistBackButton(onBack) }
-
-        Column(
-            modifier =
-                Modifier
-                    .align(Alignment.TopStart)
-                    .fillMaxWidth()
-                    .padding(horizontal = PlaylistSizes.HeroHorizontal)
-                    .graphicsLayer { translationY = belowOffsetPx * (1f - p) + onCoverOffsetPx * p }
-                    .onSizeChanged { infoBlockHeightPx = it.height },
-            verticalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
-        ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
-                modifier =
-                    Modifier.graphicsLayer {
-                        alpha = (textEnter.value * (1f - closeProgress.value * 4f)).coerceIn(0f, 1f)
-                        translationY = (1f - textEnter.value) * 26.dp.toPx() + closeProgress.value * 36.dp.toPx()
-                    },
-            ) {
-                Text(
-                    text =
-                        stringResource(
-                            if (isAlbum) {
-                                if (playlist.kind == 2) R.string.single_type else R.string.album_type
-                            } else {
-                                R.string.playlist_type
-                            },
-                        ),
-                    color = BrandColors.ColorFgTertiary,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = PlaylistTypography.TypeLetterSpacing,
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = playlist.name,
-                        color = BrandColors.ColorFgPrimary,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (!playlist.isPublic) {
-                        Icon(
-                            imageVector = Icons.Filled.Lock,
-                            contentDescription = stringResource(R.string.private_playlist),
-                            tint = BrandColors.ColorFgTertiary,
-                            modifier =
-                                Modifier
-                                    .padding(start = BrandSpacing.Space2)
-                                    .size(PlaylistSizes.SmallIcon),
-                        )
-                    }
-                }
-                Text(
-                    text =
-                        if (isAlbum) {
-                            playlist.artists
-                                .firstOrNull()
-                                ?.name
-                                .orEmpty()
-                        } else {
-                            stringResource(
-                                R.string.playlist_author,
-                                playlist.ownerUsername ?: stringResource(R.string.unknown),
-                            )
-                        },
-                    color = BrandColors.ColorFgAccent,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                PlaylistMeta(state, isAlbum)
-            }
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
-                verticalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
-                modifier =
-                    Modifier.graphicsLayer {
-                        alpha = (controlsEnter.value * (1f - closeProgress.value * 4f)).coerceIn(0f, 1f)
-                        translationY = (1f - controlsEnter.value) * 28.dp.toPx() + closeProgress.value * 44.dp.toPx()
-                    },
-            ) {
-                if (state.songs.any { it.filePath.isNotBlank() }) {
-                    Button(onClick = onPlayAll, modifier = Modifier.heightIn(min = PlaylistSizes.TouchTarget)) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                        Text(stringResource(R.string.play))
-                    }
-                    IconButton(
-                        onClick = actions.onShufflePlay,
-                        modifier = Modifier.size(PlaylistSizes.TouchTarget).testTag("playlistShuffle"),
-                    ) {
-                        Icon(
-                            Icons.Filled.Shuffle,
-                            contentDescription = stringResource(R.string.shuffle_play),
-                            tint = BrandColors.ColorFgPrimary,
-                        )
-                    }
-                }
-                if (state.saveVisible) SaveButton(state, onToggleSave)
-                IconButton(
-                    onClick = actions.onDownloadAll,
-                    enabled = !state.downloadAllPending,
-                    modifier = Modifier.size(PlaylistSizes.TouchTarget).testTag("playlistDownloadAll"),
-                ) {
-                    if (state.downloadAllPending) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(PlaylistSizes.Progress),
-                            strokeWidth = 2.dp,
-                            color = BrandColors.ColorFgAccent,
-                        )
-                    } else {
-                        val allDownloaded =
-                            state.songs.isNotEmpty() && state.songs.all { it.id in state.downloadedIds }
-                        Icon(
-                            imageVector = if (allDownloaded) Icons.Filled.Check else Icons.Filled.Download,
-                            contentDescription =
-                                stringResource(
-                                    if (allDownloaded) R.string.remove_all_downloads else R.string.download_all,
-                                ),
-                            tint =
-                                if (allDownloaded) BrandColors.ColorFgAccent else BrandColors.ColorFgPrimary,
-                        )
-                    }
-                }
-                if (state.canManagePlaylist) {
-                    IconButton(
-                        onClick = actions.onTogglePublic,
-                        enabled = !state.managementPending,
-                        modifier = Modifier.size(PlaylistSizes.TouchTarget).testTag("playlistPublicToggle"),
-                    ) {
-                        Icon(
-                            imageVector = if (playlist.isPublic) Icons.Filled.LockOpen else Icons.Filled.Lock,
-                            contentDescription =
-                                stringResource(if (playlist.isPublic) R.string.make_private else R.string.make_public),
-                            tint = BrandColors.ColorFgPrimary,
-                        )
-                    }
-                }
-                Box {
-                    var menuOpen by remember { mutableStateOf(false) }
-                    IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("playlistOverflow")) {
-                        Icon(
-                            Icons.Filled.MoreVert,
-                            contentDescription =
-                                stringResource(if (isAlbum) R.string.album_options else R.string.playlist_options),
-                            tint = BrandColors.ColorFgPrimary,
-                        )
-                    }
-                    DropdownMenu(
-                        expanded = menuOpen,
-                        onDismissRequest = { menuOpen = false },
-                        shape = RoundedCornerShape(BrandShape.BorderRadiusMd),
-                        containerColor = BrandColors.ColorBgSecondary,
-                        modifier = Modifier.semantics { testTagsAsResourceId = true },
-                    ) {
-                        androidx.activity.compose.BackHandler(onBack = { menuOpen = false })
-                        if (state.canManagePlaylist) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.edit_playlist)) }, onClick = {
-                                menuOpen = false
-                                onEdit()
-                            }, modifier = Modifier.testTag("menuEditPlaylist"))
-                            DropdownMenuItem(text = { Text(stringResource(R.string.add_tracks)) }, onClick = {
-                                menuOpen = false
-                                onAdd()
-                            }, modifier = Modifier.testTag("menuAddTracks"))
-                        }
-                        if (state.saveVisible) {
-                            DropdownMenuItem(text = {
-                                Text(
-                                    stringResource(
-                                        if (state.isSaved) R.string.unsave_playlist else R.string.save_playlist,
-                                    ),
-                                )
-                            }, onClick = {
-                                menuOpen = false
-                                actions.onToggleSave()
-                            })
-                        }
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.share_link)) },
-                            onClick = {
-                                menuOpen = false
-                                val url = actions.onShareUrl()
-                                if (url.isNotBlank()) {
-                                    val intent =
-                                        android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                                            type = "text/plain"
-                                            putExtra(android.content.Intent.EXTRA_TEXT, url)
-                                        }
-                                    context.startActivity(
-                                        android.content.Intent.createChooser(
-                                            intent,
-                                            context.getString(R.string.share_link),
-                                        ),
-                                    )
-                                }
-                            },
-                            modifier = Modifier.testTag("menuShare"),
-                        )
-                    }
-                }
-            }
         }
     }
-    Column(
-        modifier =
-            Modifier
-                .padding(horizontal = PlaylistSizes.HeroHorizontal)
-                .graphicsLayer {
-                    alpha = (1f - closeProgress.value).coerceIn(0f, 1f)
-                    translationY = closeProgress.value * 80.dp.toPx()
-                },
-        verticalArrangement = Arrangement.spacedBy(PlaylistSizes.HeroGap),
-    ) {
-        PlaylistTags(playlist)
-        if (state.saveError) {
-            Text(
-                text = stringResource(R.string.save_error),
-                color = BrandColors.ColorError,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.testTag("saveError"),
-            )
+
+    androidx.compose.ui.layout.Layout(
+        modifier = Modifier.fillMaxWidth(),
+        content = {
+            coverContent()
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = PlaylistSizes.HeroHorizontal),
+                verticalArrangement = Arrangement.spacedBy(PlaylistSizes.HeroGap),
+            ) {
+                bodyContent()
+            }
+        },
+    ) { measurables, constraints ->
+        val coverPlaceable = measurables[0].measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val bodyConstraints = constraints.copy(minWidth = 0, minHeight = 0)
+        val bodyPlaceable = measurables[1].measure(bodyConstraints)
+        val bodyHeightPx = bodyPlaceable.height.toFloat()
+        val coverHeightPx = coverPlaceable.height.toFloat()
+        val bodyTopPx =
+            (coverHeightPx + gapPx) +
+                (
+                    ((coverHeightPx - bodyHeightPx - onCoverInsetPx).coerceAtLeast(coverHeightPx * 0.45f)) -
+                        (coverHeightPx + gapPx)
+                ) *
+                p
+        val layoutHeightPx = (bodyTopPx + bodyHeightPx + gapPx).coerceAtLeast(coverHeightPx).toInt()
+        val bodyStartX = ((constraints.maxWidth - bodyPlaceable.width) / 2).coerceAtLeast(horizontalPaddingPx)
+        layout(constraints.maxWidth, layoutHeightPx) {
+            coverPlaceable.placeRelative((constraints.maxWidth - coverPlaceable.width) / 2, 0)
+            bodyPlaceable.placeRelative(bodyStartX, bodyTopPx.toInt())
         }
-        PlaylistDescription(playlist)
     }
 }
 
@@ -637,24 +669,6 @@ private fun PlaylistDescription(playlist: FavoritePlaylist) {
             )
         }
     }
-}
-
-@Composable
-private fun PlaylistHeroSkeleton(coverHeight: Dp) {
-    ShimmerBlock(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(coverHeight)
-                .clip(RoundedCornerShape(PlaylistSizes.CoverRadius)),
-    )
-    Column(verticalArrangement = Arrangement.spacedBy(BrandSpacing.Space2)) {
-        ShimmerBlock(Modifier.fillMaxWidth(0.2f).height(BrandTypography.FontSizeXs.value.dp))
-        ShimmerBlock(Modifier.fillMaxWidth(0.65f).height(BrandTypography.FontSize3xl.value.dp))
-        ShimmerBlock(Modifier.fillMaxWidth(0.4f).height(BrandTypography.FontSizeMd.value.dp))
-        ShimmerBlock(Modifier.fillMaxWidth(0.5f).height(BrandTypography.FontSizeSm.value.dp))
-    }
-    ShimmerBlock(Modifier.fillMaxWidth(0.55f).height(PlaylistSizes.ActionIcon))
 }
 
 @Composable

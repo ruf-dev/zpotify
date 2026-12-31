@@ -54,6 +54,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -120,7 +122,11 @@ internal fun AlbumCard(
                     color = BrandColors.ColorBorder,
                     shape = RoundedCornerShape(BrandShape.BorderRadiusMd),
                 ).clickable(onClick = onClick)
-                .testTag("album-${item.uuid}"),
+                .onGloballyPositioned { coords ->
+                    if (coords.size.width > 0) {
+                        ru.zpotify.designsystem.CoverFlightRegistry.cardRects[item.uuid] = coords.boundsInWindow()
+                    }
+                }.testTag("album-${item.uuid}"),
     ) {
         CoverWithFallback(
             coverUrl = artworkUrl,

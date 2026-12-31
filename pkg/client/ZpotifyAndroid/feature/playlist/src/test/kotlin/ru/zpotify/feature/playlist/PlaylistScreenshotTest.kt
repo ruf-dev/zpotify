@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -40,6 +41,29 @@ class PlaylistScreenshotTest {
     @Before
     fun setUp() {
         listState = LazyListState()
+    }
+
+    @Test
+    fun trackReorderHiddenByDefaultAndVisibleWhenEnabled() {
+        var state by mutableStateOf(contentState().copy(metadata = metadata.copy(canEdit = true)))
+        val firstTag = "trackDrag-" + state.songs.first().id
+        composeRule.setContent {
+            ZpotifyTheme(reducedMotion = true) {
+                PlaylistScreen(
+                    state = state,
+                    deepLinkTrackId = null,
+                    actions = actions,
+                    loggingOut = false,
+                    artworkUrl = { null },
+                    listState = listState,
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        assert(composeRule.onAllNodesWithTag(firstTag, useUnmergedTree = true).fetchSemanticsNodes().isEmpty())
+        composeRule.runOnIdle { state = state.copy(reorderEnabled = true) }
+        composeRule.waitForIdle()
+        assert(composeRule.onAllNodesWithTag(firstTag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
     }
 
     @Test

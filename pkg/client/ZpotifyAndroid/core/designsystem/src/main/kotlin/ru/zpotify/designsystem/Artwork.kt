@@ -45,6 +45,7 @@ fun CoverWithFallback(
     avatarLabel: String? = null,
     centerSquare: Boolean = false,
 ) {
+    var loadFailed by remember(coverUrl) { mutableStateOf(false) }
     BoxWithConstraints(modifier) {
         val artworkSize = minOf(maxWidth, maxHeight)
         val generativeModifier =
@@ -53,18 +54,21 @@ fun CoverWithFallback(
             } else {
                 Modifier.fillMaxSize()
             }
-        GenerativeArtwork(seed = seed, modifier = generativeModifier)
+        if (coverUrl.isNullOrBlank() || loadFailed) {
+            GenerativeArtwork(seed = seed, modifier = generativeModifier)
+        }
         when {
-            !coverUrl.isNullOrBlank() -> {
+            !coverUrl.isNullOrBlank() && !loadFailed -> {
                 AsyncImage(
                     model = coverUrl,
                     contentDescription = name,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
+                    onError = { loadFailed = true },
                 )
             }
 
-            !avatarUrl.isNullOrBlank() -> {
+            !avatarUrl.isNullOrBlank() && loadFailed -> {
                 AvatarCover(
                     url = avatarUrl,
                     name = name,

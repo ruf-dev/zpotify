@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -69,6 +70,7 @@ import ru.zpotify.core.data.FavoriteSong
 import ru.zpotify.core.data.PlaybackController
 import ru.zpotify.core.data.PlaybackUiState
 import ru.zpotify.designsystem.LocalBackGestureProgress
+import ru.zpotify.designsystem.LocalOpenCoverProgress
 import ru.zpotify.designsystem.LocalReducedMotion
 import ru.zpotify.designsystem.LocalSearchButtonBounds
 import ru.zpotify.designsystem.LocalSharedCoverEnabled
@@ -173,6 +175,7 @@ fun AuthenticatedNavigation(
                 },
             ),
         LocalBackGestureProgress provides backController.progress,
+        LocalOpenCoverProgress provides backController.openProgress,
         LocalSearchButtonBounds provides backController.searchBounds,
         LocalSharedCoverEnabled provides backController.sharedCoverEnabled,
     ) {
@@ -225,10 +228,13 @@ fun AuthenticatedNavigation(
                 val previewListState = remember { LazyListState() }
                 LaunchedEffect(previousRoute, isHomeRoute) {
                     if (!isHomeRoute) {
-                        previewListState.scrollToItem(
-                            homeListState.firstVisibleItemIndex,
-                            homeListState.firstVisibleItemScrollOffset,
-                        )
+                        snapshotFlow {
+                            homeListState.firstVisibleItemIndex to homeListState.firstVisibleItemScrollOffset
+                        }.collect { (index, offset) ->
+                            if (!backController.isDragging && backController.progress.value == 0f) {
+                                previewListState.scrollToItem(index, offset)
+                            }
+                        }
                     }
                 }
                 if (!isHomeRoute) {
@@ -238,7 +244,14 @@ fun AuthenticatedNavigation(
                                 .fillMaxSize()
                                 .background(BrandColors.ColorBgBase)
                                 .graphicsLayer {
-                                    alpha = if (backController.progress.value > 0.0005f) 1f else 0f
+                                    alpha =
+                                        if (backController.progress.value > 0.0005f ||
+                                            backController.openProgress.value < 0.999f
+                                        ) {
+                                            1f
+                                        } else {
+                                            0f
+                                        }
                                 }.pointerInput(Unit) {
                                     awaitEachGesture {
                                         awaitFirstDown(pass = PointerEventPass.Initial).consume()
@@ -298,7 +311,6 @@ fun AuthenticatedNavigation(
                 }
 
                 SharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
-                    val slideDuration = motionDuration(reducedMotion, ZpotifyMotion.SLOW)
                     val genericBackLayer: @Composable (content: @Composable () -> Unit) -> Unit = { content ->
                         val p = backController.progress
                         Box(
@@ -320,16 +332,10 @@ fun AuthenticatedNavigation(
                         startDestination = initialRoute,
                         modifier = Modifier.fillMaxSize(),
                         enterTransition = {
-                            slideInHorizontally(
-                                initialOffsetX = { it / 4 },
-                                animationSpec = tween<IntOffset>(durationMillis = slideDuration),
-                            ) + fadeIn(motionSpec(reducedMotion, ZpotifyMotion.QUICK))
+                            fadeIn(motionSpec(reducedMotion, ZpotifyMotion.SLOW))
                         },
                         exitTransition = {
-                            slideOutHorizontally(
-                                targetOffsetX = { -it / 5 },
-                                animationSpec = tween<IntOffset>(durationMillis = slideDuration),
-                            ) + fadeOut(motionSpec(reducedMotion, ZpotifyMotion.QUICK))
+                            fadeOut(motionSpec(reducedMotion, ZpotifyMotion.SLOW))
                         },
                         popEnterTransition = { EnterTransition.None },
                         popExitTransition = { ExitTransition.None },
@@ -365,6 +371,7 @@ fun AuthenticatedNavigation(
                             arguments = collectionArguments(),
                         ) { entry ->
                             val uuid = requireNotNull(entry.arguments?.getString(PLAYLIST_UUID_ARGUMENT))
+                            LaunchedEffect(uuid) { backController.startOpen() }
                             val trackId = entry.arguments?.getLong(TRACK_ID_ARGUMENT).toTrackId()
                             PlaylistRoute(
                                 uuid = uuid,
@@ -383,8 +390,6 @@ fun AuthenticatedNavigation(
                                 onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
                                 bottomAccessory = miniPlayerSlot,
                                 viewModel = playlistViewModelFactory(uuid, trackId),
-                                sharedTransitionScope = this@SharedTransitionLayout,
-                                animatedVisibilityScope = this@composable,
                             )
                         }
                         composable(
@@ -393,6 +398,7 @@ fun AuthenticatedNavigation(
                         ) { entry ->
                             val uuid = requireNotNull(entry.arguments?.getString(PLAYLIST_UUID_ARGUMENT))
                             val trackId = entry.arguments?.getLong(TRACK_ID_ARGUMENT).toTrackId()
+                            LaunchedEffect(uuid) { backController.startOpen() }
                             Box(
                                 modifier =
                                     Modifier
@@ -425,8 +431,6 @@ fun AuthenticatedNavigation(
                                     onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
                                     bottomAccessory = miniPlayerSlot,
                                     viewModel = playlistViewModelFactory(uuid, trackId),
-                                    sharedTransitionScope = this@SharedTransitionLayout,
-                                    animatedVisibilityScope = this@composable,
                                 )
                             }
                         }

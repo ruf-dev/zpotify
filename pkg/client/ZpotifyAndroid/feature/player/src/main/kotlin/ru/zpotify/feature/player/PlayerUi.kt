@@ -182,11 +182,10 @@ fun ExpandedPlayerOverlay(
                     if (lastTime != 0L && elapsed > 0) velocity = amount * 1000f / elapsed
                     lastTime = change.uptimeMillis
                     drag = (drag + amount).coerceAtLeast(0f)
-                    scope.launch { offset.snapTo(drag * 0.6f) }
+                    scope.launch { offset.snapTo(drag) }
                     change.consume()
                 })
-            }.statusBarsPadding()
-            .padding(start = 22.dp, end = 22.dp, top = 6.dp, bottom = 8.dp),
+            }.padding(start = 22.dp, end = 22.dp, top = 10.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(

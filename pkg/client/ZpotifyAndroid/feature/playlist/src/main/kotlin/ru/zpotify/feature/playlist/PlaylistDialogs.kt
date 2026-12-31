@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
@@ -79,7 +81,7 @@ internal fun EditPlaylistDialog(
             )
         },
         text = {
-            Column {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -107,6 +109,21 @@ internal fun EditPlaylistDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("editPlaylistYear"),
                 )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = PlaylistSizes.TouchTarget),
+                ) {
+                    Text(
+                        stringResource(R.string.reorder_tracks_mode),
+                        color = BrandColors.ColorFgPrimary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = state.reorderEnabled,
+                        onCheckedChange = { actions.onSetReorderEnabled(it) },
+                        modifier = Modifier.testTag("editPlaylistReorderSwitch"),
+                    )
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().heightIn(min = PlaylistSizes.TouchTarget),
