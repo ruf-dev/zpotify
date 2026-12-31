@@ -8,6 +8,7 @@
     <string name="shell_drawer_my_playlists">My Playlists</string>
     <string name="shell_drawer_settings">Settings</string>
     <string name="shell_drawer_library">Your Library</string>
+    <string name="shell_drawer_create">Create</string>
     <string name="shell_drawer_no_playlists">No playlists yet</string>
     <string name="shell_drawer_retry">Retry</string>
     <string name="shell_create_playlist">Create playlist</string>

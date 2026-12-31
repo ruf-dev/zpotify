@@ -4,6 +4,7 @@ package ru.zpotify
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,9 +18,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -30,14 +31,12 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DrawerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,7 +44,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,7 +57,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.launch
 import ru.zpotify.designsystem.CoverWithFallback
 import ru.zpotify.designsystem.ShimmerBlock
 import ru.zpotify.designsystem.tokens.BrandColors
@@ -72,21 +69,21 @@ import ru.zpotify.core.designsystem.R as DesignR
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppSidebarContent(
-    drawerState: DrawerState,
+    onClose: () -> Unit,
     onHome: () -> Unit,
     onDownloads: () -> Unit,
     onMyAlbums: () -> Unit,
     onMyPlaylists: () -> Unit,
     onSettings: () -> Unit,
     onOpenPlaylist: (String) -> Unit,
+    onAddTrack: () -> Unit = {},
     viewModel: LibraryDrawerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
     var showCreateDialog by rememberSaveable { mutableStateOf(false) }
 
     fun closeThen(action: () -> Unit) {
-        scope.launch { drawerState.close() }
+        onClose()
         action()
     }
 
@@ -97,11 +94,11 @@ fun AppSidebarContent(
         closeThen { onOpenPlaylist(uuid) }
     }
 
-    ModalDrawerSheet(
-        modifier = Modifier.width(308.dp).fillMaxHeight(),
-        drawerContainerColor = BrandColors.ColorBgSecondary,
-        drawerContentColor = BrandColors.ColorFgPrimary,
-        drawerShape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp),
+    Surface(
+        modifier = Modifier.fillMaxWidth().fillMaxHeight(),
+        color = BrandColors.ColorBgSecondary,
+        contentColor = BrandColors.ColorFgPrimary,
+        shape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp),
     ) {
         Column(
             modifier =
@@ -290,6 +287,42 @@ fun AppSidebarContent(
                     modifier = Modifier.padding(start = BrandSpacing.Space3),
                 )
             }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = BrandSpacing.Space4, vertical = BrandSpacing.Space3)
+                        .border(
+                            width = 1.dp,
+                            color = BrandColors.ColorBorderBright,
+                            shape = RoundedCornerShape(percent = 50),
+                        ).clickable(onClick = onAddTrack)
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                        .testTag("drawerAddTrack"),
+            ) {
+                Surface(
+                    color = BrandColors.ColorBgAccent,
+                    contentColor = BrandColors.ColorFgPrimary,
+                    shape = CircleShape,
+                    modifier = Modifier.size(32.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = stringResource(R.string.shell_drawer_create),
+                        tint = BrandColors.ColorFgPrimary,
+                        modifier = Modifier.padding(8.dp),
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.shell_drawer_create),
+                    color = BrandColors.ColorFgPrimary,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(start = BrandSpacing.Space3),
+                )
+            }
         }
     }
 
@@ -357,6 +390,7 @@ private fun CreatePlaylistDialog(
                     label = { Text(stringResource(R.string.shell_create_playlist_name)) },
                     enabled = !state.creating,
                     singleLine = true,
+                    shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.fillMaxWidth().testTag("createPlaylistNameField"),
                 )
                 Spacer(Modifier.height(BrandSpacing.Space3))
@@ -365,6 +399,7 @@ private fun CreatePlaylistDialog(
                     onValueChange = { description = it },
                     label = { Text(stringResource(R.string.shell_create_playlist_desc)) },
                     enabled = !state.creating,
+                    shape = RoundedCornerShape(24.dp),
                     modifier = Modifier.fillMaxWidth().testTag("createPlaylistDescriptionField"),
                 )
                 Row(

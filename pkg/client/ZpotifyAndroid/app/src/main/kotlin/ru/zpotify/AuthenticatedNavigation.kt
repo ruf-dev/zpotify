@@ -17,28 +17,28 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.DrawerState
-import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +49,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -114,26 +115,18 @@ fun AuthenticatedNavigation(
     homeListState: LazyListState = rememberLazyListState(),
     playlistViewModelFactory: PlaylistViewModelFactory = { _, _ -> hiltViewModel() },
     playbackController: PlaybackController? = null,
-    sidebarContent: (@Composable (DrawerState) -> Unit)? = null,
+    sidebarContent: (@Composable (onClose: () -> Unit) -> Unit)? = null,
+    onOpenAddTrack: () -> Unit = {},
     playerLikeViewModel: PlayerLikeViewModel = hiltViewModel(),
 ) {
     val navController = rememberNavController()
-    val resolvedSidebarContent: @Composable (DrawerState) -> Unit =
-        sidebarContent ?: { drawerState ->
-            AppSidebarContent(
-                drawerState = drawerState,
-                onHome = { navController.popBackStack(AuthenticatedRoutes.HOME, inclusive = false) },
-                onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
-                onMyAlbums = { navController.navigateToTab(AuthenticatedRoutes.MY_ALBUMS) },
-                onMyPlaylists = { navController.navigateToTab(AuthenticatedRoutes.MY_PLAYLISTS) },
-                onSettings = { navController.navigateToTab(AuthenticatedRoutes.SETTINGS) },
-                onOpenPlaylist = { uuid ->
-                    navController.navigate(AuthenticatedRoutes.playlist(uuid)) { launchSingleTop = true }
-                },
-            )
-        }
-    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val drawerController = rememberHomeDrawerController()
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val drawerWidth =
+        minOf(308.dp, LocalConfiguration.current.screenWidthDp.dp * 0.86f)
+    val drawerWidthPx = with(density) { drawerWidth.toPx() }
+
     val reducedMotion = LocalReducedMotion.current
     val playbackState =
         if (playbackController != null) {
@@ -174,10 +167,31 @@ fun AuthenticatedNavigation(
         }
     }
 
+    val resolvedSidebarContent: @Composable (onClose: () -> Unit) -> Unit =
+        sidebarContent ?: { onClose ->
+            AppSidebarContent(
+                onClose = onClose,
+                onHome = { navController.popBackStack(AuthenticatedRoutes.HOME, inclusive = false) },
+                onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
+                onMyAlbums = { navController.navigateToTab(AuthenticatedRoutes.MY_ALBUMS) },
+                onMyPlaylists = { navController.navigateToTab(AuthenticatedRoutes.MY_PLAYLISTS) },
+                onSettings = { navController.navigateToTab(AuthenticatedRoutes.SETTINGS) },
+                onOpenPlaylist = { uuid ->
+                    navController.navigate(AuthenticatedRoutes.playlist(uuid)) { launchSingleTop = true }
+                },
+                onAddTrack = {
+                    onClose()
+                    onOpenAddTrack()
+                },
+            )
+        }
+    LaunchedEffect(isHomeRoute) { if (!isHomeRoute) drawerController.resetClosed() }
     CompositionLocalProvider(
         LocalShellActions provides
             ShellActions(
-                openSidebar = { if (isHomeRoute) scope.launch { drawerState.open() } },
+                openSidebar = {
+                    if (isHomeRoute) drawerController.open(drawerWidthPx, reducedMotion)
+                },
                 openSettings = {
                     navController.navigate(AuthenticatedRoutes.SETTINGS) { launchSingleTop = true }
                 },
@@ -187,52 +201,44 @@ fun AuthenticatedNavigation(
         LocalSearchButtonBounds provides backController.searchBounds,
         LocalSharedCoverEnabled provides backController.sharedCoverEnabled,
     ) {
-        ModalNavigationDrawer(
-            drawerState = drawerState,
-            drawerContent = { resolvedSidebarContent(drawerState) },
-            modifier = Modifier.fillMaxSize(),
-            gesturesEnabled = isHomeRoute && !playerExpanded && drawerState.isOpen,
+        val drawerScrimVisible by remember(drawerWidthPx) {
+            derivedStateOf { drawerController.offsetPx > 1f }
+        }
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .homeDrawerGestures(
+                        controller = drawerController,
+                        drawerWidthPx = drawerWidthPx,
+                        enabled = isHomeRoute && !playerExpanded,
+                        reducedMotion = reducedMotion,
+                    ).scrubbableSwipeBack(
+                        controller = backController,
+                        enabled = !isHomeRoute && !playerExpanded && !drawerController.isOpen,
+                        onCommitPop = { navController.safeBack() },
+                    ),
         ) {
-            var homePullStarted by remember { mutableStateOf(false) }
-            var homeDrawerOpened by remember { mutableStateOf(false) }
-            val homePullModifier =
-                if (isHomeRoute && !playerExpanded) {
-                    Modifier.pointerInput(isHomeRoute) {
-                        val minX = 24.dp.toPx()
-                        val maxX = 110.dp.toPx()
-                        detectHorizontalDragGestures(
-                            onDragStart = { offset -> homePullStarted = offset.x in minX..maxX },
-                            onDragEnd = { homePullStarted = false },
-                            onDragCancel = { homePullStarted = false },
-                            onHorizontalDrag = { change, amount ->
-                                if (homePullStarted && amount > 0f) {
-                                    change.consume()
-                                    if (!homeDrawerOpened) {
-                                        homeDrawerOpened = true
-                                        scope.launch { drawerState.open() }
-                                    }
-                                }
+            if (isHomeRoute) {
+                Box(
+                    modifier =
+                        Modifier
+                            .width(drawerWidth)
+                            .fillMaxHeight()
+                            .testTag("homeDrawerPanel")
+                            .graphicsLayer {
+                                translationX = -(drawerWidthPx - drawerController.offsetPx).coerceAtLeast(0f)
                             },
-                        )
-                    }
-                } else {
-                    Modifier
+                ) {
+                    resolvedSidebarContent { drawerController.close(reducedMotion) }
                 }
-            LaunchedEffect(drawerState.isOpen) { if (!drawerState.isOpen) homeDrawerOpened = false }
+            }
             Box(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .scrubbableSwipeBack(
-                            controller = backController,
-                            enabled = !isHomeRoute && !playerExpanded && !drawerState.isOpen,
-                            onCommitPop = { navController.safeBack() },
-                        ).then(homePullModifier),
+                        .graphicsLayer { translationX = drawerController.offsetPx },
             ) {
-                BackHandler(enabled = drawerState.isOpen) {
-                    scope.launch { drawerState.close() }
-                }
-                val previousRoute = navController.previousBackStackEntry?.destination?.route
                 HomeRoute(
                     onLogout = onLogout,
                     loggingOut = loggingOut,
@@ -260,163 +266,222 @@ fun AuthenticatedNavigation(
                         CoverFlightRegistry.cardRects[uuid] = rect
                     },
                 )
-                if (!isHomeRoute) {
+                if (drawerScrimVisible) {
                     Box(
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .pointerInput(Unit) {
-                                    awaitEachGesture {
-                                        awaitFirstDown(pass = PointerEventPass.Initial).consume()
-                                    }
-                                },
+                                .graphicsLayer {
+                                    alpha =
+                                        (drawerController.offsetPx / drawerWidthPx).coerceIn(0f, 1f) * 0.45f
+                                }.background(Color.Black)
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    onClick = { drawerController.close(reducedMotion) },
+                                ).testTag("homeDrawerScrim"),
                     )
                 }
+            }
+            val previousRoute = navController.previousBackStackEntry?.destination?.route
+            if (!isHomeRoute) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .pointerInput(Unit) {
+                                awaitEachGesture {
+                                    awaitFirstDown(pass = PointerEventPass.Initial).consume()
+                                }
+                            },
+                )
+            }
 
-                val myAlbumsGridState = remember { LazyGridState() }
-                val myPlaylistsListState = remember { LazyListState() }
-                val previewMyAlbumsGridState = remember { LazyGridState() }
-                val previewMyPlaylistsListState = remember { LazyListState() }
-                var stablePreviewRoute by remember { mutableStateOf<String?>(null) }
-                val previousIsCollection =
-                    previousRoute == AuthenticatedRoutes.MY_ALBUMS || previousRoute == AuthenticatedRoutes.MY_PLAYLISTS
-                val previewSyncIdle = backController.progress.value == 0f && !backController.isPreviewActive
-                if (!isHomeRoute && previousIsCollection && previewSyncIdle) {
-                    if (stablePreviewRoute != previousRoute) stablePreviewRoute = previousRoute
+            val myAlbumsGridState = remember { LazyGridState() }
+            val myPlaylistsListState = remember { LazyListState() }
+            val previewMyAlbumsGridState = remember { LazyGridState() }
+            val previewMyPlaylistsListState = remember { LazyListState() }
+            var stablePreviewRoute by remember { mutableStateOf<String?>(null) }
+            val previousIsCollection =
+                previousRoute == AuthenticatedRoutes.MY_ALBUMS || previousRoute == AuthenticatedRoutes.MY_PLAYLISTS
+            val previewSyncIdle = backController.progress.value == 0f && !backController.isPreviewActive
+            if (!isHomeRoute && previousIsCollection && previewSyncIdle) {
+                if (stablePreviewRoute != previousRoute) stablePreviewRoute = previousRoute
+            }
+            val collectionPreviewRoute: String? =
+                stablePreviewRoute?.takeIf { target ->
+                    !isHomeRoute && (previousRoute == target || currentRoute == target)
                 }
-                val collectionPreviewRoute: String? =
-                    stablePreviewRoute?.takeIf { target ->
-                        !isHomeRoute && (previousRoute == target || currentRoute == target)
+            LaunchedEffect(currentRoute, collectionPreviewRoute) {
+                if (currentRoute != null && currentRoute == collectionPreviewRoute) {
+                    repeat(3) { withFrameNanos { } }
+                    if (currentRoute == stablePreviewRoute && backController.progress.value == 0f) {
+                        stablePreviewRoute = null
                     }
-                LaunchedEffect(currentRoute, collectionPreviewRoute) {
-                    if (currentRoute != null && currentRoute == collectionPreviewRoute) {
-                        repeat(3) { withFrameNanos { } }
-                        if (currentRoute == stablePreviewRoute && backController.progress.value == 0f) {
-                            stablePreviewRoute = null
+                }
+            }
+            LaunchedEffect(collectionPreviewRoute, isHomeRoute) {
+                if (!isHomeRoute) {
+                    when (collectionPreviewRoute) {
+                        AuthenticatedRoutes.MY_ALBUMS -> {
+                            snapshotFlow {
+                                myAlbumsGridState.firstVisibleItemIndex to
+                                    myAlbumsGridState.firstVisibleItemScrollOffset
+                            }.collect { (index, offset) ->
+                                if (!backController.isDragging && backController.progress.value == 0f) {
+                                    previewMyAlbumsGridState.scrollToItem(index, offset)
+                                }
+                            }
+                        }
+
+                        AuthenticatedRoutes.MY_PLAYLISTS -> {
+                            snapshotFlow {
+                                myPlaylistsListState.firstVisibleItemIndex to
+                                    myPlaylistsListState.firstVisibleItemScrollOffset
+                            }.collect { (index, offset) ->
+                                if (!backController.isDragging && backController.progress.value == 0f) {
+                                    previewMyPlaylistsListState.scrollToItem(index, offset)
+                                }
+                            }
                         }
                     }
                 }
-                LaunchedEffect(collectionPreviewRoute, isHomeRoute) {
-                    if (!isHomeRoute) {
-                        when (collectionPreviewRoute) {
-                            AuthenticatedRoutes.MY_ALBUMS -> {
-                                snapshotFlow {
-                                    myAlbumsGridState.firstVisibleItemIndex to
-                                        myAlbumsGridState.firstVisibleItemScrollOffset
-                                }.collect { (index, offset) ->
-                                    if (!backController.isDragging && backController.progress.value == 0f) {
-                                        previewMyAlbumsGridState.scrollToItem(index, offset)
-                                    }
+            }
+            if (collectionPreviewRoute != null) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .background(BrandColors.ColorBgBase)
+                            .pointerInput(Unit) {
+                                awaitEachGesture {
+                                    awaitFirstDown(pass = PointerEventPass.Initial).consume()
                                 }
-                            }
+                            },
+                ) {
+                    when (collectionPreviewRoute) {
+                        AuthenticatedRoutes.MY_ALBUMS -> {
+                            MyAlbumsRoute(
+                                viewModel = homeViewModel,
+                                onBack = {},
+                                onAlbum = {},
+                                onHome = {},
+                                onLogout = {},
+                                loggingOut = false,
+                                bottomAccessory = miniPlayerSlot,
+                                sharedTransitionScope = null,
+                                animatedVisibilityScope = null,
+                                gridState = previewMyAlbumsGridState,
+                            )
+                        }
 
-                            AuthenticatedRoutes.MY_PLAYLISTS -> {
-                                snapshotFlow {
-                                    myPlaylistsListState.firstVisibleItemIndex to
-                                        myPlaylistsListState.firstVisibleItemScrollOffset
-                                }.collect { (index, offset) ->
-                                    if (!backController.isDragging && backController.progress.value == 0f) {
-                                        previewMyPlaylistsListState.scrollToItem(index, offset)
-                                    }
-                                }
-                            }
+                        AuthenticatedRoutes.MY_PLAYLISTS -> {
+                            MyPlaylistsRoute(
+                                viewModel = homeViewModel,
+                                onBack = {},
+                                onPlaylist = {},
+                                onHome = {},
+                                onLogout = {},
+                                loggingOut = false,
+                                bottomAccessory = miniPlayerSlot,
+                                sharedTransitionScope = null,
+                                animatedVisibilityScope = null,
+                                listState = previewMyPlaylistsListState,
+                            )
                         }
                     }
                 }
-                if (collectionPreviewRoute != null) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .background(BrandColors.ColorBgBase)
-                                .pointerInput(Unit) {
-                                    awaitEachGesture {
-                                        awaitFirstDown(pass = PointerEventPass.Initial).consume()
+            }
+
+            SharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
+                val genericBackLayer: @Composable (entryId: String, content: @Composable () -> Unit) -> Unit =
+                    { entryId, content ->
+                        if (entryId == currentBackStackEntry?.id) {
+                            val p = backController.progress
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        val progress = p.value
+                                        translationX = size.width * progress
+                                        alpha = 1f
+                                    },
+                            ) { content() }
+                        }
+                    }
+                val searchBackLayer: @Composable (
+                    content: @Composable () -> Unit,
+                ) -> Unit = { content -> content() }
+
+                NavHost(
+                    navController = navController,
+                    startDestination = initialRoute,
+                    modifier = Modifier.fillMaxSize(),
+                    enterTransition = {
+                        fadeIn(motionSpec(reducedMotion, ZpotifyMotion.SLOW))
+                    },
+                    exitTransition = {
+                        fadeOut(motionSpec(reducedMotion, ZpotifyMotion.SLOW))
+                    },
+                    popEnterTransition = { EnterTransition.None },
+                    popExitTransition = { ExitTransition.None },
+                ) {
+                    composable(AuthenticatedRoutes.HOME) {
+                        Box(modifier = Modifier.fillMaxSize())
+                    }
+                    composable(
+                        route = AuthenticatedRoutes.PLAYLIST,
+                        arguments = collectionArguments(),
+                    ) { entry ->
+                        val uuid = requireNotNull(entry.arguments?.getString(PLAYLIST_UUID_ARGUMENT))
+                        LaunchedEffect(uuid) { backController.startOpen() }
+                        val trackId = entry.arguments?.getLong(TRACK_ID_ARGUMENT).toTrackId()
+                        if (entry.id == currentBackStackEntry?.id) {
+                            PlaylistRoute(
+                                uuid = uuid,
+                                deepLinkTrackId = trackId,
+                                onBack = { backController.closeAnimatedVisual { navController.safeBack() } },
+                                onHome = {
+                                    navController.popBackStack(
+                                        AuthenticatedRoutes.HOME,
+                                        inclusive = false,
+                                    )
+                                },
+                                onLogout = onLogout,
+                                loggingOut = loggingOut,
+                                onAlbumRoute = { albumUuid, albumTrackId ->
+                                    navController.navigate(AuthenticatedRoutes.album(albumUuid, albumTrackId)) {
+                                        popUpTo(AuthenticatedRoutes.PLAYLIST) { inclusive = true }
+                                        launchSingleTop = true
                                     }
                                 },
-                    ) {
-                        when (collectionPreviewRoute) {
-                            AuthenticatedRoutes.MY_ALBUMS -> {
-                                MyAlbumsRoute(
-                                    viewModel = homeViewModel,
-                                    onBack = {},
-                                    onAlbum = {},
-                                    onHome = {},
-                                    onLogout = {},
-                                    loggingOut = false,
-                                    bottomAccessory = miniPlayerSlot,
-                                    sharedTransitionScope = null,
-                                    animatedVisibilityScope = null,
-                                    gridState = previewMyAlbumsGridState,
-                                )
-                            }
-
-                            AuthenticatedRoutes.MY_PLAYLISTS -> {
-                                MyPlaylistsRoute(
-                                    viewModel = homeViewModel,
-                                    onBack = {},
-                                    onPlaylist = {},
-                                    onHome = {},
-                                    onLogout = {},
-                                    loggingOut = false,
-                                    bottomAccessory = miniPlayerSlot,
-                                    sharedTransitionScope = null,
-                                    animatedVisibilityScope = null,
-                                    listState = previewMyPlaylistsListState,
-                                )
-                            }
+                                onSearch = { navController.navigateToTab(AuthenticatedRoutes.SEARCH) },
+                                onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
+                                bottomAccessory = miniPlayerSlot,
+                                viewModel = playlistViewModelFactory(uuid, trackId),
+                            )
                         }
                     }
-                }
-
-                SharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
-                    val genericBackLayer: @Composable (entryId: String, content: @Composable () -> Unit) -> Unit =
-                        { entryId, content ->
-                            if (entryId == currentBackStackEntry?.id) {
-                                val p = backController.progress
-                                Box(
+                    composable(
+                        route = AuthenticatedRoutes.ALBUM,
+                        arguments = collectionArguments(),
+                    ) { entry ->
+                        val uuid = requireNotNull(entry.arguments?.getString(PLAYLIST_UUID_ARGUMENT))
+                        val trackId = entry.arguments?.getLong(TRACK_ID_ARGUMENT).toTrackId()
+                        LaunchedEffect(uuid) { backController.startOpen() }
+                        if (entry.id == currentBackStackEntry?.id) {
+                            Box(
+                                modifier =
                                     Modifier
                                         .fillMaxSize()
-                                        .graphicsLayer {
-                                            val progress = p.value
-                                            translationX = size.width * progress
-                                            alpha = 1f
-                                        },
-                                ) { content() }
-                            }
-                        }
-                    val searchBackLayer: @Composable (
-                        content: @Composable () -> Unit,
-                    ) -> Unit = { content -> content() }
-
-                    NavHost(
-                        navController = navController,
-                        startDestination = initialRoute,
-                        modifier = Modifier.fillMaxSize(),
-                        enterTransition = {
-                            fadeIn(motionSpec(reducedMotion, ZpotifyMotion.SLOW))
-                        },
-                        exitTransition = {
-                            fadeOut(motionSpec(reducedMotion, ZpotifyMotion.SLOW))
-                        },
-                        popEnterTransition = { EnterTransition.None },
-                        popExitTransition = { ExitTransition.None },
-                    ) {
-                        composable(AuthenticatedRoutes.HOME) {
-                            Box(modifier = Modifier.fillMaxSize())
-                        }
-                        composable(
-                            route = AuthenticatedRoutes.PLAYLIST,
-                            arguments = collectionArguments(),
-                        ) { entry ->
-                            val uuid = requireNotNull(entry.arguments?.getString(PLAYLIST_UUID_ARGUMENT))
-                            LaunchedEffect(uuid) { backController.startOpen() }
-                            val trackId = entry.arguments?.getLong(TRACK_ID_ARGUMENT).toTrackId()
-                            if (entry.id == currentBackStackEntry?.id) {
-                                PlaylistRoute(
+                                        .testTag("albumRoute-${trackId ?: NO_TRACK_ID}"),
+                            ) {
+                                AlbumRoute(
                                     uuid = uuid,
                                     deepLinkTrackId = trackId,
-                                    onBack = { backController.closeAnimatedVisual { navController.safeBack() } },
+                                    onBack = {
+                                        backController.closeAnimatedVisual { navController.safeBack() }
+                                    },
                                     onHome = {
                                         navController.popBackStack(
                                             AuthenticatedRoutes.HOME,
@@ -425,9 +490,11 @@ fun AuthenticatedNavigation(
                                     },
                                     onLogout = onLogout,
                                     loggingOut = loggingOut,
-                                    onAlbumRoute = { albumUuid, albumTrackId ->
-                                        navController.navigate(AuthenticatedRoutes.album(albumUuid, albumTrackId)) {
-                                            popUpTo(AuthenticatedRoutes.PLAYLIST) { inclusive = true }
+                                    onPlaylistRoute = { playlistUuid, playlistTrackId ->
+                                        navController.navigate(
+                                            AuthenticatedRoutes.playlist(playlistUuid, playlistTrackId),
+                                        ) {
+                                            popUpTo(AuthenticatedRoutes.ALBUM) { inclusive = true }
                                             launchSingleTop = true
                                         }
                                     },
@@ -438,78 +505,11 @@ fun AuthenticatedNavigation(
                                 )
                             }
                         }
-                        composable(
-                            route = AuthenticatedRoutes.ALBUM,
-                            arguments = collectionArguments(),
-                        ) { entry ->
-                            val uuid = requireNotNull(entry.arguments?.getString(PLAYLIST_UUID_ARGUMENT))
-                            val trackId = entry.arguments?.getLong(TRACK_ID_ARGUMENT).toTrackId()
-                            LaunchedEffect(uuid) { backController.startOpen() }
-                            if (entry.id == currentBackStackEntry?.id) {
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxSize()
-                                            .testTag("albumRoute-${trackId ?: NO_TRACK_ID}"),
-                                ) {
-                                    AlbumRoute(
-                                        uuid = uuid,
-                                        deepLinkTrackId = trackId,
-                                        onBack = {
-                                            backController.closeAnimatedVisual { navController.safeBack() }
-                                        },
-                                        onHome = {
-                                            navController.popBackStack(
-                                                AuthenticatedRoutes.HOME,
-                                                inclusive = false,
-                                            )
-                                        },
-                                        onLogout = onLogout,
-                                        loggingOut = loggingOut,
-                                        onPlaylistRoute = { playlistUuid, playlistTrackId ->
-                                            navController.navigate(
-                                                AuthenticatedRoutes.playlist(playlistUuid, playlistTrackId),
-                                            ) {
-                                                popUpTo(AuthenticatedRoutes.ALBUM) { inclusive = true }
-                                                launchSingleTop = true
-                                            }
-                                        },
-                                        onSearch = { navController.navigateToTab(AuthenticatedRoutes.SEARCH) },
-                                        onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
-                                        bottomAccessory = miniPlayerSlot,
-                                        viewModel = playlistViewModelFactory(uuid, trackId),
-                                    )
-                                }
-                            }
-                        }
-                        composable(AuthenticatedRoutes.SEARCH) { entry ->
-                            if (entry.id == currentBackStackEntry?.id) {
-                                searchBackLayer {
-                                    SearchRoute(
-                                        onHome = {
-                                            navController.popBackStack(
-                                                AuthenticatedRoutes.HOME,
-                                                inclusive = false,
-                                            )
-                                        },
-                                        onBack = {
-                                            backController.closeAnimatedVisual { navController.safeBack() }
-                                        },
-                                        onPlaylist = { uuid ->
-                                            navController.navigate(AuthenticatedRoutes.playlist(uuid))
-                                        },
-                                        onAlbum = { uuid -> navController.navigate(AuthenticatedRoutes.album(uuid)) },
-                                        onLogout = onLogout,
-                                        loggingOut = loggingOut,
-                                        onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
-                                        bottomAccessory = miniPlayerSlot,
-                                    )
-                                }
-                            }
-                        }
-                        composable(AuthenticatedRoutes.DOWNLOADS) { entry ->
-                            genericBackLayer(entry.id) {
-                                DownloadsRoute(
+                    }
+                    composable(AuthenticatedRoutes.SEARCH) { entry ->
+                        if (entry.id == currentBackStackEntry?.id) {
+                            searchBackLayer {
+                                SearchRoute(
                                     onHome = {
                                         navController.popBackStack(
                                             AuthenticatedRoutes.HOME,
@@ -519,156 +519,182 @@ fun AuthenticatedNavigation(
                                     onBack = {
                                         backController.closeAnimatedVisual { navController.safeBack() }
                                     },
-                                    onSearch = { navController.navigateToTab(AuthenticatedRoutes.SEARCH) },
-                                    onDownloads = {},
-                                    onLogout = onLogout,
-                                    loggingOut = loggingOut,
-                                    bottomAccessory = miniPlayerSlot,
-                                )
-                            }
-                        }
-                        composable(AuthenticatedRoutes.MY_ALBUMS) { entry ->
-                            genericBackLayer(entry.id) {
-                                MyAlbumsRoute(
-                                    viewModel = homeViewModel,
-                                    onBack = {
-                                        backController.closeAnimatedVisual { navController.safeBack() }
+                                    onPlaylist = { uuid ->
+                                        navController.navigate(AuthenticatedRoutes.playlist(uuid))
                                     },
                                     onAlbum = { uuid -> navController.navigate(AuthenticatedRoutes.album(uuid)) },
-                                    onHome = {
-                                        navController.popBackStack(
-                                            AuthenticatedRoutes.HOME,
-                                            inclusive = false,
-                                        )
-                                    },
                                     onLogout = onLogout,
                                     loggingOut = loggingOut,
-                                    onSearch = { navController.navigateToTab(AuthenticatedRoutes.SEARCH) },
                                     onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
-                                    bottomAccessory = miniPlayerSlot,
-                                    gridState = myAlbumsGridState,
-                                )
-                            }
-                        }
-                        composable(AuthenticatedRoutes.MY_PLAYLISTS) { entry ->
-                            genericBackLayer(entry.id) {
-                                MyPlaylistsRoute(
-                                    viewModel = homeViewModel,
-                                    onBack = {
-                                        backController.closeAnimatedVisual { navController.safeBack() }
-                                    },
-                                    onPlaylist = { uuid -> navController.navigate(AuthenticatedRoutes.playlist(uuid)) },
-                                    onHome = {
-                                        navController.popBackStack(
-                                            AuthenticatedRoutes.HOME,
-                                            inclusive = false,
-                                        )
-                                    },
-                                    onLogout = onLogout,
-                                    loggingOut = loggingOut,
-                                    onSearch = { navController.navigateToTab(AuthenticatedRoutes.SEARCH) },
-                                    onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
-                                    bottomAccessory = miniPlayerSlot,
-                                    listState = myPlaylistsListState,
-                                )
-                            }
-                        }
-                        composable(AuthenticatedRoutes.SETTINGS) { entry ->
-                            genericBackLayer(entry.id) {
-                                SettingsRoute(
-                                    onBack = {
-                                        backController.closeAnimatedVisual { navController.safeBack() }
-                                    },
-                                    onHome = {
-                                        navController.popBackStack(
-                                            AuthenticatedRoutes.HOME,
-                                            inclusive = false,
-                                        )
-                                    },
-                                    onSearch = { navController.navigateToTab(AuthenticatedRoutes.SEARCH) },
-                                    onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
-                                    onLogout = onLogout,
-                                    loggingOut = loggingOut,
                                     bottomAccessory = miniPlayerSlot,
                                 )
                             }
                         }
                     }
+                    composable(AuthenticatedRoutes.DOWNLOADS) { entry ->
+                        genericBackLayer(entry.id) {
+                            DownloadsRoute(
+                                onHome = {
+                                    navController.popBackStack(
+                                        AuthenticatedRoutes.HOME,
+                                        inclusive = false,
+                                    )
+                                },
+                                onBack = {
+                                    backController.closeAnimatedVisual { navController.safeBack() }
+                                },
+                                onSearch = { navController.navigateToTab(AuthenticatedRoutes.SEARCH) },
+                                onDownloads = {},
+                                onLogout = onLogout,
+                                loggingOut = loggingOut,
+                                bottomAccessory = miniPlayerSlot,
+                            )
+                        }
+                    }
+                    composable(AuthenticatedRoutes.MY_ALBUMS) { entry ->
+                        genericBackLayer(entry.id) {
+                            MyAlbumsRoute(
+                                viewModel = homeViewModel,
+                                onBack = {
+                                    backController.closeAnimatedVisual { navController.safeBack() }
+                                },
+                                onAlbum = { uuid -> navController.navigate(AuthenticatedRoutes.album(uuid)) },
+                                onHome = {
+                                    navController.popBackStack(
+                                        AuthenticatedRoutes.HOME,
+                                        inclusive = false,
+                                    )
+                                },
+                                onLogout = onLogout,
+                                loggingOut = loggingOut,
+                                onSearch = { navController.navigateToTab(AuthenticatedRoutes.SEARCH) },
+                                onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
+                                bottomAccessory = miniPlayerSlot,
+                                gridState = myAlbumsGridState,
+                            )
+                        }
+                    }
+                    composable(AuthenticatedRoutes.MY_PLAYLISTS) { entry ->
+                        genericBackLayer(entry.id) {
+                            MyPlaylistsRoute(
+                                viewModel = homeViewModel,
+                                onBack = {
+                                    backController.closeAnimatedVisual { navController.safeBack() }
+                                },
+                                onPlaylist = { uuid -> navController.navigate(AuthenticatedRoutes.playlist(uuid)) },
+                                onHome = {
+                                    navController.popBackStack(
+                                        AuthenticatedRoutes.HOME,
+                                        inclusive = false,
+                                    )
+                                },
+                                onLogout = onLogout,
+                                loggingOut = loggingOut,
+                                onSearch = { navController.navigateToTab(AuthenticatedRoutes.SEARCH) },
+                                onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
+                                bottomAccessory = miniPlayerSlot,
+                                listState = myPlaylistsListState,
+                            )
+                        }
+                    }
+                    composable(AuthenticatedRoutes.SETTINGS) { entry ->
+                        genericBackLayer(entry.id) {
+                            SettingsRoute(
+                                onBack = {
+                                    backController.closeAnimatedVisual { navController.safeBack() }
+                                },
+                                onHome = {
+                                    navController.popBackStack(
+                                        AuthenticatedRoutes.HOME,
+                                        inclusive = false,
+                                    )
+                                },
+                                onSearch = { navController.navigateToTab(AuthenticatedRoutes.SEARCH) },
+                                onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
+                                onLogout = onLogout,
+                                loggingOut = loggingOut,
+                                bottomAccessory = miniPlayerSlot,
+                            )
+                        }
+                    }
                 }
+            }
 
-                BackHandler(enabled = !isHomeRoute && !drawerState.isOpen && !playerExpanded) {
-                    backController.closeAnimatedVisual { navController.safeBack() }
-                }
+            BackHandler(enabled = drawerController.isOpen || drawerController.isDragging) {
+                drawerController.close(reducedMotion)
+            }
+            BackHandler(enabled = !isHomeRoute && !drawerController.isOpen && !playerExpanded) {
+                backController.closeAnimatedVisual { navController.safeBack() }
+            }
 
-                if (playbackController != null) {
-                    AnimatedVisibility(
-                        visible = playerExpanded && playbackState.currentSong != null,
-                        modifier =
-                            Modifier
-                                .align(Alignment.TopCenter)
-                                .fillMaxSize()
-                                .padding(bottom = bottomBarClearance),
-                        enter =
-                            slideInVertically(
-                                initialOffsetY = { it },
-                                animationSpec =
-                                    tween<IntOffset>(
-                                        durationMillis = slideDurationForOverlay(reducedMotion),
-                                    ),
-                            ) + fadeIn(motionSpec(reducedMotion)),
-                        exit =
-                            slideOutVertically(
-                                targetOffsetY = { it },
-                                animationSpec =
-                                    tween<IntOffset>(
-                                        durationMillis = slideDurationForOverlay(reducedMotion),
-                                    ),
-                            ) + fadeOut(motionSpec(reducedMotion)),
-                    ) {
-                        ExpandedPlayerOverlay(
-                            state = playbackState,
-                            onClose = { playerExpanded = false },
-                            onToggle = { playbackController.togglePlayPause() },
-                            onNext = { playbackController.next() },
-                            onPrevious = { playbackController.previous() },
-                            onSeekFraction = { playbackController.seekToFraction(it) },
-                            modifier = Modifier.fillMaxSize(),
-                            isCurrentLiked = (playbackState.currentSong?.id in playerLikeState.likedIds),
-                            onToggleLike = {
-                                playbackState.currentSong?.let { playerLikeViewModel.toggleLike(it.id) }
-                            },
-                            onToggleShuffle = { playbackController.toggleShuffle() },
-                            onToggleRepeat = { playbackController.cycleRepeatMode() },
-                            onArtistClick = {
-                                android.widget.Toast
-                                    .makeText(
-                                        context,
-                                        artistComingSoonText,
-                                        android.widget.Toast.LENGTH_SHORT,
-                                    ).show()
-                            },
-                            onTrackClick = {
-                                val source = playbackState.sourceId?.takeIf { it.isNotBlank() }
-                                playerExpanded = false
-                                if (source != null) {
-                                    navController.navigate(AuthenticatedRoutes.playlist(source)) {
+            if (playbackController != null) {
+                AnimatedVisibility(
+                    visible = playerExpanded && playbackState.currentSong != null,
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxSize()
+                            .padding(bottom = bottomBarClearance),
+                    enter =
+                        slideInVertically(
+                            initialOffsetY = { it },
+                            animationSpec =
+                                tween<IntOffset>(
+                                    durationMillis = slideDurationForOverlay(reducedMotion),
+                                ),
+                        ) + fadeIn(motionSpec(reducedMotion)),
+                    exit =
+                        slideOutVertically(
+                            targetOffsetY = { it },
+                            animationSpec =
+                                tween<IntOffset>(
+                                    durationMillis = slideDurationForOverlay(reducedMotion),
+                                ),
+                        ) + fadeOut(motionSpec(reducedMotion)),
+                ) {
+                    ExpandedPlayerOverlay(
+                        state = playbackState,
+                        onClose = { playerExpanded = false },
+                        onToggle = { playbackController.togglePlayPause() },
+                        onNext = { playbackController.next() },
+                        onPrevious = { playbackController.previous() },
+                        onSeekFraction = { playbackController.seekToFraction(it) },
+                        modifier = Modifier.fillMaxSize(),
+                        isCurrentLiked = (playbackState.currentSong?.id in playerLikeState.likedIds),
+                        onToggleLike = {
+                            playbackState.currentSong?.let { playerLikeViewModel.toggleLike(it.id) }
+                        },
+                        onToggleShuffle = { playbackController.toggleShuffle() },
+                        onToggleRepeat = { playbackController.cycleRepeatMode() },
+                        onArtistClick = {
+                            android.widget.Toast
+                                .makeText(
+                                    context,
+                                    artistComingSoonText,
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                        },
+                        onTrackClick = {
+                            val source = playbackState.sourceId?.takeIf { it.isNotBlank() }
+                            playerExpanded = false
+                            if (source != null) {
+                                navController.navigate(AuthenticatedRoutes.playlist(source)) {
+                                    launchSingleTop =
+                                        true
+                                }
+                            } else {
+                                val likedId = playerLikeState.likedPlaylistId
+                                if (likedId != null) {
+                                    navController.navigate(AuthenticatedRoutes.playlist(likedId)) {
                                         launchSingleTop =
                                             true
                                     }
                                 } else {
-                                    val likedId = playerLikeState.likedPlaylistId
-                                    if (likedId != null) {
-                                        navController.navigate(AuthenticatedRoutes.playlist(likedId)) {
-                                            launchSingleTop =
-                                                true
-                                        }
-                                    } else {
-                                        navController.popBackStack(AuthenticatedRoutes.HOME, inclusive = false)
-                                    }
+                                    navController.popBackStack(AuthenticatedRoutes.HOME, inclusive = false)
                                 }
-                            },
-                        )
-                    }
+                            }
+                        },
+                    )
                 }
             }
         }

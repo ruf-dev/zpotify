@@ -3,8 +3,12 @@
 package ru.zpotify
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -12,6 +16,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -110,6 +116,98 @@ class AuthenticatedNavigationTest {
     }
 
     @Test
+    fun drawerFollowsFingerFromMiddleOfHomeAndScrimClosesIt() {
+        setContent(
+            sidebarContent = { onClose ->
+                androidx.compose.foundation.layout.Box(
+                    Modifier
+                        .fillMaxSize()
+                        .testTag("fakeDrawer"),
+                )
+            },
+        )
+
+        val home = composeRule.onNodeWithTag("homeContentCard")
+        home.performTouchInput {
+            down(
+                androidx.compose.ui.geometry
+                    .Offset(width * 0.5f, height * 0.4f),
+            )
+            repeat(12) {
+                moveBy(
+                    androidx.compose.ui.geometry
+                        .Offset(55f, 0f),
+                    delayMillis = 20,
+                )
+            }
+        }
+        composeRule.mainClock.advanceTimeBy(50)
+        val midLeft =
+            composeRule
+                .onNodeWithTag("homeContentCard")
+                .getBoundsInRoot()
+                .left.value
+        org.junit.Assert.assertTrue("Home should move mid-drag, was $midLeft", midLeft > 100f)
+        composeRule.onNodeWithTag("fakeDrawer").assertIsDisplayed()
+
+        home.performTouchInput { up() }
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(1000)
+        composeRule.waitForIdle()
+        val openLeft =
+            with(composeRule.density) {
+                minOf(308.dp, (411.dp * 0.86f)).toPx()
+            }
+        org.junit.Assert.assertEquals(
+            openLeft,
+            composeRule
+                .onNodeWithTag("homeContentCard")
+                .getBoundsInRoot()
+                .left.value,
+            3f,
+        )
+
+        composeRule.onNodeWithTag("homeDrawerScrim").performClick()
+        composeRule.mainClock.advanceTimeBy(1000)
+        composeRule.waitForIdle()
+        org.junit.Assert.assertEquals(
+            0f,
+            composeRule
+                .onNodeWithTag("homeContentCard")
+                .getBoundsInRoot()
+                .left.value,
+            2f,
+        )
+    }
+
+    @Test
+    fun smallHorizontalPullOnHomeSpringsBackWithoutOpening() {
+        setContent()
+        composeRule.onNodeWithTag("homeContentCard").performTouchInput {
+            down(
+                androidx.compose.ui.geometry
+                    .Offset(width * 0.5f, height * 0.4f),
+            )
+            moveBy(
+                androidx.compose.ui.geometry
+                    .Offset(90f, 2f),
+                delayMillis = 40,
+            )
+            up()
+        }
+        composeRule.mainClock.advanceTimeBy(1000)
+        composeRule.waitForIdle()
+        org.junit.Assert.assertEquals(
+            0f,
+            composeRule
+                .onNodeWithTag("homeContentCard")
+                .getBoundsInRoot()
+                .left.value,
+            2f,
+        )
+    }
+
+    @Test
     fun routeBuildersUseTypedUuidAndOptionalTrack() {
         assertEquals("playlist/a%20b?trackId=42", AuthenticatedRoutes.playlist("a b", 42))
         assertEquals("album/playlist?trackId=-1", AuthenticatedRoutes.album("playlist"))
@@ -118,6 +216,7 @@ class AuthenticatedNavigationTest {
     private fun setContent(
         initialRoute: String = AuthenticatedRoutes.HOME,
         wrongType: Boolean = false,
+        sidebarContent: @androidx.compose.runtime.Composable (onClose: () -> Unit) -> Unit = {},
     ) {
         homeListState = LazyListState()
         val homeViewModel = HomeViewModel(FakeFavoritesRepository())
@@ -129,7 +228,7 @@ class AuthenticatedNavigationTest {
                 loggingOut = false,
                 onSong = {},
                 initialRoute = initialRoute,
-                sidebarContent = {},
+                sidebarContent = sidebarContent,
                 homeViewModel = homeViewModel,
                 homeListState = homeListState,
                 playerLikeViewModel = PlayerLikeViewModel(FakePlaylistRepository(wrongType), PlaylistSessionState()),
