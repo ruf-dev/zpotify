@@ -109,6 +109,10 @@ internal fun PlaylistScreen(
                     source: NestedScrollSource,
                 ): Offset {
                     if (available.y == 0f) return Offset.Zero
+                    if (available.y > 0f) {
+                        val atTop = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+                        if (!atTop) return Offset.Zero
+                    }
                     phaseHolder.cancelSettle()
                     val current = phaseHolder.floatState.floatValue
                     val deltaP = -available.y / phaseRange

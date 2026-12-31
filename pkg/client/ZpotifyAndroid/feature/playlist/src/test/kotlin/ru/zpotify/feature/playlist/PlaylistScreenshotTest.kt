@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.runBlocking
@@ -114,6 +115,55 @@ class PlaylistScreenshotTest {
         }
         check(rootHeight - collapsedTrackTop > rootHeight * 0.6f) {
             "Expected tracks to occupy majority of viewport: top=$collapsedTrackTop height=$rootHeight"
+        }
+    }
+
+    @Test
+    fun coverReexpandsOnlyAfterListReachesTop() {
+        show(contentState(count = 30))
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("playlistContent").performTouchInput {
+            swipeUp(startY = height * 0.85f, endY = height * 0.1f)
+        }
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(400)
+        composeRule.waitForIdle()
+        val collapsedTop =
+            composeRule
+                .onNodeWithTag("playlistContent")
+                .getUnclippedBoundsInRoot()
+                .top.value
+
+        composeRule.onNodeWithTag("playlistContent").performTouchInput {
+            swipeDown(startY = height * 0.2f, endY = height * 0.42f)
+        }
+        composeRule.waitForIdle()
+        val midListIndex = composeRule.runOnIdle { listState.firstVisibleItemIndex }
+        val afterMidPullTop =
+            composeRule
+                .onNodeWithTag("playlistContent")
+                .getUnclippedBoundsInRoot()
+                .top.value
+        check(midListIndex > 0) { "Expected list still above top after small pull, index=$midListIndex" }
+        check(kotlin.math.abs(afterMidPullTop - collapsedTop) < 4f) {
+            "Cover must not expand while list is not at top: collapsed=$collapsedTop afterPull=$afterMidPullTop"
+        }
+
+        composeRule.runOnIdle { runBlocking { listState.scrollToItem(0, 0) } }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("playlistContent").performTouchInput {
+            swipeDown(startY = height * 0.2f, endY = height * 0.7f)
+        }
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(300)
+        composeRule.waitForIdle()
+        val atTopPullTop =
+            composeRule
+                .onNodeWithTag("playlistContent")
+                .getUnclippedBoundsInRoot()
+                .top.value
+        check(atTopPullTop > collapsedTop + 20f) {
+            "Expected cover to expand once pulled past top: collapsed=$collapsedTop afterTopPull=$atTopPullTop"
         }
     }
 
