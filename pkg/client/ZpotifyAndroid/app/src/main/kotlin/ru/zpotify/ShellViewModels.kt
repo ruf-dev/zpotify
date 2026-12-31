@@ -63,7 +63,12 @@ class LibraryDrawerViewModel
                 mutableState.update { it.copy(loading = it.playlists.isEmpty(), error = false) }
                 try {
                     val items = favorites.playlists().filter { it.artists.isEmpty() }
-                    val artists = runCatching { artistRepository.listLikedArtists(50) }.getOrDefault(emptyList())
+                    val artists =
+                        runCatching {
+                            artistRepository.listLikedArtists(
+                                DRAWER_ARTISTS_LIMIT,
+                            )
+                        }.getOrDefault(emptyList())
                     mutableState.update {
                         it.copy(
                             loading = false,
@@ -183,3 +188,5 @@ class SettingsViewModel
             }
         }
     }
+
+private const val DRAWER_ARTISTS_LIMIT = 50

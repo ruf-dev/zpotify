@@ -14,7 +14,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
@@ -23,6 +26,29 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.hypot
+
+private const val VELOCITY_WINDOW_MS = 100L
+
+internal enum class DrawerSlopDecision {
+    Wait,
+    Yield,
+    StartDragging,
+}
+
+internal fun decideDrawerSlop(
+    totalDx: Float,
+    totalDy: Float,
+    touchSlop: Float,
+    currentOffsetPx: Float,
+    isPointerUp: Boolean,
+): DrawerSlopDecision =
+    when {
+        isPointerUp -> DrawerSlopDecision.Yield
+        hypot(totalDx, totalDy) < touchSlop -> DrawerSlopDecision.Wait
+        abs(totalDy) >= abs(totalDx) -> DrawerSlopDecision.Yield
+        currentOffsetPx <= 0f && totalDx < 0f -> DrawerSlopDecision.Yield
+        else -> DrawerSlopDecision.StartDragging
+    }
 
 class HomeDrawerController(
     private val scope: CoroutineScope,
@@ -103,7 +129,7 @@ class HomeDrawerController(
                     targetValue = target,
                     animationSpec =
                         spring(
-                            dampingRatio = 0.86f,
+                            dampingRatio = 0.92f,
                             stiffness = 420f,
                             visibilityThreshold = 0.5f,
                         ),
@@ -130,55 +156,113 @@ fun Modifier.homeDrawerGestures(
     reducedMotion: Boolean,
 ): Modifier =
     pointerInput(controller, drawerWidthPx, enabled) {
-        if (!enabled) return@pointerInput
-        val touchSlop = viewConfiguration.touchSlop
-        awaitEachGesture {
-            val down = awaitFirstDown(pass = PointerEventPass.Initial, requireUnconsumed = false)
-            var totalDx = 0f
-            var totalDy = 0f
-            var dragging = false
-            val samples = ArrayDeque<Pair<Long, Float>>()
-            while (true) {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                if (!change.pressed && !change.changedToUpIgnoreConsumed()) {
-                    if (dragging) controller.release(velocityPxPerSec = 0f, reducedMotion = reducedMotion)
-                    break
+        if (enabled) {
+            val touchSlop = viewConfiguration.touchSlop
+            awaitEachGesture {
+                val down = awaitFirstDown(pass = PointerEventPass.Initial, requireUnconsumed = false)
+                runDrawerSession(down.id, touchSlop, drawerWidthPx, controller, reducedMotion)
+            }
+        }
+    }
+
+private data class SlopAccumulator(
+    var totalDx: Float = 0f,
+    var totalDy: Float = 0f,
+)
+
+private suspend fun AwaitPointerEventScope.runDrawerSession(
+    pointerId: PointerId,
+    touchSlop: Float,
+    drawerWidthPx: Float,
+    controller: HomeDrawerController,
+    reducedMotion: Boolean,
+) {
+    val samples = ArrayDeque<Pair<Long, Float>>()
+    if (trackDrawerSlopPhase(pointerId, touchSlop, drawerWidthPx, controller, samples)) {
+        trackDrawerActiveDrag(pointerId, controller, reducedMotion, samples)
+    }
+}
+
+private suspend fun AwaitPointerEventScope.trackDrawerSlopPhase(
+    pointerId: PointerId,
+    touchSlop: Float,
+    drawerWidthPx: Float,
+    controller: HomeDrawerController,
+    samples: ArrayDeque<Pair<Long, Float>>,
+): Boolean {
+    var tracking = true
+    var startedDrag = false
+    val accum = SlopAccumulator()
+    while (tracking && !startedDrag) {
+        val change = eventChangeFor(pointerId)
+        if (change == null || (!change.pressed && !change.changedToUpIgnoreConsumed())) {
+            tracking = false
+        } else {
+            val step = change.positionChangeIgnoreConsumed()
+            accum.totalDx += step.x
+            accum.totalDy += step.y
+            when (
+                decideDrawerSlop(
+                    totalDx = accum.totalDx,
+                    totalDy = accum.totalDy,
+                    touchSlop = touchSlop,
+                    currentOffsetPx = controller.offsetPx,
+                    isPointerUp = change.changedToUpIgnoreConsumed(),
+                )
+            ) {
+                DrawerSlopDecision.Wait -> {
+                    Unit
                 }
-                val step = change.positionChangeIgnoreConsumed()
-                if (!dragging) {
-                    totalDx += step.x
-                    totalDy += step.y
-                    if (hypot(totalDx, totalDy) < touchSlop) {
-                        if (change.changedToUpIgnoreConsumed()) break
-                        continue
-                    }
-                    if (abs(totalDy) >= abs(totalDx)) break
-                    if (controller.offsetPx <= 0f && totalDx < 0f) break
-                    dragging = true
+
+                DrawerSlopDecision.Yield -> {
+                    tracking = false
+                }
+
+                DrawerSlopDecision.StartDragging -> {
+                    startedDrag = true
                     controller.beginDrag(drawerWidthPx)
-                    controller.dragBy(totalDx)
+                    controller.dragBy(accum.totalDx)
                     samples.clear()
                     samples.addLast(System.currentTimeMillis() to controller.offsetPx)
                     change.consume()
-                } else {
-                    controller.dragBy(step.x)
-                    val now = System.currentTimeMillis()
-                    samples.addLast(now to controller.offsetPx)
-                    while (samples.size > 2 && now - (samples.firstOrNull()?.first ?: now) > VELOCITY_WINDOW_MS) {
-                        samples.removeFirst()
-                    }
-                    if (step.x != 0f) change.consume()
-                }
-                if (!change.pressed || change.changedToUpIgnoreConsumed()) {
-                    if (dragging) {
-                        controller.release(velocityPxPerSec = velocityFrom(samples), reducedMotion = reducedMotion)
-                    }
-                    break
                 }
             }
         }
     }
+    return startedDrag
+}
+
+private suspend fun AwaitPointerEventScope.trackDrawerActiveDrag(
+    pointerId: PointerId,
+    controller: HomeDrawerController,
+    reducedMotion: Boolean,
+    samples: ArrayDeque<Pair<Long, Float>>,
+) {
+    var dragging = true
+    while (dragging) {
+        val change = eventChangeFor(pointerId)
+        if (change == null || (!change.pressed && !change.changedToUpIgnoreConsumed())) {
+            controller.release(velocityPxPerSec = 0f, reducedMotion = reducedMotion)
+            dragging = false
+        } else {
+            val step = change.positionChangeIgnoreConsumed()
+            controller.dragBy(step.x)
+            val now = System.currentTimeMillis()
+            samples.addLast(now to controller.offsetPx)
+            while (samples.size > 2 && now - (samples.firstOrNull()?.first ?: now) > VELOCITY_WINDOW_MS) {
+                samples.removeFirst()
+            }
+            if (step.x != 0f) change.consume()
+            if (!change.pressed || change.changedToUpIgnoreConsumed()) {
+                controller.release(velocityFrom(samples), reducedMotion = reducedMotion)
+                dragging = false
+            }
+        }
+    }
+}
+
+private suspend fun AwaitPointerEventScope.eventChangeFor(pointerId: PointerId): PointerInputChange? =
+    awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == pointerId }
 
 private fun velocityFrom(samples: List<Pair<Long, Float>>): Float {
     if (samples.size < 2) return 0f
@@ -188,5 +272,3 @@ private fun velocityFrom(samples: List<Pair<Long, Float>>): Float {
     if (dtSec <= 0.001f) return 0f
     return (last.second - first.second) / dtSec
 }
-
-private const val VELOCITY_WINDOW_MS = 100L

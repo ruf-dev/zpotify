@@ -58,9 +58,7 @@ class HomeDrawerTest {
                         Modifier
                             .width(drawerWidth)
                             .fillMaxHeight()
-                            .graphicsLayer {
-                                translationX = -(drawerWidthPx - controllerLocal.offsetPx).coerceAtLeast(0f)
-                            }.background(Color.DarkGray)
+                            .background(Color.DarkGray)
                             .testTag("drawerPanel"),
                 )
                 Box(
@@ -82,7 +80,7 @@ class HomeDrawerTest {
 
         composeRule.onNodeWithTag("homeContent").performTouchInput {
             down(Offset(width * 0.55f, height * 0.35f))
-            moveBy(Offset(480f, 6f), delayMillis = 40)
+            moveBy(Offset(190f, 6f), delayMillis = 40)
         }
         composeRule.waitForIdle()
 
@@ -97,7 +95,15 @@ class HomeDrawerTest {
                 .getBoundsInRoot()
                 .right.value
         assertTrue("Home must move with partial drag, was $homeLeft", homeLeft > 120f)
-        assertEquals(drawerRight, homeLeft, 2f)
+        assertEquals(
+            0f,
+            composeRule
+                .onNodeWithTag("drawerPanel")
+                .getBoundsInRoot()
+                .left.value,
+            1f,
+        )
+        assertTrue(homeLeft < drawerRight)
         assertTrue(!controller.isOpen)
 
         composeRule.onNodeWithTag("homeContent").performTouchInput { up() }

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_track_title">Add track</string>
+    <string name="add_track_adding">Adding torrent…</string>
+    <string name="add_track_close">Close</string>
+    <string name="add_track_back">Back</string>
+    <string name="add_track_upload_audio">Upload audio</string>
+    <string name="add_track_upload_audio_sub">Choose music files from your device</string>
+    <string name="add_track_torrent_file">Add .torrent</string>
+    <string name="add_track_torrent_file_sub">Pick a .torrent file</string>
+    <string name="add_track_magnet_hint">magnet:?xt=urn:btih:…</string>
+    <string name="add_track_paste">Paste magnet link from clipboard</string>
+    <string name="add_track_open_magnet">Open magnet link</string>
+    <string name="add_track_search_trackers">Search on torrent trackers</string>
+    <string name="add_track_search_unreachable">Tracker search is temporarily unreachable</string>
+    <string name="add_track_recent_torrents">Recent torrents</string>
+    <string name="add_track_add_torrent">Add torrent</string>
+    <string name="add_track_no_torrents">No recent torrents yet</string>
+    <string name="add_track_empty_torrent_sub">Upload a .torrent file to start downloading</string>
+    <string name="add_track_search_title">Search torrents</string>
+    <string name="torrent_search_field_hint">Artist, album or track name</string>
+    <string name="torrent_search_button">Search</string>
+    <string name="torrent_search_initial_hint">Search by artist, album or track name</string>
+    <string name="torrent_search_refreshing_empty">Searching trackers — nothing in cache yet…</string>
+    <string name="torrent_search_nothing">Nothing found</string>
+    <string name="torrent_search_cached_more">Showing cached results — searching trackers for more…</string>
+    <string name="torrent_search_unavailable">Torrent search is unavailable right now</string>
+    <string name="torrent_search_failed">Search failed</string>
+    <string name="torrent_search_retry">Retry</string>
+    <string name="torrent_badge_lossless">Lossless</string>
+    <string name="torrent_badge_imported">Already imported</string>
+    <string name="add_track_files_title">Torrent files</string>
+    <string name="torrent_resolving">Fetching torrent metadata from peers…</string>
+    <string name="torrent_files_failed">Could not fetch torrent metadata from peers</string>
+    <string name="torrent_select_all">Select all</string>
+    <string name="torrent_cancel">Cancel</string>
+    <string name="torrent_download_selected">Download %1$d selected</string>
+    <string name="torrent_submitting">Submitting…</string>
+    <string name="add_track_meta_title">Track details</string>
+    <string name="track_title_label">Track title</string>
+    <string name="artist_search_label">Add artist (optional)</string>
+    <string name="upload_track_retry">Retry failed uploads</string>
+    <string name="upload_add_tracks">Add tracks</string>
+    <string name="upload_saving">Adding…</string>
+    <string name="upload_saved">Tracks added to your library</string>
+    <string name="upload_done">Done</string>
+    <string name="upload_pending_file">Uploading %1$d%%</string>
+    <string name="add_track_job_title">Torrent details</string>
+    <string name="torrent_pause">Pause</string>
+    <string name="torrent_resume">Resume</string>
+    <string name="torrent_copy_magnet">Copy magnet</string>
+    <string name="torrent_delete">Delete</string>
+    <string name="torrent_delete_title">Delete torrent</string>
+    <string name="torrent_delete_message">Remove this torrent job and its downloaded data?</string>
+    <string name="torrent_magnet_copied">Magnet link copied</string>
+    <string name="torrent_files_section">Files</string>
+    <string name="torrent_status_ok">Imported</string>
+    <string name="add_track_error_invalid_magnet">Enter a magnet:?xt= link</string>
+    <string name="add_track_error_invalid_torrent">Please choose a .torrent file</string>
+    <string name="add_track_error_limit">Upload limit reached — remove a pending track first</string>
+    <string name="add_track_error_audio_upload">Audio upload failed. Try again.</string>
+    <string name="add_track_error_torrent_upload">Could not add torrent. Try again.</string>
+    <string name="add_track_error_submit">Could not start torrent download. Try again.</string>
+    <string name="add_track_error_create_song">Some tracks could not be added. Tap Add tracks to retry.</string>
+</resources>

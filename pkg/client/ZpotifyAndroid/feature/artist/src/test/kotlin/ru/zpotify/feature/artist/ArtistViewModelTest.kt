@@ -115,7 +115,7 @@ class ArtistViewModelTest {
             uuid: String,
             liked: Boolean,
         ) {
-            if (failLike) throw IllegalStateException("boom")
+            if (failLike) error("boom")
         }
 
         override suspend fun updateArtist(

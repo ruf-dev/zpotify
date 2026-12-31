@@ -118,15 +118,11 @@ class AuthenticatedNavigationTest {
     @Test
     fun drawerFollowsFingerFromMiddleOfHomeAndScrimClosesIt() {
         setContent(
-            sidebarContent = { onClose ->
-                androidx.compose.foundation.layout.Box(
-                    Modifier
-                        .fillMaxSize()
-                        .testTag("fakeDrawer"),
-                )
+            sidebarContent = { _ ->
+                androidx.compose.foundation.layout
+                    .Box(Modifier.fillMaxSize().testTag("fakeDrawer"))
             },
         )
-
         val home = composeRule.onNodeWithTag("homeContentCard")
         home.performTouchInput {
             down(
@@ -151,33 +147,15 @@ class AuthenticatedNavigationTest {
         composeRule.onNodeWithTag("fakeDrawer").assertIsDisplayed()
 
         home.performTouchInput { up() }
-        composeRule.waitForIdle()
         composeRule.mainClock.advanceTimeBy(1000)
         composeRule.waitForIdle()
-        val openLeft =
-            with(composeRule.density) {
-                minOf(308.dp, (411.dp * 0.86f)).toPx()
-            }
-        org.junit.Assert.assertEquals(
-            openLeft,
-            composeRule
-                .onNodeWithTag("homeContentCard")
-                .getBoundsInRoot()
-                .left.value,
-            3f,
-        )
+        val openLeft = with(composeRule.density) { minOf(308.dp, 411.dp * 0.86f).toPx() }
+        org.junit.Assert.assertEquals(openLeft, home.getBoundsInRoot().left.value, 3f)
 
         composeRule.onNodeWithTag("homeDrawerScrim").performClick()
         composeRule.mainClock.advanceTimeBy(1000)
         composeRule.waitForIdle()
-        org.junit.Assert.assertEquals(
-            0f,
-            composeRule
-                .onNodeWithTag("homeContentCard")
-                .getBoundsInRoot()
-                .left.value,
-            2f,
-        )
+        org.junit.Assert.assertEquals(0f, home.getBoundsInRoot().left.value, 2f)
     }
 
     @Test

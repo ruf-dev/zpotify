@@ -33,4 +33,5 @@ include(
     ":feature:search",
     ":feature:downloads",
     ":feature:artist",
+    ":feature:upload",
 )

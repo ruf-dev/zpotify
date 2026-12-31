@@ -7,6 +7,7 @@ core = "1.17.0"
 lifecycle = "2.10.0"
 navigation = "2.9.8"
 coroutines = "1.11.0"
+okhttp = "4.12.0"
 hilt = "2.61"
 hilt-navigation = "1.3.0"
 ksp = "2.3.16"
@@ -48,6 +49,7 @@ androidx-navigation-compose = { group = "androidx.navigation", name = "navigatio
 androidx-test-espresso = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espresso" }
 androidx-test-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidx-test" }
 coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 grpc-kotlin-stub = { group = "io.grpc", name = "grpc-kotlin-stub", version.ref = "grpc-kotlin" }
 grpc-okhttp = { group = "io.grpc", name = "grpc-okhttp", version.ref = "grpc" }

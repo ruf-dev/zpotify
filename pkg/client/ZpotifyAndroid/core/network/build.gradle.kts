@@ -35,6 +35,7 @@ android {
                 include("zpotify_service_playlist.proto")
                 include("zpotify_service_song.proto")
                 include("zpotify_service_artists.proto")
+                include("zpotify_service_torrents.proto")
                 include("zpotify_service_search.proto")
                 include("zpotify_common.proto")
                 include("zpotify_user.proto")
@@ -94,6 +95,7 @@ dependencies {
     implementation(libs.grpc.protobuf.lite)
     implementation(libs.grpc.stub)
     implementation(libs.javax.inject)
+    implementation(libs.okhttp)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.junit)
 }

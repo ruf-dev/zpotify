@@ -29,7 +29,7 @@ class GrpcArtistRepository(
                 .setArtistUuid(uuid)
                 .build()
         val response = call.execute(client, request) { stub, req, headers -> stub.getArtistPage(req, headers) }
-        if (!response.hasArtist()) throw IllegalStateException("Artist not found")
+        check(response.hasArtist()) { "Artist not found" }
         val artistProto = response.artist
         return ArtistPageData(
             artist =

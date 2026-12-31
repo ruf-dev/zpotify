@@ -102,6 +102,7 @@ import ru.zpotify.feature.playlist.PlaylistRoute
 import ru.zpotify.feature.playlist.PlaylistViewModel
 import ru.zpotify.feature.playlist.TRACK_ID_ARGUMENT
 import ru.zpotify.feature.search.SearchRoute
+import ru.zpotify.feature.upload.AddTrackDialog
 
 typealias PlaylistViewModelFactory = @Composable (uuid: String, trackId: Long?) -> PlaylistViewModel
 
@@ -118,7 +119,6 @@ fun AuthenticatedNavigation(
     playlistViewModelFactory: PlaylistViewModelFactory = { _, _ -> hiltViewModel() },
     playbackController: PlaybackController? = null,
     sidebarContent: (@Composable (onClose: () -> Unit) -> Unit)? = null,
-    onOpenAddTrack: () -> Unit = {},
     playerLikeViewModel: PlayerLikeViewModel = hiltViewModel(),
 ) {
     val navController = rememberNavController()
@@ -167,6 +167,7 @@ fun AuthenticatedNavigation(
         }
     }
 
+    var showAddTrack by rememberSaveable { mutableStateOf(false) }
     val resolvedSidebarContent: @Composable (onClose: () -> Unit) -> Unit =
         sidebarContent ?: { onClose ->
             AppSidebarContent(
@@ -184,7 +185,7 @@ fun AuthenticatedNavigation(
                 },
                 onAddTrack = {
                     onClose()
-                    onOpenAddTrack()
+                    showAddTrack = true
                 },
             )
         }
@@ -228,10 +229,7 @@ fun AuthenticatedNavigation(
                         Modifier
                             .width(drawerWidth)
                             .fillMaxHeight()
-                            .testTag("homeDrawerPanel")
-                            .graphicsLayer {
-                                translationX = -(drawerWidthPx - drawerController.offsetPx).coerceAtLeast(0f)
-                            },
+                            .testTag("homeDrawerPanel"),
                 ) {
                     resolvedSidebarContent { drawerController.close(reducedMotion) }
                 }
@@ -644,6 +642,10 @@ fun AuthenticatedNavigation(
             }
             BackHandler(enabled = !isHomeRoute && !drawerController.isOpen && !playerExpanded) {
                 backController.closeAnimatedVisual { navController.safeBack() }
+            }
+
+            if (showAddTrack) {
+                AddTrackDialog(onDismiss = { showAddTrack = false })
             }
 
             if (playbackController != null) {
