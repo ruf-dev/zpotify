@@ -243,7 +243,9 @@ The credential-free debug-only playlist fixture is selected with `playlist_fixtu
 
 ## Dev APK publishing and in-app updates
 
-Built APKs are stored in Garage S3 (replicated across `de`, `nl`, and `rf` nodes) in separate buckets: `zpotify-android-dev` and `zpotify-android-prod`. Public HTTPS downloads are proxied at `https://zpotify.ru/apk/dev/` and `https://zpotify.ru/apk/prod/` (for example `https://zpotify.ru/apk/dev/zpotify-dev-latest.apk`).
+Built APKs are stored in Garage S3 (replicated across `de`, `nl`, and `rf` nodes) in separate buckets: `zpotify-android-dev` and `zpotify-android-prod`. Primary public HTTPS download URLs are proxied by Caddy on NL at `https://avbukov-claude.kontora-pidorasov.ru/apk/dev/` and `https://avbukov-claude.kontora-pidorasov.ru/apk/prod/` (for example `https://avbukov-claude.kontora-pidorasov.ru/apk/dev/zpotify-dev-latest.apk`) with `Content-Disposition: attachment`.
+
+Use this separate origin rather than `zpotify.ru` for browser download links: `zpotify.ru` is a PWA whose existing Workbox service worker (`NavigationRoute` without a denylist) intercepts browser navigations and returns the SPA `index.html`. `vite.config.ts` now denylist's `/apk/`, `/api`, `/wapi`, and `/zpotify_api.` for future web builds, and `https://zpotify.ru/apk/dev/...` also proxies to Garage on `sc` for non-browser clients.
 
 To build `devDebug` (signed with the local debug keystore, same signature as `make build` USB installs), upload to the dev bucket, and verify the public manifest:
 

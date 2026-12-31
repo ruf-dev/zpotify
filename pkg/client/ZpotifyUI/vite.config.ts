@@ -62,6 +62,7 @@ export default ({ mode }: { mode: string }) => {
                     globPatterns: ['**/*.{js,css,html,svg,woff2}'],
                     cleanupOutdatedCaches: true,
                     navigateFallback: 'index.html',
+                    navigateFallbackDenylist: [/^\/apk\//, /^\/api/, /^\/wapi/, /^\/zpotify_api\./],
                     skipWaiting: true,
                     clientsClaim: true,
                 },

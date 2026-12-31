@@ -21,7 +21,7 @@ fi
 : "${AWS_ACCESS_KEY_ID:?Set AWS_ACCESS_KEY_ID (or in $ENV_FILE)}"
 : "${AWS_SECRET_ACCESS_KEY:?Set AWS_SECRET_ACCESS_KEY (or in $ENV_FILE)}"
 S3_ENDPOINT="${ZPOTIFY_GARAGE_S3_ENDPOINT:-${ZPOTIFY_DEV_UPLOAD_ENDPOINT:-http://151.243.171.161:3900}}"
-PUBLIC_BASE="${ZPOTIFY_PUBLIC_BASE:-https://zpotify.ru/apk/$FLAVOR}"
+PUBLIC_BASE="${ZPOTIFY_PUBLIC_BASE:-https://avbukov-claude.kontora-pidorasov.ru/apk/$FLAVOR}"
 BUCKET="zpotify-android-$FLAVOR"
 STABLE_APK_NAME="zpotify-$FLAVOR-latest.apk"
 

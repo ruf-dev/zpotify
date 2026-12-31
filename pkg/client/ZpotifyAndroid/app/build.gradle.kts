@@ -76,12 +76,12 @@ val devUpdateManifestUrl =
     providers
         .gradleProperty("zpotify.dev.update.manifest.url")
         .orElse(providers.environmentVariable("ZPOTIFY_DEV_UPDATE_MANIFEST_URL"))
-        .getOrElse("https://zpotify.ru/apk/dev/latest.json")
+        .getOrElse("https://avbukov-claude.kontora-pidorasov.ru/apk/dev/latest.json")
 val prodUpdateManifestUrl =
     providers
         .gradleProperty("zpotify.prod.update.manifest.url")
         .orElse(providers.environmentVariable("ZPOTIFY_PROD_UPDATE_MANIFEST_URL"))
-        .getOrElse("https://zpotify.ru/apk/prod/latest.json")
+        .getOrElse("https://avbukov-claude.kontora-pidorasov.ru/apk/prod/latest.json")
 val defaultDevVersionCode = (System.currentTimeMillis() / 1000L).toInt()
 
 require(devBackendHost.isNotBlank()) { "Dev backend host must not be blank" }
