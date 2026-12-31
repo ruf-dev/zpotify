@@ -48,6 +48,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -76,6 +77,7 @@ fun AppSidebarContent(
     onMyPlaylists: () -> Unit,
     onSettings: () -> Unit,
     onOpenPlaylist: (String) -> Unit,
+    onOpenArtist: (String) -> Unit = {},
     onAddTrack: () -> Unit = {},
     viewModel: LibraryDrawerViewModel = hiltViewModel(),
 ) {
@@ -163,19 +165,62 @@ fun AppSidebarContent(
                 }
             }
 
-            HorizontalDivider(
-                color = BrandColors.ColorBorder,
-                modifier = Modifier.padding(vertical = BrandSpacing.Space2),
-            )
-
-            Text(
-                text = stringResource(R.string.shell_drawer_library),
-                style = MaterialTheme.typography.labelMedium,
-                color = BrandColors.ColorFgTertiary,
-                modifier = Modifier.padding(horizontal = BrandSpacing.Space4, vertical = BrandSpacing.Space2),
-            )
-
             LazyColumn(modifier = Modifier.weight(1f)) {
+                if (state.artists.isNotEmpty()) {
+                    item(key = "drawer-artists-header") {
+                        Text(
+                            text = stringResource(R.string.shell_drawer_artists),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = BrandColors.ColorFgTertiary,
+                            modifier =
+                                Modifier.padding(
+                                    horizontal = BrandSpacing.Space4,
+                                    vertical = BrandSpacing.Space2,
+                                ),
+                        )
+                    }
+                    items(state.artists, key = { "drawer-artist-${it.uuid}" }) { artist ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 52.dp)
+                                    .clickable { closeThen { onOpenArtist(artist.uuid) } }
+                                    .padding(horizontal = BrandSpacing.Space4, vertical = BrandSpacing.Space2)
+                                    .testTag("drawerArtist-${artist.uuid}"),
+                        ) {
+                            CoverWithFallback(
+                                coverUrl = null,
+                                seed = uuidToSeed(artist.uuid),
+                                name = artist.name,
+                                modifier = Modifier.size(36.dp).clip(CircleShape),
+                            )
+                            Text(
+                                text = artist.name,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = BrandColors.ColorFgPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(start = BrandSpacing.Space3),
+                            )
+                        }
+                    }
+                }
+
+                item(key = "drawer-library-header") {
+                    HorizontalDivider(
+                        color = BrandColors.ColorBorder,
+                        modifier = Modifier.padding(vertical = BrandSpacing.Space2),
+                    )
+                    Text(
+                        text = stringResource(R.string.shell_drawer_library),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = BrandColors.ColorFgTertiary,
+                        modifier = Modifier.padding(horizontal = BrandSpacing.Space4, vertical = BrandSpacing.Space2),
+                    )
+                }
+
                 when {
                     state.loading && state.playlists.isEmpty() -> {
                         items(count = 4, key = { "drawer-skeleton-$it" }) {

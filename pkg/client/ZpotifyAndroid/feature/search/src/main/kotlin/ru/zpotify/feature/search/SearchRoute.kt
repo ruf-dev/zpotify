@@ -57,6 +57,7 @@ fun SearchRoute(
     onBack: () -> Unit,
     onPlaylist: (String) -> Unit,
     onAlbum: (String) -> Unit,
+    onArtist: (String) -> Unit = {},
     onLogout: () -> Unit,
     loggingOut: Boolean,
     onDownloads: () -> Unit,
@@ -93,6 +94,7 @@ fun SearchRoute(
         },
         onArtistClick = { artist ->
             viewModel.recordArtistFinding(artist)
+            onArtist(artist.uuid)
         },
         onHistoryQueryClick = viewModel::selectHistoryQuery,
         onHistoryItemClick = { item ->

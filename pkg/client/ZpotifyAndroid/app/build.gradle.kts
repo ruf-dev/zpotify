@@ -167,6 +167,7 @@ dependencies {
     implementation(project(":feature:player"))
     implementation(project(":feature:search"))
     implementation(project(":feature:downloads"))
+    implementation(project(":feature:artist"))
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:network"))

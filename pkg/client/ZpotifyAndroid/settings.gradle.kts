@@ -32,4 +32,5 @@ include(
     ":feature:player",
     ":feature:search",
     ":feature:downloads",
+    ":feature:artist",
 )

@@ -87,6 +87,8 @@ import ru.zpotify.designsystem.motionSpec
 import ru.zpotify.designsystem.rememberInteractiveBackController
 import ru.zpotify.designsystem.scrubbableSwipeBack
 import ru.zpotify.designsystem.tokens.BrandColors
+import ru.zpotify.feature.artist.ARTIST_UUID_ARGUMENT
+import ru.zpotify.feature.artist.ArtistRoute
 import ru.zpotify.feature.downloads.DownloadsRoute
 import ru.zpotify.feature.home.HomeRoute
 import ru.zpotify.feature.home.HomeViewModel
@@ -147,8 +149,6 @@ fun AuthenticatedNavigation(
     val isHomeRoute =
         currentRoute == AuthenticatedRoutes.HOME || (currentRoute == null && initialRoute == AuthenticatedRoutes.HOME)
     val playerLikeState by playerLikeViewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val artistComingSoonText = stringResource(R.string.artist_coming_soon)
     LaunchedEffect(playbackState.currentSong?.id) {
         if (playbackState.currentSong == null) playerExpanded = false
     }
@@ -178,6 +178,9 @@ fun AuthenticatedNavigation(
                 onSettings = { navController.navigateToTab(AuthenticatedRoutes.SETTINGS) },
                 onOpenPlaylist = { uuid ->
                     navController.navigate(AuthenticatedRoutes.playlist(uuid)) { launchSingleTop = true }
+                },
+                onOpenArtist = { uuid ->
+                    navController.navigate(AuthenticatedRoutes.artist(uuid)) { launchSingleTop = true }
                 },
                 onAddTrack = {
                     onClose()
@@ -506,6 +509,21 @@ fun AuthenticatedNavigation(
                             }
                         }
                     }
+                    composable(
+                        route = AuthenticatedRoutes.ARTIST,
+                        arguments = listOf(navArgument(ARTIST_UUID_ARGUMENT) { type = NavType.StringType }),
+                    ) { entry ->
+                        genericBackLayer(entry.id) {
+                            ArtistRoute(
+                                onBack = {
+                                    backController.closeAnimatedVisual { navController.safeBack() }
+                                },
+                                onAlbum = { uuid -> navController.navigate(AuthenticatedRoutes.album(uuid)) },
+                                playbackController = playbackController,
+                                bottomAccessory = miniPlayerSlot,
+                            )
+                        }
+                    }
                     composable(AuthenticatedRoutes.SEARCH) { entry ->
                         if (entry.id == currentBackStackEntry?.id) {
                             searchBackLayer {
@@ -523,6 +541,7 @@ fun AuthenticatedNavigation(
                                         navController.navigate(AuthenticatedRoutes.playlist(uuid))
                                     },
                                     onAlbum = { uuid -> navController.navigate(AuthenticatedRoutes.album(uuid)) },
+                                    onArtist = { uuid -> navController.navigate(AuthenticatedRoutes.artist(uuid)) },
                                     onLogout = onLogout,
                                     loggingOut = loggingOut,
                                     onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
@@ -667,12 +686,18 @@ fun AuthenticatedNavigation(
                         onToggleShuffle = { playbackController.toggleShuffle() },
                         onToggleRepeat = { playbackController.cycleRepeatMode() },
                         onArtistClick = {
-                            android.widget.Toast
-                                .makeText(
-                                    context,
-                                    artistComingSoonText,
-                                    android.widget.Toast.LENGTH_SHORT,
-                                ).show()
+                            val artistUuid =
+                                playbackState.currentSong
+                                    ?.artists
+                                    ?.firstOrNull()
+                                    ?.uuid
+                                    ?.takeIf { it.isNotBlank() }
+                            if (artistUuid != null) {
+                                playerExpanded = false
+                                navController.navigate(AuthenticatedRoutes.artist(artistUuid)) {
+                                    launchSingleTop = true
+                                }
+                            }
                         },
                         onTrackClick = {
                             val source = playbackState.sourceId?.takeIf { it.isNotBlank() }
@@ -710,6 +735,7 @@ object AuthenticatedRoutes {
     const val MY_ALBUMS = "my_albums"
     const val MY_PLAYLISTS = "my_playlists"
     const val SETTINGS = "settings"
+    const val ARTIST = "artist/{$ARTIST_UUID_ARGUMENT}"
 
     fun playlist(
         uuid: String,
@@ -720,6 +746,8 @@ object AuthenticatedRoutes {
         uuid: String,
         trackId: Long? = null,
     ): String = "album/${Uri.encode(uuid)}?$TRACK_ID_ARGUMENT=${trackId ?: NO_TRACK_ID}"
+
+    fun artist(uuid: String): String = "artist/${Uri.encode(uuid)}"
 }
 
 private fun androidx.navigation.NavController.safeBack() {

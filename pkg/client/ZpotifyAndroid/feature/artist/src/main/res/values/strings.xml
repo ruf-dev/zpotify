@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="artist_back">Back</string>
+    <string name="artist_load_error">Could not load artist</string>
+    <string name="artist_retry">Retry</string>
+    <string name="artist_like">Like artist</string>
+    <string name="artist_unlike">Unlike artist</string>
+    <string name="artist_edit">Edit artist</string>
+    <string name="artist_edit_title">Edit artist name</string>
+    <string name="artist_name_label">Artist name</string>
+    <string name="artist_save">Save</string>
+    <string name="artist_cancel">Cancel</string>
+    <string name="artist_albums">Albums</string>
+    <string name="artist_singles">Singles</string>
+    <string name="artist_features">Features</string>
+    <string name="artist_empty">This artist has no releases yet.</string>
+</resources>

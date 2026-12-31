@@ -9,6 +9,7 @@
     <string name="shell_drawer_settings">Settings</string>
     <string name="shell_drawer_library">Your Library</string>
     <string name="shell_drawer_create">Create</string>
+    <string name="shell_drawer_artists">Artists</string>
     <string name="shell_drawer_no_playlists">No playlists yet</string>
     <string name="shell_drawer_retry">Retry</string>
     <string name="shell_create_playlist">Create playlist</string>
@@ -38,7 +39,6 @@
     <string name="settings_home_layout">Home layout</string>
     <string name="settings_home_order_desc">Long-press any section on Home to drag and reorder it. Your order is saved on this device.</string>
     <string name="settings_reset_home_order">Reset Home order</string>
-    <string name="artist_coming_soon">Artist page coming soon</string>
     <string name="dev_update_dialog_title">Download update</string>
     <string name="dev_update_app_subtitle">Zpotify Dev build</string>
     <string name="dev_update_checking">Checking for a new build…</string>

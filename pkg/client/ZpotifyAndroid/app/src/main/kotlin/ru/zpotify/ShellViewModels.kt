@@ -15,7 +15,9 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ru.zpotify.core.data.ArtistRepository
 import ru.zpotify.core.data.CacheSettingsStore
+import ru.zpotify.core.data.FavoriteArtist
 import ru.zpotify.core.data.FavoritePlaylist
 import ru.zpotify.core.data.FavoritesRepository
 import ru.zpotify.core.data.FavoritesUser
@@ -29,6 +31,7 @@ import javax.inject.Inject
 data class DrawerUiState(
     val loading: Boolean = true,
     val playlists: List<FavoritePlaylist> = emptyList(),
+    val artists: List<FavoriteArtist> = emptyList(),
     val error: Boolean = false,
     val creating: Boolean = false,
     val createError: Boolean = false,
@@ -42,6 +45,7 @@ class LibraryDrawerViewModel
         private val favorites: FavoritesRepository,
         private val playlists: PlaylistRepository,
         private val sessionState: PlaylistSessionState,
+        private val artistRepository: ArtistRepository,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(DrawerUiState())
         val state: StateFlow<DrawerUiState> = mutableState.asStateFlow()
@@ -59,7 +63,15 @@ class LibraryDrawerViewModel
                 mutableState.update { it.copy(loading = it.playlists.isEmpty(), error = false) }
                 try {
                     val items = favorites.playlists().filter { it.artists.isEmpty() }
-                    mutableState.update { it.copy(loading = false, playlists = items, error = false) }
+                    val artists = runCatching { artistRepository.listLikedArtists(50) }.getOrDefault(emptyList())
+                    mutableState.update {
+                        it.copy(
+                            loading = false,
+                            playlists = items,
+                            artists = artists,
+                            error = false,
+                        )
+                    }
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {
