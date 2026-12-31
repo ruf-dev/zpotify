@@ -10,14 +10,18 @@ import (
 
 	"go.zpotify.ru/zpotify/internal/clients/telegram"
 	"go.zpotify.ru/zpotify/internal/domain"
+	"go.zpotify.ru/zpotify/internal/storage"
 )
 
 func (s *Service) Login(ctx context.Context, login string, password string) (domain.UserSession, error) {
 	var session domain.UserSession
 
-	identity, err := s.zpotifyIdentityStorage.GetByLogoPass(ctx, login, password)
+	identity, err := s.zpotifyIdentityStorage.GetByLogoPass(ctx, strings.TrimSpace(login), password)
 	if err != nil {
 		return domain.UserSession{}, rerrors.Wrap(err)
+	}
+	if identity.UserId == 0 {
+		return domain.UserSession{}, rerrors.Wrap(storage.ErrInvalidCredentials)
 	}
 
 	session = s.generateSession(identity.UserId)
