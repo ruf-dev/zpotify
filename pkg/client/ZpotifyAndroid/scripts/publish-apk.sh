@@ -34,10 +34,10 @@ VERSION_NAME="${ZPOTIFY_VERSION_NAME:-0.1.0}"
 
 cd "$PROJECT_DIR"
 if [[ "$FLAVOR" == "dev" ]]; then
-  ./gradlew :app:assembleDevDebug -Pzpotify.versionCode="$VERSION_CODE"
+  ./gradlew --no-daemon --max-workers=2 :app:assembleDevDebug -Pzpotify.versionCode="$VERSION_CODE"
   APK_PATH="app/build/outputs/apk/dev/debug/app-dev-debug.apk"
 else
-  ./gradlew :app:assembleProdRelease -Pzpotify.versionCode="$VERSION_CODE"
+  ./gradlew --no-daemon --max-workers=2 :app:assembleProdRelease -Pzpotify.versionCode="$VERSION_CODE"
   APK_PATH="app/build/outputs/apk/prod/release/app-prod-release.apk"
   if [[ ! -f "$APK_PATH" && -f "app/build/outputs/apk/prod/release/app-prod-release-unsigned.apk" ]]; then
     echo "Refusing to upload unsigned prod APK. Configure release signingConfig first." >&2
