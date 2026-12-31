@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_back">Back</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_input_placeholder">Search artists, albums, playlists…</string>
+    <string name="search_filter_all">All</string>
+    <string name="search_section_tracks">Tracks</string>
+    <string name="search_section_artists">Artists</string>
+    <string name="search_section_albums">Albums</string>
+    <string name="search_section_playlists">Playlists</string>
+    <string name="search_prompt_title">Search your music</string>
+    <string name="search_prompt_hint">Find tracks, albums, artists, and playlists</string>
+    <string name="search_recent_queries">Recent searches</string>
+    <string name="search_recent_findings">Recently viewed</string>
+    <string name="search_no_results">No results for &quot;%1$s&quot;</string>
+    <string name="search_no_results_hint">Try a different search term</string>
+    <string name="search_error_title">Couldn\'t load results</string>
+    <string name="search_error_hint">Check your connection and try again</string>
+    <string name="search_retry">Retry</string>
+    <string name="search_open_container">Open %1$s</string>
+    <plurals name="search_song_count">
+        <item quantity="one">1 song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+</resources>

@@ -1,0 +1,235 @@
+appId: ru.zpotify.dev
+---
+- launchApp:
+    clearState: true
+    arguments:
+      playlist_fixture: "content"
+- tapOn:
+    id: "playlist-p0"
+- assertVisible:
+    id: "playlistScreen"
+- tapOn:
+    id: "playlistBack"
+- assertVisible:
+    id: "homeContentCard"
+- tapOn:
+    id: "playlistsHeader"
+- assertVisible: "My Playlists"
+- scrollUntilVisible:
+    element:
+      id: "playlist-p9"
+    direction: DOWN
+- tapOn:
+    id: "playlist-p9"
+- assertVisible:
+    id: "playlistScreen"
+- tapOn:
+    id: "playlistBack"
+- assertVisible: "My Playlists"
+
+- launchApp:
+    clearState: true
+    arguments:
+      playlist_fixture: "pagination_error"
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- swipe:
+    start: "50%,76%"
+    end: "50%,28%"
+    duration: 160
+- tapOn:
+    id: "playlistLoadMore"
+- assertVisible:
+    id: "playlistAppendError"
+- tapOn:
+    id: "playlistAppendError-Retry"
+- extendedWaitUntil:
+    visible:
+      id: "track-101"
+    timeout: 15000
+- assertVisible:
+    id: "track-101"
+
+- launchApp:
+    clearState: true
+    arguments:
+      playlist_fixture: "content"
+- tapOn:
+    id: "playlist-p0"
+- tapOn:
+    id: "playlistSave"
+- assertVisible: "Remove playlist from library"
+- tapOn:
+    id: "playlistSave"
+- assertVisible: "Save playlist to library"
+- tapOn:
+    id: "likeTrack-0"
+- assertVisible: "Unlike Playlist track 0"
+- tapOn:
+    id: "likeTrack-0"
+- assertVisible: "Like Playlist track 0"
+
+- launchApp:
+    clearState: true
+    arguments:
+      playlist_fixture: "save_rollback"
+- tapOn:
+    id: "playlistSave"
+- assertVisible:
+    id: "fixtureCompleteSaveFailure"
+- tapOn:
+    id: "fixtureCompleteSaveFailure"
+- assertVisible:
+    id: "saveError"
+
+- launchApp:
+    clearState: true
+    arguments:
+      playlist_fixture: "like_rollback"
+- tapOn:
+    id: "likeTrack-0"
+- assertVisible:
+    id: "fixtureCompleteLikeFailure"
+- tapOn:
+    id: "fixtureCompleteLikeFailure"
+- assertVisible:
+    id: "playlistLikeError"
+
+- launchApp:
+    clearState: true
+    arguments:
+      playlist_fixture: "empty"
+- assertVisible: "No tracks yet"
+- assertVisible:
+    id: "playlistCover"
+
+- launchApp:
+    clearState: true
+    arguments:
+      playlist_fixture: "not_found"
+- assertVisible: "Playlist not found"
+- assertVisible:
+    id: "playlistBack"
+
+- launchApp:
+    clearState: true
+    arguments:
+      playlist_fixture: "loading"
+- assertVisible:
+    id: "playlistBack"
+- assertNotVisible:
+    id: "playlistTrackHeader"
+
+- launchApp:
+    clearState: true
+    arguments:
+      playlist_fixture: "deep_link"
+- assertVisible:
+    id: "track-3"
+- tapOn:
+    id: "playlistBack"
+- assertVisible:
+    id: "homeContentCard"
+
+- launchApp:
+    clearState: true
+    arguments:
+      playlist_fixture: "recreate"
+- tapOn:
+    id: "fixtureRecreate"
+- assertVisible:
+    id: "playlistScreen"
+- tapOn:
+    id: "playlistBack"
+- assertVisible:
+    id: "homeContentCard"

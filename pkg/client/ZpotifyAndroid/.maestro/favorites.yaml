@@ -1,0 +1,79 @@
+appId: ru.zpotify.dev
+---
+- launchApp:
+    clearState: true
+    arguments:
+      home_fixture: "favorites"
+      home_fixture_state: "content"
+- extendedWaitUntil:
+    visible:
+      id: "favorites"
+    timeout: 60000
+- assertVisible:
+    id: "likedPlaylistCard"
+- assertVisible:
+    id: "likedPlaylistPlay"
+- assertVisible: "Night Telemetry"
+- assertVisible: "Copper & Chrome"
+- assertVisible: "Late Night Coding"
+- assertVisible: "Morning Synths"
+- assertNotVisible:
+    id: "song-1"
+- tapOn:
+    id: "albumsHeader"
+- assertVisible: "My albums opened"
+- tapOn:
+    id: "playlistsHeader"
+- assertVisible: "My playlists opened"
+- tapOn:
+    id: "likedPlaylistPlay"
+- assertVisible: "Play liked playlist invoked"
+- tapOn:
+    id: "album-g"
+- assertVisible: "Album callback: g"
+
+- launchApp:
+    clearState: true
+    arguments:
+      home_fixture: "favorites"
+      home_fixture_state: "loading"
+- assertVisible:
+    id: "albumsLoading"
+- assertVisible:
+    id: "songsLoading"
+- assertVisible:
+    id: "playlistsLoading"
+
+- launchApp:
+    clearState: true
+    arguments:
+      home_fixture: "favorites"
+      home_fixture_state: "empty"
+- assertVisible: "No liked albums yet"
+- assertVisible: "No saved playlists yet"
+
+- launchApp:
+    clearState: true
+    arguments:
+      home_fixture: "favorites"
+      home_fixture_state: "error"
+- tapOn:
+    id: "retrySongs"
+- tapOn:
+    id: "retryAlbums"
+- assertVisible: "Night Telemetry"
+- assertVisible:
+    id: "likedPlaylistCard"
+
+- launchApp:
+    clearState: true
+    arguments:
+      home_fixture: "favorites"
+      home_fixture_state: "content"
+- tapOn:
+    id: "userMenu"
+- assertVisible:
+    id: "logout"
+- tapOn:
+    id: "logout"
+- assertVisible: "Logout callback invoked"

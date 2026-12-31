@@ -1,0 +1,31 @@
+<resources>
+    <string name="favorites">favorites</string>
+    <string name="albums">Albums</string>
+    <string name="songs">LIKED SONGS</string>
+    <string name="playlists">SAVED PLAYLISTS</string>
+    <string name="no_albums">No liked albums yet</string>
+    <string name="no_songs">No liked songs yet</string>
+    <string name="no_playlists">No saved playlists yet</string>
+    <string name="load_error">Could not load %1$s</string>
+    <string name="retry">Retry</string>
+    <string name="unlike_error">Could not remove song from favorites. The song has been restored.</string>
+    <string name="unlike_song">Remove %1$s from favorites</string>
+    <string name="dismiss_error">Dismiss error</string>
+    <string name="user_menu">User menu</string>
+    <string name="favorites_logout">Logout</string>
+    <string name="tracks">%1$s tracks</string>
+    <string name="unknown_count">?</string>
+    <string name="preview_error">Preview unavailable</string>
+    <string name="retry_preview">Retry preview for %1$s</string>
+    <string name="home_logo">Back to top of favorites</string>
+    <string name="liked_playlist_title">Liked playlist</string>
+    <string name="liked_playlists">Liked playlists</string>
+    <string name="play_liked_playlist">Play liked playlist</string>
+    <string name="my_albums">My Albums</string>
+    <string name="my_playlists">My Playlists</string>
+    <string name="back">Back</string>
+    <plurals name="song_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+</resources>

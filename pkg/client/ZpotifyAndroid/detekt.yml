@@ -1,0 +1,17 @@
+complexity:
+  LongMethod:
+    ignoreAnnotated: ["Composable"]
+  LongParameterList:
+    ignoreAnnotated: ["Composable"]
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ["Composable"]
+  MatchingDeclarationName:
+    active: false
+style:
+  MagicNumber:
+    ignorePropertyDeclaration: true
+    ignoreConstantDeclaration: true
+    ignoreNamedArgument: true
+  ReturnCount:
+    excludeGuardClauses: true

@@ -1,0 +1,13 @@
+.gradle/
+.gradle-home/
+.bootstrap/
+.kotlin/
+**/build/
+local.properties
+*.iml
+*.jks
+*.keystore
+captures/
+.maestro/tests/
+**/*_compare.png
+**/*_actual.png

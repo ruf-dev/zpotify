@@ -1,0 +1,29 @@
+appId: ru.zpotify.dev
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "serverSettingsButton"
+    timeout: 30000
+- tapOn:
+    id: "serverSettingsButton"
+- assertVisible: "Server settings"
+- tapOn: "https://zpotify.ru"
+- eraseText
+- inputText: "bad address"
+- hideKeyboard
+- tapOn: "Connect and save"
+- assertVisible: "Enter a valid server address without a path, for example https://zpotify.ru."
+- tapOn: "bad address"
+- eraseText
+- inputText: "https://127.0.0.1:9"
+- hideKeyboard
+- tapOn: "Connect and save"
+- extendedWaitUntil:
+    visible: "Could not connect to this server. Check address, port and TLS setting."
+    timeout: 15000
+- assertVisible: "Current: https://zpotify.ru"
+- pressKey: Back
+- assertVisible:
+    id: "serverSettingsButton"

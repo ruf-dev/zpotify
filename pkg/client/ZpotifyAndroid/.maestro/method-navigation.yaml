@@ -1,0 +1,8 @@
+appId: ru.zpotify.dev
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Your music. Your rules."
+- assertVisible:
+    id: "telegramButton"
+- assertVisible: "Continue with Password"

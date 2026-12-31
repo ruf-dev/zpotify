@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zpotify</string>
+    <string name="shell_drawer_home">Home</string>
+    <string name="shell_drawer_search">Search</string>
+    <string name="shell_drawer_downloads">Downloads</string>
+    <string name="shell_drawer_my_albums">My Albums</string>
+    <string name="shell_drawer_my_playlists">My Playlists</string>
+    <string name="shell_drawer_settings">Settings</string>
+    <string name="shell_drawer_library">Your Library</string>
+    <string name="shell_drawer_no_playlists">No playlists yet</string>
+    <string name="shell_drawer_retry">Retry</string>
+    <string name="shell_create_playlist">Create playlist</string>
+    <string name="shell_create_playlist_title">New playlist</string>
+    <string name="shell_create_playlist_name">Playlist name</string>
+    <string name="shell_create_playlist_desc">Description (optional)</string>
+    <string name="shell_create_playlist_public">Public playlist</string>
+    <string name="shell_create_playlist_confirm">Create</string>
+    <string name="shell_create_playlist_cancel">Cancel</string>
+    <string name="shell_create_playlist_error">Could not create playlist. Try again.</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_cache_section">Playlist cache</string>
+    <string name="settings_cache_desc">Keep recently opened playlists and albums cached on this device for instant loading.</string>
+    <string name="settings_cache_limit">Cached albums &amp; playlists limit: %1$d</string>
+    <string name="settings_clear_cache">Clear cached playlists</string>
+    <string name="settings_server_section">Current server</string>
+    <string name="shell_back">Back</string>
+    <string name="shell_brand_title">Zpotify</string>
+    <plurals name="drawer_song_count">
+        <item quantity="one">%1$d track</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
+    <plurals name="cached_collections_count">
+        <item quantity="one">Currently cached on device: %1$d collection</item>
+        <item quantity="other">Currently cached on device: %1$d collections</item>
+    </plurals>
+</resources>

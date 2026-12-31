@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Back</string>
+    <string name="downloads_title">Downloads</string>
+    <string name="downloads_subtitle">Available offline, even when you\'re logged out or without a connection.</string>
+    <string name="downloads_empty">No downloaded songs yet. Download a track or playlist to listen to it offline.</string>
+    <string name="remove_dialog_title">Remove download</string>
+    <string name="remove_dialog_message">Remove \"%1$s\" from your offline downloads?</string>
+    <string name="remove_dialog_confirm">Remove</string>
+    <string name="remove_dialog_cancel">Cancel</string>
+    <string name="removed_from_downloads">Removed from downloads</string>
+    <string name="remove_song_content_description">Remove %1$s from downloads</string>
+</resources>

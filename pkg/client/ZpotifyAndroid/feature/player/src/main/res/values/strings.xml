@@ -1,0 +1,8 @@
+<resources>
+    <string name="player_close">Close player</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_previous">Previous track</string>
+    <string name="player_next">Next track</string>
+    <string name="player_error">Playback failed. Tap play to retry.</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_tagline">Your music. Your rules.</string>
+    <string name="sign_in">Sign in</string>
+    <string name="use_telegram">Continue with Telegram</string>
+    <string name="use_password">Continue with Password</string>
+    <string name="auth_or">or</string>
+    <string name="auth_footer">self-hosted · open source</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="back">Back</string>
+    <string name="retry">Retry</string>
+    <string name="required_fields">Enter your username and password.</string>
+    <string name="invalid_credentials">The username or password is incorrect.</string>
+    <string name="service_unavailable">Zpotify is unavailable. Check your connection and try again.</string>
+    <string name="telegram_configuration">Telegram sign-in is not configured for this build.</string>
+    <string name="telegram_cancelled">Telegram sign-in was cancelled.</string>
+    <string name="telegram_rejected">Telegram could not verify this account. Try again.</string>
+    <string name="session_expired">Your session expired. Please sign in again.</string>
+    <string name="unknown_error">Something went wrong. Please try again.</string>
+    <string name="signed_in">Signed in successfully.</string>
+    <string name="success_title">You’re signed in.</string>
+    <string name="success_message">Welcome to Zpotify.</string>
+    <string name="logout">Log out</string>
+    <string name="server_settings_title">Server settings</string>
+    <string name="server_settings_subtitle">Connect to official Zpotify or your own self-hosted server. Enter a domain or address, for example https://zpotify.ru or http://192.168.1.50:8085.</string>
+    <string name="server_current_label">Current: %1$s</string>
+    <string name="server_address_label">Server address</string>
+    <string name="server_tls_label">Secure connection (HTTPS / TLS)</string>
+    <string name="server_connect_button">Connect and save</string>
+    <string name="server_use_official">Use official default (%1$s)</string>
+    <string name="server_invalid_address">Enter a valid server address without a path, for example https://zpotify.ru.</string>
+    <string name="server_unreachable">Could not connect to this server. Check address, port and TLS setting.</string>
+    <string name="server_badge_prefix">Server: </string>
+</resources>

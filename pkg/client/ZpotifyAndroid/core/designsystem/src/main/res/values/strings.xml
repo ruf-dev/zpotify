@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loading">Signing in</string>
+    <string name="zpotify">Zpotify</string>
+    <string name="zpotify_logo_description">Zpotify logo</string>
+    <string name="session_user_menu">User menu</string>
+    <string name="session_logout">Logout</string>
+    <string name="session_home_logo">Back to top of favorites</string>
+    <string name="session_search">Search</string>
+    <string name="session_downloads">Downloads</string>
+    <string name="session_settings">Settings</string>
+    <string name="session_open_sidebar">Open sidebar</string>
+</resources>
