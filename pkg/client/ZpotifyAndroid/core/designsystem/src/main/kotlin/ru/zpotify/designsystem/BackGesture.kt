@@ -154,21 +154,13 @@ class InteractiveBackController(
 
     fun onDestinationChanged() {
         activeJob?.cancel()
-        val wasClosingToEnd = closingToEnd || mutableProgress.floatValue > 0f
         isDragging = false
         closingToEnd = false
         isPreviewActive = false
         restoreCoverJob?.cancel()
+        mutableProgress.floatValue = 0f
         restoreCoverJob =
             scope.launch {
-                if (wasClosingToEnd && mutableProgress.floatValue > 0f) {
-                    delay(DISPOSAL_SETTLE_MS)
-                    if (!isDragging && !closingToEnd) {
-                        mutableProgress.floatValue = 0f
-                    }
-                } else {
-                    mutableProgress.floatValue = 0f
-                }
                 delay(SHARED_COVER_RESTORE_DELAY_MS)
                 if (!isDragging && mutableProgress.floatValue <= 0f) {
                     sharedCoverEnabled.value = true
@@ -211,7 +203,6 @@ class InteractiveBackController(
         const val FLING_VELOCITY_PX = 1100f
         const val DRAG_FULL_PROGRESS_FRACTION = 0.72f
         const val SHARED_COVER_RESTORE_DELAY_MS = 300L
-        const val DISPOSAL_SETTLE_MS = 100L
         const val OPEN_COVER_DURATION_MS = 380
         val RELEASE_SPRING =
             spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
