@@ -35,9 +35,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -58,11 +62,6 @@ import ru.zpotify.designsystem.tokens.BrandSpacing
 private class PhaseStateHolder {
     val floatState = mutableFloatStateOf(0f)
     private var settleJob: Job? = null
-
-    fun snap(v: Float) {
-        settleJob?.cancel()
-        floatState.floatValue = v.coerceIn(0f, 1f)
-    }
 
     fun dragBy(delta: Float) {
         settleJob?.cancel()
@@ -102,23 +101,34 @@ internal fun PlaylistScreen(
     val scope = rememberCoroutineScope()
     val phaseRange = with(density) { 170.dp.toPx() }
     val phaseHolder = remember { PhaseStateHolder() }
-    LaunchedEffect(listState, phaseRange) {
-        var lastIndex = listState.firstVisibleItemIndex
-        var lastOffset = listState.firstVisibleItemScrollOffset
-        snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
-            .collect { (index, offset) ->
-                val deltaPx =
-                    if (index == lastIndex) {
-                        (offset - lastOffset).toFloat()
-                    } else {
-                        (offset.toFloat() + (index - lastIndex) * 140f).coerceIn(-phaseRange, phaseRange)
-                    }
-                lastIndex = index
-                lastOffset = offset
-                if (kotlin.math.abs(deltaPx) > 0.5f) {
-                    phaseHolder.snap((phaseHolder.floatState.floatValue + deltaPx / phaseRange).coerceIn(0f, 1f))
+    val phaseNestedScroll =
+        remember(phaseHolder, phaseRange) {
+            object : NestedScrollConnection {
+                override fun onPreScroll(
+                    available: Offset,
+                    source: NestedScrollSource,
+                ): Offset {
+                    if (available.y == 0f) return Offset.Zero
+                    phaseHolder.cancelSettle()
+                    val current = phaseHolder.floatState.floatValue
+                    val deltaP = -available.y / phaseRange
+                    val next = (current + deltaP).coerceIn(0f, 1f)
+                    phaseHolder.dragBy(deltaP)
+                    val consumedPx = -(next - current) * phaseRange
+                    return Offset(0f, consumedPx)
                 }
             }
+        }
+    LaunchedEffect(listState, scope) {
+        var wasScrolling = false
+        snapshotFlow { listState.isScrollInProgress }.collect { scrolling ->
+            if (scrolling) {
+                wasScrolling = true
+            } else if (wasScrolling) {
+                wasScrolling = false
+                phaseHolder.settle(scope)
+            }
+        }
     }
     val phaseProgress = phaseHolder.floatState.floatValue
     val closeProgress = LocalBackGestureProgress.current
@@ -132,6 +142,7 @@ internal fun PlaylistScreen(
         modifier =
             Modifier
                 .fillMaxSize()
+                .nestedScroll(phaseNestedScroll)
                 .drawBehind {
                     drawRect(
                         color = BrandColors.ColorBgBase,

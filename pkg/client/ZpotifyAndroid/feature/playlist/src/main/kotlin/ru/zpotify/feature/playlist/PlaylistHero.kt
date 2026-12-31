@@ -2,12 +2,17 @@
 
 package ru.zpotify.feature.playlist
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -392,28 +398,37 @@ internal fun PlaylistHero(
         )
 
         val playlist = state.metadata
-        if (playlist != null) {
-            Column(
+        if (playlist != null && state.saveError) {
+            Text(
+                text = stringResource(R.string.save_error),
+                color = BrandColors.ColorError,
+                style = MaterialTheme.typography.bodySmall,
                 modifier =
                     Modifier
-                        .padding(horizontal = PlaylistSizes.HeroHorizontal)
-                        .padding(top = PlaylistSizes.HeroGap)
-                        .graphicsLayer {
-                            alpha = (1f - closeProgress.value * 3.5f).coerceIn(0f, 1f)
-                            translationY = closeProgress.value * 40.dp.toPx()
-                        },
-                verticalArrangement = Arrangement.spacedBy(PlaylistSizes.HeroGap),
+                        .padding(horizontal = PlaylistSizes.HeroHorizontal, vertical = BrandSpacing.Space1)
+                        .testTag("saveError"),
+            )
+        }
+        if (playlist != null) {
+            AnimatedVisibility(
+                visible = phaseProgress < 0.5f,
+                enter = expandVertically(tween(140)) + fadeIn(tween(120)),
+                exit = shrinkVertically(tween(140)) + fadeOut(tween(100)),
             ) {
-                PlaylistTags(playlist)
-                if (state.saveError) {
-                    Text(
-                        text = stringResource(R.string.save_error),
-                        color = BrandColors.ColorError,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.testTag("saveError"),
-                    )
+                Column(
+                    modifier =
+                        Modifier
+                            .padding(horizontal = PlaylistSizes.HeroHorizontal)
+                            .padding(top = PlaylistSizes.HeroGap)
+                            .graphicsLayer {
+                                alpha = (1f - closeProgress.value * 3.5f).coerceIn(0f, 1f)
+                                translationY = closeProgress.value * 40.dp.toPx()
+                            },
+                    verticalArrangement = Arrangement.spacedBy(PlaylistSizes.HeroGap),
+                ) {
+                    PlaylistTags(playlist)
+                    PlaylistDescription(playlist)
                 }
-                PlaylistDescription(playlist)
             }
         }
     }
@@ -435,7 +450,8 @@ private fun PlaylistHeroStage(
     val density = LocalDensity.current
     val p = phaseProgress.coerceIn(0f, 1f)
     val gapPx = with(density) { 8.dp.toPx() }
-    val onCoverInsetPx = with(density) { 10.dp.toPx() }
+    val compactTopPadPx = with(density) { 14.dp.toPx() }
+    val compactBottomPadPx = with(density) { 10.dp.toPx() }
     val horizontalPaddingPx = with(density) { PlaylistSizes.HeroHorizontal.toPx() }.roundToInt()
     val playlist = state.metadata
     val coverModel = CoverFlightRegistry.cardArtUrls[coverUuid] ?: artworkUrl(playlist?.coverPath)
@@ -498,14 +514,15 @@ private fun PlaylistHeroStage(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .graphicsLayer { alpha = p * (1f - closeProgress.value).coerceIn(0f, 1f) }
+                        .graphicsLayer { alpha = (p * (1f - closeProgress.value)).coerceIn(0f, 1f) }
                         .background(
                             Brush.verticalGradient(
                                 colorStops =
                                     arrayOf(
                                         0f to Color.Transparent,
-                                        (1f - 0.55f * p).coerceIn(0.35f, 1f) to Color.Transparent,
-                                        1f to BrandColors.ColorBgBase.copy(alpha = 0.94f * p),
+                                        0.28f to Color.Transparent,
+                                        0.62f to BrandColors.ColorBgBase.copy(alpha = 0.84f),
+                                        1f to BrandColors.ColorBgBase.copy(alpha = 0.98f),
                                     ),
                             ),
                         ),
@@ -515,7 +532,7 @@ private fun PlaylistHeroStage(
     }
 
     androidx.compose.ui.layout.Layout(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clipToBounds(),
         content = {
             coverContent()
             Column(
@@ -534,18 +551,18 @@ private fun PlaylistHeroStage(
         val bodyPlaceable = measurables[1].measure(bodyConstraints)
         val bodyHeightPx = bodyPlaceable.height.toFloat()
         val coverHeightPx = coverPlaceable.height.toFloat()
-        val bodyTopPx =
-            (coverHeightPx + gapPx) +
-                (
-                    ((coverHeightPx - bodyHeightPx - onCoverInsetPx).coerceAtLeast(coverHeightPx * 0.45f)) -
-                        (coverHeightPx + gapPx)
-                ) *
-                p
-        val layoutHeightPx = (bodyTopPx + bodyHeightPx + gapPx).coerceAtLeast(coverHeightPx).toInt()
+        val compactStageHeightPx = (bodyHeightPx + compactTopPadPx + compactBottomPadPx).coerceAtMost(coverHeightPx)
+        val bodyTopPx = (coverHeightPx + gapPx) + (compactTopPadPx - (coverHeightPx + gapPx)) * p
+        val layoutHeightPx =
+            (
+                (coverHeightPx + gapPx + bodyHeightPx) +
+                    (compactStageHeightPx - (coverHeightPx + gapPx + bodyHeightPx)) * p
+            ).roundToInt()
+        val coverTopPx = (0f + (-(coverHeightPx - compactStageHeightPx)) * p).roundToInt()
         val bodyStartX = ((constraints.maxWidth - bodyPlaceable.width) / 2).coerceAtLeast(horizontalPaddingPx)
         layout(constraints.maxWidth, layoutHeightPx) {
-            coverPlaceable.placeRelative((constraints.maxWidth - coverPlaceable.width) / 2, 0)
-            bodyPlaceable.placeRelative(bodyStartX, bodyTopPx.toInt())
+            coverPlaceable.placeRelative((constraints.maxWidth - coverPlaceable.width) / 2, coverTopPx)
+            bodyPlaceable.placeRelative(bodyStartX, bodyTopPx.roundToInt())
         }
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -79,6 +80,20 @@ class AuthenticatedNavigationTest {
 
         composeRule.onNodeWithTag("playlistScreen").assertIsDisplayed()
         composeRule.onNodeWithTag("playlistBack").performClick()
+        composeRule.onNodeWithTag("homeContentCard").assertIsDisplayed()
+    }
+
+    @Test
+    fun singleHomeInstanceStaysMountedBehindDetail() {
+        setContent()
+        composeRule.onNodeWithTag("playlist-p0").performClick()
+        composeRule.onNodeWithTag("playlistScreen").assertIsDisplayed()
+        assertEquals(1, composeRule.onAllNodesWithTag("homeContentCard").fetchSemanticsNodes().size)
+        assertEquals(1, composeRule.onAllNodesWithTag("playlist-p0").fetchSemanticsNodes().size)
+
+        composeRule.onNodeWithTag("playlistBack").performClick()
+        composeRule.waitForIdle()
+        assertEquals(1, composeRule.onAllNodesWithTag("homeContentCard").fetchSemanticsNodes().size)
         composeRule.onNodeWithTag("homeContentCard").assertIsDisplayed()
     }
 

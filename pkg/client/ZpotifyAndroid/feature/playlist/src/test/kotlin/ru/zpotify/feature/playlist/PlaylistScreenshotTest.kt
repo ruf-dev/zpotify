@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -12,6 +13,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
@@ -83,6 +86,35 @@ class PlaylistScreenshotTest {
         show(contentState())
         scrollTo("track-3")
         capture("playlist_collapsed")
+    }
+
+    @Test
+    fun collapsedHeroGivesTracksMostOfViewport() {
+        show(contentState())
+        composeRule.waitForIdle()
+        val initialTrackTop =
+            composeRule
+                .onNodeWithTag("playlistContent")
+                .getUnclippedBoundsInRoot()
+                .top.value
+        val rootHeight =
+            composeRule
+                .onRoot()
+                .getUnclippedBoundsInRoot()
+                .bottom.value
+        scrollTo("track-3")
+        composeRule.waitForIdle()
+        val collapsedTrackTop =
+            composeRule
+                .onNodeWithTag("playlistContent")
+                .getUnclippedBoundsInRoot()
+                .top.value
+        check(collapsedTrackTop < initialTrackTop - 80f) {
+            "Expected track list to move up on scroll: initial=$initialTrackTop collapsed=$collapsedTrackTop"
+        }
+        check(rootHeight - collapsedTrackTop > rootHeight * 0.6f) {
+            "Expected tracks to occupy majority of viewport: top=$collapsedTrackTop height=$rootHeight"
+        }
     }
 
     @Test
@@ -274,7 +306,13 @@ class PlaylistScreenshotTest {
                 else -> if (tag.startsWith("track-")) tag.removePrefix("track-").toInt() + 2 else 0
             }
         val offset = if (tag == "saveError" || tag == "descriptionToggle") 600 else 0
+        composeRule.onNodeWithTag("playlistContent").performTouchInput {
+            swipeUp(startY = height * 0.85f, endY = height * 0.1f)
+        }
+        composeRule.waitForIdle()
         composeRule.runOnIdle { runBlocking { listState.scrollToItem(index, offset) } }
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(400)
         composeRule.waitForIdle()
     }
 

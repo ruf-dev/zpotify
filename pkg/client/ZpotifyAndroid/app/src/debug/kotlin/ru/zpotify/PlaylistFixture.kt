@@ -152,7 +152,7 @@ private class FixtureRepository(
                     FavoritePlaylist(
                         uuid = "p$index",
                         name = "Playlist $index",
-                        artists = emptyList(),
+                        artists = if (index % 2 == 0) listOf(FavoriteArtist("artist", "Aurora")) else emptyList(),
                         description = null,
                         songCount = 12,
                         coverPath = null,
