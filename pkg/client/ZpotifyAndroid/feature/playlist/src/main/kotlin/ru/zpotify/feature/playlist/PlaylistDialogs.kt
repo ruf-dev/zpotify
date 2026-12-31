@@ -4,6 +4,7 @@ package ru.zpotify.feature.playlist
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,8 +18,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -27,6 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import ru.zpotify.core.data.FavoriteArtist
 import ru.zpotify.core.data.FavoriteSong
 import ru.zpotify.designsystem.tokens.BrandColors
 import ru.zpotify.designsystem.tokens.BrandShape
@@ -157,6 +165,8 @@ internal fun AddTracksDialog(
     onDismiss: () -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
+    val initialTick = remember { state.managementSuccessTick }
+    LaunchedEffect(state.managementSuccessTick) { if (state.managementSuccessTick != initialTick) onDismiss() }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = BrandColors.ColorBgSecondary,
@@ -209,8 +219,22 @@ internal fun AddTracksDialog(
                     items(state.addCandidates, key = { it.id }) { song ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = PlaylistSizes.TouchTarget),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = PlaylistSizes.TouchTarget)
+                                    .clickable {
+                                        if (state.songs.none { it.id == song.id }) {
+                                            actions.onToggleSelectAddCandidate(song)
+                                        }
+                                    },
                         ) {
+                            Checkbox(
+                                checked = song.id in state.selectedAddIds,
+                                onCheckedChange = { actions.onToggleSelectAddCandidate(song) },
+                                enabled = state.songs.none { it.id == song.id },
+                                modifier = Modifier.testTag("addCandidateCheck-${song.id}"),
+                            )
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     song.title,
@@ -238,7 +262,174 @@ internal fun AddTracksDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.testTag("addTracksCancel")) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(
+                    onClick = actions.onAddSelectedTracks,
+                    enabled = state.selectedAddIds.isNotEmpty() && !state.batchAddingTracks,
+                    modifier = Modifier.testTag("addSelectedTracksButton"),
+                ) {
+                    if (state.batchAddingTracks) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = BrandColors.ColorFgAccent,
+                        )
+                    } else {
+                        Text(
+                            stringResource(R.string.add_selected, state.selectedAddIds.size),
+                            color =
+                                if (state.selectedAddIds.isNotEmpty()) {
+                                    BrandColors.ColorFgAccent
+                                } else {
+                                    BrandColors.ColorFgDisabled
+                                },
+                        )
+                    }
+                }
+                TextButton(onClick = onDismiss, modifier = Modifier.testTag("addTracksCancel")) {
+                    Text(stringResource(R.string.close_dialog), color = BrandColors.ColorFgSecondary)
+                }
+            }
+        },
+    )
+}
+
+@Suppress("LongMethod")
+@Composable
+internal fun EditTrackDialog(
+    state: PlaylistUiState,
+    song: FavoriteSong,
+    actions: PlaylistActions,
+    onDismiss: () -> Unit,
+) {
+    var title by rememberSaveable(song.id) { mutableStateOf(song.title) }
+    var artistQuery by rememberSaveable(song.id) { mutableStateOf("") }
+    val selectedArtists =
+        remember(song.id) {
+            mutableStateListOf<FavoriteArtist>().apply { addAll(song.artists) }
+        }
+    val initialTick = remember { state.managementSuccessTick }
+    LaunchedEffect(state.managementSuccessTick) { if (state.managementSuccessTick != initialTick) onDismiss() }
+    AlertDialog(
+        onDismissRequest = { if (!state.managementPending) onDismiss() },
+        containerColor = BrandColors.ColorBgSecondary,
+        shape = RoundedCornerShape(24.dp),
+        title = {
+            Text(
+                stringResource(R.string.edit_track),
+                color = BrandColors.ColorFgPrimary,
+                fontWeight = FontWeight.SemiBold,
+            )
+        },
+        text = {
+            Column(Modifier.fillMaxWidth().heightIn(max = 520.dp)) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text(stringResource(R.string.song_title_label)) },
+                    enabled = !state.managementPending,
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("editTrackTitle"),
+                )
+                Spacer(Modifier.height(BrandSpacing.Space3))
+                Text(
+                    stringResource(R.string.artists_label),
+                    color = BrandColors.ColorFgSecondary,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                selectedArtists.forEach { artist ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            artist.name,
+                            modifier = Modifier.weight(1f),
+                            color = BrandColors.ColorFgPrimary,
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1,
+                        )
+                        IconButton(
+                            onClick = { if (selectedArtists.size > 1) selectedArtists.remove(artist) },
+                            enabled = selectedArtists.size > 1 && !state.managementPending,
+                            modifier = Modifier.testTag("removeTrackArtist-${artist.uuid}"),
+                        ) {
+                            Icon(
+                                Icons.Filled.Close,
+                                contentDescription = null,
+                                tint = BrandColors.ColorFgSecondary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(BrandSpacing.Space2))
+                OutlinedTextField(
+                    value = artistQuery,
+                    onValueChange = {
+                        artistQuery = it
+                        actions.onSearchArtists(it)
+                    },
+                    label = { Text(stringResource(R.string.search_artists_hint)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("editTrackArtistSearch"),
+                )
+                LazyColumn {
+                    items(
+                        items =
+                            state.artistSuggestions.filter { cand ->
+                                selectedArtists.none { it.uuid == cand.uuid }
+                            },
+                        key = { it.uuid },
+                    ) { candidate ->
+                        TextButton(
+                            onClick = {
+                                selectedArtists.add(candidate)
+                                artistQuery = ""
+                                actions.onSearchArtists("")
+                            },
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .testTag("trackArtistSuggestion-${candidate.uuid}"),
+                        ) {
+                            Text(
+                                candidate.name,
+                                modifier = Modifier.weight(1f),
+                                color = BrandColors.ColorFgAccent,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+                if (state.managementError) {
+                    Text(
+                        stringResource(R.string.management_error),
+                        color = BrandColors.ColorError,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { actions.onUpdateTrack(song.id, title, selectedArtists.map { it.uuid }) },
+                enabled = title.isNotBlank() && selectedArtists.isNotEmpty() && !state.managementPending,
+                modifier = Modifier.testTag("editTrackSave"),
+            ) {
+                if (state.managementPending) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                } else {
+                    Text(stringResource(R.string.save), color = BrandColors.ColorFgAccent)
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                enabled = !state.managementPending,
+                modifier = Modifier.testTag("editTrackCancel"),
+            ) {
                 Text(stringResource(R.string.cancel), color = BrandColors.ColorFgSecondary)
             }
         },
@@ -304,6 +495,59 @@ internal fun PickPlaylistDialog(
 }
 
 @Composable
+internal fun DetailFeedbackOverlay(
+    state: PlaylistUiState,
+    actions: PlaylistActions,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement =
+            androidx.compose.foundation.layout.Arrangement
+                .spacedBy(BrandSpacing.Space2),
+    ) {
+        ActionFeedback(state, actions)
+        if (state.likeErrorIds.isNotEmpty()) {
+            Box(
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(BrandShape.BorderRadiusPill))
+                        .background(BrandColors.ColorBgSecondary)
+                        .border(1.dp, BrandColors.ColorError, RoundedCornerShape(BrandShape.BorderRadiusPill))
+                        .padding(horizontal = BrandSpacing.Space4, vertical = BrandSpacing.Space2)
+                        .testTag("playlistLikeError"),
+            ) {
+                Text(
+                    stringResource(R.string.like_mutation_error),
+                    color = BrandColors.ColorError,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+        state.feedbackMessageRes?.let { resId ->
+            LaunchedEffect(resId) {
+                delay(2800)
+                actions.onDismissFeedback()
+            }
+            Box(
+                modifier =
+                    Modifier
+                        .clip(RoundedCornerShape(BrandShape.BorderRadiusPill))
+                        .background(BrandColors.ColorBgSecondary)
+                        .border(1.dp, BrandColors.ColorFgAccent, RoundedCornerShape(BrandShape.BorderRadiusPill))
+                        .padding(horizontal = BrandSpacing.Space4, vertical = BrandSpacing.Space2)
+                        .testTag("playlistFeedbackMessage"),
+            ) {
+                Text(
+                    stringResource(resId),
+                    color = BrandColors.ColorFgPrimary,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 internal fun ActionFeedback(
     state: PlaylistUiState,
     actions: PlaylistActions,
@@ -332,23 +576,6 @@ internal fun ActionFeedback(
                     stringResource(R.string.added_to, name),
                     color = BrandColors.ColorFgPrimary,
                     style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-        if (state.likeErrorIds.isNotEmpty()) {
-            Box(
-                modifier =
-                    Modifier
-                        .clip(RoundedCornerShape(BrandShape.BorderRadiusPill))
-                        .background(BrandColors.ColorBgSecondary)
-                        .border(1.dp, BrandColors.ColorError, RoundedCornerShape(BrandShape.BorderRadiusPill))
-                        .padding(horizontal = BrandSpacing.Space4, vertical = BrandSpacing.Space2)
-                        .testTag("playlistLikeError"),
-            ) {
-                Text(
-                    stringResource(R.string.like_mutation_error),
-                    color = BrandColors.ColorError,
-                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }

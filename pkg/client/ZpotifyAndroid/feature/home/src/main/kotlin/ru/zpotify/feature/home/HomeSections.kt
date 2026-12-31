@@ -53,6 +53,7 @@ internal data class HomeActions(
     val onAlbum: (String) -> Unit = { _ -> },
     val sharedTransitionScope: SharedTransitionScope? = null,
     val animatedVisibilityScope: AnimatedVisibilityScope? = null,
+    val onCoverRectReported: ((String, androidx.compose.ui.geometry.Rect) -> Unit)? = null,
 )
 
 @OptIn(ExperimentalSharedTransitionApi::class)

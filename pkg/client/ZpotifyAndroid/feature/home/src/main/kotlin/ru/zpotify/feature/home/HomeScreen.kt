@@ -1,79 +1,55 @@
 package ru.zpotify.feature.home
 
+import android.content.Context
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
 import ru.zpotify.core.data.FavoriteSong
 import ru.zpotify.core.data.FavoritesUser
+import ru.zpotify.core.data.HomeSectionOrder
 import ru.zpotify.designsystem.LocalReducedMotion
-import ru.zpotify.designsystem.ZpotifyMotion
-import ru.zpotify.designsystem.motionDuration
 import ru.zpotify.designsystem.tokens.BrandColors
 import ru.zpotify.designsystem.tokens.BrandShape
 import ru.zpotify.designsystem.tokens.BrandSpacing
-import ru.zpotify.designsystem.tokens.BrandTypography
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -92,6 +68,7 @@ fun HomeRoute(
     listState: LazyListState = rememberLazyListState(),
     onMyAlbums: () -> Unit = {},
     onMyPlaylists: () -> Unit = {},
+    previewCoverCallback: ((String, androidx.compose.ui.geometry.Rect) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     HomeScreen(
@@ -118,9 +95,11 @@ fun HomeRoute(
         onMyAlbums = onMyAlbums,
         onMyPlaylists = onMyPlaylists,
         onPlayLikedPlaylist = viewModel::playLikedPlaylist,
+        previewCoverCallback = previewCoverCallback,
     )
 }
 
+@Suppress("LongMethod", "CyclomaticComplexMethod", "MagicNumber")
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun HomeScreen(
@@ -144,9 +123,17 @@ fun HomeScreen(
     onMyAlbums: () -> Unit = {},
     onMyPlaylists: () -> Unit = {},
     onPlayLikedPlaylist: () -> Unit = {},
+    previewCoverCallback: ((String, androidx.compose.ui.geometry.Rect) -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val reducedMotion = LocalReducedMotion.current
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences(HomeSectionOrder.PREFS_NAME, Context.MODE_PRIVATE) }
+    val sectionOrder = remember { mutableStateListOf<String>().apply { addAll(HomeSectionOrder.read(prefs)) } }
+    val heights = remember { mutableStateMapOf<String, Int>() }
+    var draggingKey by remember { mutableStateOf<String?>(null) }
+    val dragOffset = remember { mutableFloatStateOf(0f) }
+    val haptics = LocalHapticFeedback.current
     val actions =
         HomeActions(
             onRetrySongs = onRetrySongs,
@@ -158,74 +145,134 @@ fun HomeScreen(
             onAlbum = onAlbum,
             sharedTransitionScope = sharedTransitionScope,
             animatedVisibilityScope = animatedVisibilityScope,
+            onCoverRectReported = previewCoverCallback,
         )
     Column(
         modifier =
             Modifier
                 .fillMaxSize()
                 .background(BrandColors.ColorBgBase)
+                .statusBarsPadding()
                 .semantics { testTagsAsResourceId = true }
                 .testTag("homeScreen"),
     ) {
-        HomeEntrance(modifier = Modifier.statusBarsPadding()) {
-            Box(
-                modifier = Modifier.fillMaxWidth().padding(top = BrandSpacing.Space4),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.favorites),
-                    modifier =
-                        Modifier
-                            .clip(RoundedCornerShape(BrandShape.BorderRadiusPill))
-                            .background(BrandColors.ColorBgAccent)
-                            .border(
-                                width = HomeSizes.Hairline,
-                                color = BrandColors.ColorBorderBright,
-                                shape = RoundedCornerShape(BrandShape.BorderRadiusPill),
-                            ).padding(
-                                horizontal = BrandSpacing.Space4,
-                                vertical = HomeSizes.SegmentVerticalPadding,
-                            ).testTag("favorites"),
-                    color = BrandColors.ColorFgPrimary,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = BrandTypography.FontSizeBase),
-                    fontWeight = FontWeight.Medium,
-                    letterSpacing = HomeTypography.SegmentLetterSpacing,
-                )
-            }
-        }
         LazyColumn(
             state = listState,
             modifier =
                 Modifier
                     .weight(1f)
-                    .fillMaxWidth(HomeSizes.CONTENT_CARD_WIDTH_FRACTION)
-                    .align(Alignment.CenterHorizontally)
-                    .padding(vertical = BrandSpacing.Space3)
-                    .clip(RoundedCornerShape(BrandShape.BorderRadius))
-                    .background(BrandColors.ColorBgSecondary)
-                    .border(
-                        width = HomeSizes.Hairline,
-                        color = BrandColors.ColorBorderBright,
-                        shape = RoundedCornerShape(BrandShape.BorderRadius),
-                    ).testTag("homeContentCard"),
+                    .fillMaxWidth()
+                    .testTag("homeContentCard"),
+            contentPadding = PaddingValues(top = BrandSpacing.Space3, bottom = BrandSpacing.Space4),
         ) {
-            likedPlaylistSection(state, artworkUrl, onPlaylist, onPlayLikedPlaylist, onRetrySongs)
-            albumsSection(
-                section = state.albums,
-                onRetry = actions.onRetryLibrary,
-                artworkUrl = artworkUrl,
-                actions = actions,
-                onHeader = onMyAlbums,
-            )
-            playlistsSection(
-                section = state.playlists,
-                user = state.user,
-                actions = actions,
-                artworkUrl = artworkUrl,
-                onHeader = onMyPlaylists,
-            )
-            item(key = "bottom-spacer") {
-                Spacer(Modifier.height(BrandSpacing.Space4))
+            items(items = sectionOrder, key = { it }) { key ->
+                val activeDrag = draggingKey == key
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .onSizeChanged { size -> heights[key] = size.height }
+                            .then(
+                                if (activeDrag) {
+                                    Modifier
+                                        .zIndex(4f)
+                                        .graphicsLayer {
+                                            translationY = dragOffset.floatValue
+                                            scaleX = 1.03f
+                                            scaleY = 1.03f
+                                            shadowElevation = 18f
+                                            shape = RoundedCornerShape(BrandShape.BorderRadiusMd)
+                                            clip = false
+                                        }.background(
+                                            BrandColors.ColorBgBase.copy(alpha = 0.96f),
+                                            RoundedCornerShape(BrandShape.BorderRadiusMd),
+                                        )
+                                } else {
+                                    Modifier.animateItem(
+                                        fadeInSpec = null,
+                                        placementSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                                        fadeOutSpec = null,
+                                    )
+                                },
+                            ).pointerInput(key) {
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart = {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        dragOffset.floatValue = 0f
+                                        draggingKey = key
+                                    },
+                                    onDragCancel = {
+                                        val start = dragOffset.floatValue
+                                        scope.launch {
+                                            Animatable(start).animateTo(0f, spring()) { dragOffset.floatValue = value }
+                                            draggingKey = null
+                                        }
+                                    },
+                                    onDragEnd = {
+                                        HomeSectionOrder.write(prefs, sectionOrder.toList())
+                                        val start = dragOffset.floatValue
+                                        scope.launch {
+                                            Animatable(start).animateTo(0f, spring()) { dragOffset.floatValue = value }
+                                            draggingKey = null
+                                        }
+                                    },
+                                    onDrag = { change, dragAmount ->
+                                        change.consume()
+                                        val currentKey = draggingKey ?: return@detectDragGesturesAfterLongPress
+                                        val idxNow = sectionOrder.indexOf(currentKey)
+                                        if (idxNow < 0) return@detectDragGesturesAfterLongPress
+                                        val ownHeight = (heights[currentKey] ?: 1).coerceAtLeast(1).toFloat()
+                                        var idx = idxNow
+                                        var newOffset = dragOffset.floatValue + dragAmount.y
+                                        while (idx < sectionOrder.lastIndex) {
+                                            val nextKey = sectionOrder[idx + 1]
+                                            val nextHeight =
+                                                (heights[nextKey] ?: ownHeight.toInt()).coerceAtLeast(1).toFloat()
+                                            if (newOffset > nextHeight * 0.55f) {
+                                                val mutable = sectionOrder.toMutableList()
+                                                val tmp = mutable[idx]
+                                                mutable[idx] = mutable[idx + 1]
+                                                mutable[idx + 1] = tmp
+                                                sectionOrder.clear()
+                                                sectionOrder.addAll(mutable)
+                                                newOffset -= ownHeight
+                                                idx++
+                                            } else {
+                                                break
+                                            }
+                                        }
+                                        while (idx > 0) {
+                                            val prevKey = sectionOrder[idx - 1]
+                                            val prevHeight =
+                                                (heights[prevKey] ?: ownHeight.toInt()).coerceAtLeast(1).toFloat()
+                                            if (newOffset < -prevHeight * 0.55f) {
+                                                val mutable = sectionOrder.toMutableList()
+                                                val tmp = mutable[idx]
+                                                mutable[idx] = mutable[idx - 1]
+                                                mutable[idx - 1] = tmp
+                                                sectionOrder.clear()
+                                                sectionOrder.addAll(mutable)
+                                                newOffset += ownHeight
+                                                idx--
+                                            } else {
+                                                break
+                                            }
+                                        }
+                                        dragOffset.floatValue = newOffset
+                                    },
+                                )
+                            },
+                ) {
+                    HomeCategoryContent(
+                        sectionKey = key,
+                        state = state,
+                        artworkUrl = artworkUrl,
+                        actions = actions,
+                        onMyAlbums = onMyAlbums,
+                        onMyPlaylists = onMyPlaylists,
+                        onPlayLikedPlaylist = onPlayLikedPlaylist,
+                    )
+                }
             }
         }
         bottomAccessory()
@@ -246,37 +293,6 @@ fun HomeScreen(
             onSearch = onSearch,
             onDownloads = onDownloads,
         )
-    }
-}
-
-@Composable
-private fun HomeEntrance(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    val reducedMotion = LocalReducedMotion.current
-    var entered by remember { mutableStateOf(reducedMotion) }
-    LaunchedEffect(Unit) { entered = true }
-    val duration = motionDuration(reducedMotion, HomeMotion.ENTRANCE_MILLIS)
-    val delay = if (reducedMotion) 0 else HomeMotion.ENTRANCE_DELAY_MILLIS
-    val alpha by animateFloatAsState(
-        targetValue = if (entered) 1f else 0f,
-        animationSpec = tween(duration, delayMillis = delay, easing = ZpotifyMotion.EmphasizedEasing),
-        label = "homeEntranceAlpha",
-    )
-    val offset by animateDpAsState(
-        targetValue = if (entered) HomeSizes.Zero else HomeSizes.EntranceOffset,
-        animationSpec = tween(duration, delayMillis = delay, easing = ZpotifyMotion.EmphasizedEasing),
-        label = "homeEntranceOffset",
-    )
-    Box(
-        modifier =
-            modifier.graphicsLayer {
-                this.alpha = alpha
-                translationY = offset.toPx()
-            },
-    ) {
-        content()
     }
 }
 

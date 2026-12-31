@@ -17,6 +17,7 @@ import org.robolectric.annotation.Config
 import ru.zpotify.core.data.FavoriteArtist
 import ru.zpotify.core.data.FavoriteSong
 import ru.zpotify.core.data.PlaybackController
+import ru.zpotify.core.data.PlaybackRepeatMode
 import ru.zpotify.core.data.PlaybackUiState
 import ru.zpotify.core.data.PlaylistPlayerSelection
 import ru.zpotify.designsystem.ZpotifyTheme
@@ -104,6 +105,47 @@ class PlayerUiTest {
         assertEquals(1, toggles)
         assertEquals(1, nexts)
         assertEquals(1, prevs)
+    }
+
+    @Test
+    fun expandedSecondaryControlsExposeStateAndCallbacks() {
+        var likes = 0
+        var shuffles = 0
+        var repeats = 0
+        var artists = 0
+        var tracks = 0
+        composeRule.setContent {
+            ZpotifyTheme(reducedMotion = true) {
+                ExpandedPlayerOverlay(
+                    state = playbackState(false).copy(shuffleEnabled = true, repeatMode = PlaybackRepeatMode.ONE),
+                    onClose = {},
+                    onToggle = {},
+                    onNext = {},
+                    onPrevious = {},
+                    onSeekFraction = {},
+                    isCurrentLiked = true,
+                    onToggleLike = { likes++ },
+                    onToggleShuffle = { shuffles++ },
+                    onToggleRepeat = { repeats++ },
+                    onArtistClick = { artists++ },
+                    onTrackClick = { tracks++ },
+                )
+            }
+        }
+        composeRule.onNodeWithContentDescription("Shuffle on").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Unlike song").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Repeat one").assertIsDisplayed()
+        composeRule.onNodeWithTag("playerShuffle").performClick()
+        composeRule.onNodeWithTag("playerLike").performClick()
+        composeRule.onNodeWithTag("playerRepeat").performClick()
+        composeRule.onNodeWithTag("playerArtist").performClick()
+        composeRule.onNodeWithTag("playerTrackTitle").performClick()
+        composeRule.onNodeWithTag("playerSourceButton").performClick()
+        assertEquals(1, likes)
+        assertEquals(1, shuffles)
+        assertEquals(1, repeats)
+        assertEquals(1, artists)
+        assertEquals(2, tracks)
     }
 
     @Test

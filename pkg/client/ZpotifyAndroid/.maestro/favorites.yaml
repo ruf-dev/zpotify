@@ -7,8 +7,12 @@ appId: ru.zpotify.dev
       home_fixture_state: "content"
 - extendedWaitUntil:
     visible:
-      id: "favorites"
+      id: "homeScreen"
     timeout: 60000
+- assertNotVisible:
+    id: "favorites"
+- assertNotVisible:
+    id: "sidebarButton"
 - assertVisible:
     id: "likedPlaylistCard"
 - assertVisible:
@@ -16,6 +20,10 @@ appId: ru.zpotify.dev
 - assertVisible: "Night Telemetry"
 - assertVisible: "Copper & Chrome"
 - assertVisible: "Late Night Coding"
+- scrollUntilVisible:
+    element:
+      text: "Morning Synths"
+    direction: DOWN
 - assertVisible: "Morning Synths"
 - assertNotVisible:
     id: "song-1"

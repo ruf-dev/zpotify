@@ -15,6 +15,7 @@ import ru.zpotify.core.data.EncryptedSessionStore
 import ru.zpotify.core.data.FavoritesRepository
 import ru.zpotify.core.data.FileDownloadRepository
 import ru.zpotify.core.data.PlaylistCacheController
+import ru.zpotify.core.data.PlaylistEditingRepository
 import ru.zpotify.core.data.PlaylistRepository
 import ru.zpotify.core.data.PlaylistSessionState
 import ru.zpotify.core.data.ServerConfig
@@ -29,6 +30,7 @@ import ru.zpotify.core.network.AuthenticatedCall
 import ru.zpotify.core.network.GrpcAuthApi
 import ru.zpotify.core.network.GrpcFavoritesRepository
 import ru.zpotify.core.network.GrpcLogoutApi
+import ru.zpotify.core.network.GrpcPlaylistEditingRepository
 import ru.zpotify.core.network.GrpcPlaylistRepository
 import ru.zpotify.core.network.LogoutApi
 import ru.zpotify.core.network.NetworkConfig
@@ -142,6 +144,12 @@ object AppModule {
 
     @Provides
     fun playlistRepository(impl: CachedPlaylistRepository): PlaylistRepository = impl
+
+    @Provides
+    fun playlistEditingRepository(
+        channel: ManagedChannel,
+        call: AuthenticatedCall,
+    ): PlaylistEditingRepository = GrpcPlaylistEditingRepository(channel, call)
 
     @Provides
     fun playlistCacheController(impl: CachedPlaylistRepository): PlaylistCacheController = impl

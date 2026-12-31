@@ -1,6 +1,8 @@
 package ru.zpotify.feature.home
 
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,6 +46,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.zpotify.designsystem.CoverWithFallback
 import ru.zpotify.designsystem.SessionBottomBar
+import ru.zpotify.designsystem.sharedPlaylistCover
 import ru.zpotify.designsystem.tokens.BrandColors
 import ru.zpotify.designsystem.tokens.BrandShape
 import ru.zpotify.designsystem.tokens.BrandSpacing
@@ -156,6 +159,8 @@ fun MyAlbumsRoute(
     bottomAccessory: @Composable () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectionShell(
@@ -191,7 +196,13 @@ fun MyAlbumsRoute(
                         verticalArrangement = Arrangement.spacedBy(BrandSpacing.Space2),
                     ) {
                         items(albums.value, key = { it.uuid }) { album ->
-                            AlbumCard(album, viewModel.artworkUrl(album.coverPath), onClick = { onAlbum(album.uuid) })
+                            AlbumCard(
+                                album,
+                                viewModel.artworkUrl(album.coverPath),
+                                onClick = { onAlbum(album.uuid) },
+                                sharedTransitionScope = sharedTransitionScope,
+                                animatedVisibilityScope = animatedVisibilityScope,
+                            )
                         }
                     }
                 }
@@ -213,6 +224,8 @@ fun MyPlaylistsRoute(
     bottomAccessory: @Composable () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectionShell(
@@ -266,7 +279,15 @@ fun MyPlaylistsRoute(
                                     avatarUrl = likedPlaylistAvatarUrl(state.user, playlist),
                                     seed = uuidToSeed(playlist.uuid),
                                     name = playlist.name,
-                                    modifier = Modifier.size(68.dp).clip(RoundedCornerShape(BrandShape.BorderRadiusSm)),
+                                    modifier =
+                                        Modifier
+                                            .size(68.dp)
+                                            .clip(RoundedCornerShape(BrandShape.BorderRadiusSm))
+                                            .sharedPlaylistCover(
+                                                playlist.uuid,
+                                                sharedTransitionScope,
+                                                animatedVisibilityScope,
+                                            ),
                                 )
                                 Column(modifier = Modifier.weight(1f).padding(start = BrandSpacing.Space3)) {
                                     Text(

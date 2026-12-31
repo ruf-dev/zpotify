@@ -117,6 +117,7 @@ class AuthenticatedNavigationTest {
                 sidebarContent = {},
                 homeViewModel = homeViewModel,
                 homeListState = homeListState,
+                playerLikeViewModel = PlayerLikeViewModel(FakePlaylistRepository(wrongType), PlaylistSessionState()),
                 playlistViewModelFactory = { uuid, trackId ->
                     cachedPlaylistViewModels.getOrPut(uuid to trackId) {
                         val savedState =

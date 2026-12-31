@@ -2,6 +2,12 @@ package ru.zpotify.core.data
 
 import kotlinx.coroutines.flow.StateFlow
 
+enum class PlaybackRepeatMode {
+    OFF,
+    ALL,
+    ONE,
+}
+
 data class PlaybackUiState(
     val currentSong: FavoriteSong? = null,
     val coverUrl: String? = null,
@@ -15,8 +21,12 @@ data class PlaybackUiState(
     val hasNext: Boolean = false,
     val hasPrevious: Boolean = false,
     val error: Boolean = false,
+    val shuffleEnabled: Boolean = false,
+    val repeatMode: PlaybackRepeatMode = PlaybackRepeatMode.OFF,
+    val sourceId: String? = null,
 )
 
+@Suppress("TooManyFunctions")
 interface PlaybackController {
     val state: StateFlow<PlaybackUiState>
 
@@ -51,6 +61,10 @@ interface PlaybackController {
     }
 
     fun togglePlayPause()
+
+    fun toggleShuffle() {}
+
+    fun cycleRepeatMode() {}
 
     fun next()
 

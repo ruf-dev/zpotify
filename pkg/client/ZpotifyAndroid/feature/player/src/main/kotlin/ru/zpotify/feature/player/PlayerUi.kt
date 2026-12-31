@@ -27,9 +27,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.Icon
@@ -55,6 +61,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import ru.zpotify.core.data.PlaybackRepeatMode
 import ru.zpotify.core.data.PlaybackUiState
 import ru.zpotify.designsystem.CoverWithFallback
 import ru.zpotify.designsystem.LocalReducedMotion
@@ -130,6 +137,7 @@ fun MiniPlayerBar(
     }
 }
 
+@Suppress("LongParameterList", "LongMethod")
 @Composable
 fun ExpandedPlayerOverlay(
     state: PlaybackUiState,
@@ -139,6 +147,12 @@ fun ExpandedPlayerOverlay(
     onPrevious: () -> Unit,
     onSeekFraction: (Float) -> Unit,
     modifier: Modifier = Modifier,
+    isCurrentLiked: Boolean = false,
+    onToggleLike: () -> Unit = {},
+    onToggleShuffle: () -> Unit = {},
+    onToggleRepeat: () -> Unit = {},
+    onArtistClick: () -> Unit = {},
+    onTrackClick: () -> Unit = {},
 ) {
     BackHandler(onBack = onClose)
     val offset = remember { Animatable(0f) }
@@ -172,7 +186,7 @@ fun ExpandedPlayerOverlay(
                     change.consume()
                 })
             }.statusBarsPadding()
-            .padding(horizontal = 22.dp, vertical = 16.dp),
+            .padding(start = 22.dp, end = 22.dp, top = 6.dp, bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -204,6 +218,7 @@ fun ExpandedPlayerOverlay(
             Spacer(Modifier.height(22.dp))
             Text(
                 song.title,
+                modifier = Modifier.testTag("playerTrackTitle").clickable(onClick = onTrackClick),
                 color = BrandColors.ColorFgPrimary,
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
@@ -212,6 +227,7 @@ fun ExpandedPlayerOverlay(
                 song.artists.joinToString(", ") {
                     it.name
                 },
+                modifier = Modifier.testTag("playerArtist").clickable(onClick = onArtistClick),
                 color = BrandColors.ColorFgSecondary,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
@@ -226,9 +242,61 @@ fun ExpandedPlayerOverlay(
             )
         }
         Progress(state, onSeekFraction)
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(8.dp))
         Controls(state, onToggle, onNext, onPrevious, true)
-        Spacer(Modifier.height(12.dp))
+        SecondaryControls(state, isCurrentLiked, onToggleShuffle, onToggleLike, onToggleRepeat, onTrackClick)
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun SecondaryControls(
+    state: PlaybackUiState,
+    liked: Boolean,
+    onShuffle: () -> Unit,
+    onLike: () -> Unit,
+    onRepeat: () -> Unit,
+    onSource: () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+        IconButton(onClick = onShuffle, modifier = Modifier.testTag("playerShuffle")) {
+            Icon(
+                Icons.Filled.Shuffle,
+                stringResource(if (state.shuffleEnabled) R.string.player_shuffle_on else R.string.player_shuffle),
+                tint = if (state.shuffleEnabled) BrandColors.ColorFgAccent else BrandColors.ColorFgSecondary,
+            )
+        }
+        IconButton(onClick = onLike, modifier = Modifier.testTag("playerLike")) {
+            Icon(
+                if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                stringResource(if (liked) R.string.player_unlike else R.string.player_like),
+                tint = if (liked) BrandColors.ColorFgAccent else BrandColors.ColorFgSecondary,
+            )
+        }
+        IconButton(onClick = onRepeat, modifier = Modifier.testTag("playerRepeat")) {
+            val mode = state.repeatMode
+            val description =
+                when (mode) {
+                    PlaybackRepeatMode.OFF -> R.string.player_repeat
+                    PlaybackRepeatMode.ALL -> R.string.player_repeat_all
+                    PlaybackRepeatMode.ONE -> R.string.player_repeat_one
+                }
+            Icon(
+                if (mode == PlaybackRepeatMode.ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                stringResource(description),
+                tint =
+                    if (mode ==
+                        PlaybackRepeatMode.OFF
+                    ) {
+                        BrandColors.ColorFgSecondary
+                    } else {
+                        BrandColors.ColorFgAccent
+                    },
+            )
+        }
+        IconButton(onClick = onSource, modifier = Modifier.testTag("playerSourceButton")) {
+            Icon(Icons.Filled.QueueMusic, stringResource(R.string.player_source), tint = BrandColors.ColorFgSecondary)
+        }
     }
 }
 

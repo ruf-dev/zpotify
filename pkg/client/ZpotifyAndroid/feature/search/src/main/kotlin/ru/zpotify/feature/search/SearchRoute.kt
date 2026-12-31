@@ -13,9 +13,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -28,8 +35,10 @@ import ru.zpotify.core.data.SearchHistoryItem
 import ru.zpotify.core.data.SearchSectionFilter
 import ru.zpotify.core.data.SearchTrack
 import ru.zpotify.designsystem.LocalReducedMotion
+import ru.zpotify.designsystem.LocalSearchButtonBounds
 import ru.zpotify.designsystem.SessionBottomBar
 import ru.zpotify.designsystem.ZpotifyMotion
+import ru.zpotify.designsystem.genieFold
 import ru.zpotify.designsystem.motionSpec
 import ru.zpotify.designsystem.tokens.BrandColors
 import ru.zpotify.designsystem.tokens.BrandSpacing
@@ -134,6 +143,22 @@ fun SearchScreen(
     bottomAccessory: @Composable () -> Unit = {},
 ) {
     val reducedMotion = LocalReducedMotion.current
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(KEYBOARD_FOCUS_DELAY_MS)
+        runCatching { focusRequester.requestFocus() }
+        keyboardController?.show()
+    }
+    DisposableEffect(Unit) {
+        onDispose { keyboardController?.hide() }
+    }
+    val backProgress = ru.zpotify.designsystem.LocalBackGestureProgress.current
+    LaunchedEffect(keyboardController, backProgress) {
+        snapshotFlow { backProgress.value > GENIE_KEYBOARD_HIDE_THRESHOLD }.collect { closing ->
+            if (closing) keyboardController?.hide()
+        }
+    }
     val mode =
         when {
             state.error -> SearchContentMode.Error
@@ -143,87 +168,104 @@ fun SearchScreen(
             else -> SearchContentMode.Prompt
         }
 
+    val searchBounds = ru.zpotify.designsystem.LocalSearchButtonBounds.current
     Column(
         modifier =
             modifier
                 .fillMaxSize()
-                .background(BrandColors.ColorBgBase)
-                .semantics { testTagsAsResourceId = true }
+                .drawBehind {
+                    drawRect(
+                        BrandColors.ColorBgBase,
+                        alpha = (1f - backProgress.value * 1.4f).coerceIn(0f, 1f),
+                    )
+                }.semantics { testTagsAsResourceId = true }
                 .testTag("searchScreen"),
     ) {
-        Box(modifier = Modifier.statusBarsPadding()) {
-            SearchTopBar(
-                query = state.query,
-                onQueryChange = onQueryChange,
-                onSubmit = onSubmit,
-                onBack = onBack,
-            )
-        }
-        SearchFilterChips(
-            selectedFilter = state.selectedFilter,
-            onFilterSelect = onFilterSelect,
-        )
-        Box(
+        Column(
             modifier =
                 Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .genieFold(
+                        progressProvider = { backProgress.value },
+                        targetBoundsProvider = { searchBounds.value },
+                    ),
         ) {
-            AnimatedContent(
-                targetState = mode,
-                transitionSpec = {
-                    fadeIn(motionSpec(reducedMotion, ZpotifyMotion.QUICK)) togetherWith
-                        fadeOut(motionSpec(reducedMotion, ZpotifyMotion.QUICK))
-                },
-                label = "searchContentMode",
-                modifier = Modifier.fillMaxSize(),
-            ) { targetMode ->
-                when (targetMode) {
-                    SearchContentMode.Prompt -> {
-                        SearchPromptContent(
-                            history = state.history,
-                            artworkUrl = artworkUrl,
-                            onHistoryQueryClick = onHistoryQueryClick,
-                            onHistoryItemClick = onHistoryItemClick,
-                        )
-                    }
-
-                    SearchContentMode.Loading -> {
-                        SearchResultsSkeleton()
-                    }
-
-                    SearchContentMode.Error -> {
-                        SearchErrorContent(onRetry = onRetry)
-                    }
-
-                    SearchContentMode.Empty -> {
-                        SearchEmptyContent(query = state.submittedQuery.ifBlank { state.query.trim() })
-                    }
-
-                    SearchContentMode.Results -> {
-                        LazyColumn(
-                            modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .testTag("searchResults"),
-                            contentPadding =
-                                PaddingValues(
-                                    horizontal = BrandSpacing.SpaceLg,
-                                    vertical = BrandSpacing.SpaceSm,
-                                ),
-                            horizontalAlignment = Alignment.Start,
-                        ) {
-                            searchResultsSections(
-                                results = state.visibleResults,
-                                currentSongId = state.currentSongId,
-                                isPlaying = state.isPlaying,
+            Box(modifier = Modifier.statusBarsPadding()) {
+                SearchTopBar(
+                    query = state.query,
+                    onQueryChange = onQueryChange,
+                    onSubmit = onSubmit,
+                    onBack = onBack,
+                    focusRequester = focusRequester,
+                )
+            }
+            SearchFilterChips(
+                selectedFilter = state.selectedFilter,
+                onFilterSelect = onFilterSelect,
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+            ) {
+                AnimatedContent(
+                    targetState = mode,
+                    transitionSpec = {
+                        fadeIn(motionSpec(reducedMotion, ZpotifyMotion.QUICK)) togetherWith
+                            fadeOut(motionSpec(reducedMotion, ZpotifyMotion.QUICK))
+                    },
+                    label = "searchContentMode",
+                    modifier = Modifier.fillMaxSize(),
+                ) { targetMode ->
+                    when (targetMode) {
+                        SearchContentMode.Prompt -> {
+                            SearchPromptContent(
+                                history = state.history,
                                 artworkUrl = artworkUrl,
-                                onTrackClick = onTrackClick,
-                                onTrackContainerClick = onTrackContainerClick,
-                                onAlbumClick = onAlbumClick,
-                                onPlaylistClick = onPlaylistClick,
-                                onArtistClick = onArtistClick,
+                                onHistoryQueryClick = onHistoryQueryClick,
+                                onHistoryItemClick = onHistoryItemClick,
                             )
+                        }
+
+                        SearchContentMode.Loading -> {
+                            SearchResultsSkeleton()
+                        }
+
+                        SearchContentMode.Error -> {
+                            SearchErrorContent(onRetry = onRetry)
+                        }
+
+                        SearchContentMode.Empty -> {
+                            SearchEmptyContent(query = state.submittedQuery.ifBlank { state.query.trim() })
+                        }
+
+                        SearchContentMode.Results -> {
+                            LazyColumn(
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .testTag("searchResults"),
+                                contentPadding =
+                                    PaddingValues(
+                                        horizontal = BrandSpacing.SpaceLg,
+                                        vertical = BrandSpacing.SpaceSm,
+                                    ),
+                                horizontalAlignment = Alignment.Start,
+                            ) {
+                                searchResultsSections(
+                                    results = state.visibleResults,
+                                    currentSongId = state.currentSongId,
+                                    isPlaying = state.isPlaying,
+                                    artworkUrl = artworkUrl,
+                                    onTrackClick = onTrackClick,
+                                    onTrackContainerClick = onTrackContainerClick,
+                                    onAlbumClick = onAlbumClick,
+                                    onPlaylistClick = onPlaylistClick,
+                                    onArtistClick = onArtistClick,
+                                )
+                            }
                         }
                     }
                 }
@@ -241,3 +283,6 @@ fun SearchScreen(
         )
     }
 }
+
+private const val KEYBOARD_FOCUS_DELAY_MS = 120L
+private const val GENIE_KEYBOARD_HIDE_THRESHOLD = 0.005f

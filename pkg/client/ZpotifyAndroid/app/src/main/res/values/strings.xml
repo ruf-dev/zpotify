@@ -34,4 +34,8 @@
         <item quantity="one">Currently cached on device: %1$d collection</item>
         <item quantity="other">Currently cached on device: %1$d collections</item>
     </plurals>
+    <string name="settings_home_layout">Home layout</string>
+    <string name="settings_home_order_desc">Long-press any section on Home to drag and reorder it. Your order is saved on this device.</string>
+    <string name="settings_reset_home_order">Reset Home order</string>
+    <string name="artist_coming_soon">Artist page coming soon</string>
 </resources>

@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -75,7 +74,6 @@ import ru.zpotify.core.designsystem.R as DesignR
 fun AppSidebarContent(
     drawerState: DrawerState,
     onHome: () -> Unit,
-    onSearch: () -> Unit,
     onDownloads: () -> Unit,
     onMyAlbums: () -> Unit,
     onMyPlaylists: () -> Unit,
@@ -137,9 +135,6 @@ fun AppSidebarContent(
             Column(modifier = Modifier.padding(horizontal = BrandSpacing.Space2)) {
                 DrawerNavRow(Icons.Filled.Home, stringResource(R.string.shell_drawer_home), "drawerHome") {
                     closeThen(onHome)
-                }
-                DrawerNavRow(Icons.Filled.Search, stringResource(R.string.shell_drawer_search), "drawerSearch") {
-                    closeThen(onSearch)
                 }
                 DrawerNavRow(
                     Icons.Filled.Download,

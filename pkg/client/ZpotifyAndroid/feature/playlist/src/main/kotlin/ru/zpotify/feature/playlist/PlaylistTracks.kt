@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.GraphicEq
@@ -50,14 +52,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import ru.zpotify.core.data.FavoriteSong
 import ru.zpotify.designsystem.LocalReducedMotion
 import ru.zpotify.designsystem.ShimmerBlock
@@ -67,7 +72,7 @@ import ru.zpotify.designsystem.tokens.BrandShape
 import ru.zpotify.designsystem.tokens.BrandSpacing
 import ru.zpotify.designsystem.tokens.BrandTypography
 
-@Suppress("LongParameterList", "LongMethod")
+@Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
 internal fun LazyListScope.playlistTracks(
     state: PlaylistUiState,
     isAlbum: Boolean,
@@ -82,6 +87,13 @@ internal fun LazyListScope.playlistTracks(
     onRemoveTrack: (FavoriteSong) -> Unit,
     flashTrackId: Long?,
     flashProgress: Float,
+    draggingTrackId: Long? = null,
+    trackDragOffset: Float = 0f,
+    onTrackDragStart: (FavoriteSong) -> Unit = {},
+    onTrackDragDelta: (FavoriteSong, Float) -> Unit = { _, _ -> },
+    onTrackDragEnd: () -> Unit = {},
+    onEditTrack: (FavoriteSong) -> Unit = {},
+    onSendTelegram: (FavoriteSong) -> Unit = {},
 ) {
     if (state.downloadError || state.membershipStatus == LikedMembershipStatus.Error) {
         item(key = "membership-state", contentType = "membershipState") {
@@ -143,6 +155,7 @@ internal fun LazyListScope.playlistTracks(
                     key = { song -> "track-${song.id}" },
                     contentType = { "track" },
                 ) { song ->
+                    val isDragRow = song.id == draggingTrackId
                     TrackRow(
                         song = song,
                         state = state,
@@ -153,7 +166,17 @@ internal fun LazyListScope.playlistTracks(
                         onPickTrack = onPickTrack,
                         onRemoveTrack = onRemoveTrack,
                         flashProgress = if (song.id == flashTrackId) flashProgress else 0f,
-                        modifier = playlistItemModifier().padding(horizontal = PlaylistSizes.ContentHorizontal),
+                        onEditTrack = onEditTrack,
+                        onSendTelegram = onSendTelegram,
+                        onTrackDragStart = onTrackDragStart,
+                        onTrackDragDelta = onTrackDragDelta,
+                        onTrackDragEnd = onTrackDragEnd,
+                        isDraggingRow = isDragRow,
+                        trackDragOffset = trackDragOffset,
+                        modifier =
+                            (if (isDragRow) Modifier else playlistItemModifier())
+                                .zIndex(if (isDragRow) 3f else 0f)
+                                .padding(horizontal = PlaylistSizes.ContentHorizontal),
                     )
                 }
             }
@@ -255,11 +278,11 @@ private fun TrackHeader() {
         Text(
             text = stringResource(R.string.track_time),
             modifier = Modifier.width(PlaylistSizes.TrackDurationWidth),
+            textAlign = TextAlign.End,
             color = BrandColors.ColorFgTertiary,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             letterSpacing = PlaylistTypography.LabelLetterSpacing,
-            textAlign = TextAlign.End,
         )
         Spacer(Modifier.width(PlaylistSizes.RowTrailingIconsWidth))
     }
@@ -277,6 +300,13 @@ private fun TrackRow(
     flashProgress: Float,
     onPickTrack: (FavoriteSong) -> Unit,
     onRemoveTrack: (FavoriteSong) -> Unit,
+    onEditTrack: (FavoriteSong) -> Unit = {},
+    onSendTelegram: (FavoriteSong) -> Unit = {},
+    onTrackDragStart: (FavoriteSong) -> Unit = {},
+    onTrackDragDelta: (FavoriteSong, Float) -> Unit = { _, _ -> },
+    onTrackDragEnd: () -> Unit = {},
+    isDraggingRow: Boolean = false,
+    trackDragOffset: Float = 0f,
     modifier: Modifier = Modifier,
 ) {
     val liked = song.id in state.likedSongIds
@@ -313,7 +343,9 @@ private fun TrackRow(
                         )
                     }
                 }.padding(horizontal = BrandSpacing.Space2, vertical = BrandSpacing.Space1)
-                .testTag("track-${song.id}"),
+                .graphicsLayer {
+                    translationY = if (isDraggingRow) trackDragOffset else 0f
+                }.testTag("track-${song.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val artistLine =
@@ -378,36 +410,6 @@ private fun TrackRow(
             maxLines = 1,
         )
         Spacer(Modifier.width(BrandSpacing.Space1))
-        if (song.filePath.isNotBlank()) {
-            val active = song.id in state.activeDownloadIds
-            val downloaded = song.id in state.downloadedIds
-            IconButton(
-                onClick = { onDownload(song) },
-                enabled = !active,
-                modifier =
-                    Modifier
-                        .size(36.dp)
-                        .minimumInteractiveComponentSize()
-                        .testTag("download-${song.id}"),
-            ) {
-                if (active) {
-                    CircularProgressIndicator(modifier = Modifier.size(PlaylistSizes.Progress), strokeWidth = 2.dp)
-                } else {
-                    Icon(
-                        if (downloaded) Icons.Filled.Check else Icons.Filled.Download,
-                        contentDescription =
-                            stringResource(
-                                if (downloaded) R.string.remove_download else R.string.download_track,
-                                song.title,
-                            ),
-                        tint = BrandColors.ColorFgSecondary,
-                        modifier = Modifier.size(PlaylistSizes.ActionIcon),
-                    )
-                }
-            }
-        } else {
-            Spacer(Modifier.size(36.dp).minimumInteractiveComponentSize())
-        }
         IconButton(
             onClick = { onToggleLike(song) },
             enabled = membershipKnown && !pending,
@@ -441,6 +443,34 @@ private fun TrackRow(
                 modifier = Modifier.size(PlaylistSizes.ActionIcon),
             )
         }
+        if (state.canManagePlaylist) {
+            IconButton(
+                onClick = {},
+                modifier =
+                    Modifier
+                        .size(36.dp)
+                        .minimumInteractiveComponentSize()
+                        .testTag("trackDrag-${song.id}")
+                        .pointerInput(song.id) {
+                            detectVerticalDragGestures(
+                                onDragStart = { onTrackDragStart(song) },
+                                onDragCancel = { onTrackDragEnd() },
+                                onDragEnd = { onTrackDragEnd() },
+                                onVerticalDrag = { change, amount ->
+                                    change.consume()
+                                    onTrackDragDelta(song, amount)
+                                },
+                            )
+                        },
+            ) {
+                Icon(
+                    Icons.Filled.DragHandle,
+                    contentDescription = stringResource(R.string.drag_to_reorder),
+                    tint = BrandColors.ColorFgTertiary,
+                    modifier = Modifier.size(PlaylistSizes.ActionIcon),
+                )
+            }
+        }
         Box {
             var menuOpen by remember { mutableStateOf(false) }
             IconButton(
@@ -463,7 +493,43 @@ private fun TrackRow(
                 onDismissRequest = { menuOpen = false },
                 shape = RoundedCornerShape(BrandShape.BorderRadiusMd),
                 containerColor = BrandColors.ColorBgSecondary,
+                modifier = Modifier.semantics { testTagsAsResourceId = true },
             ) {
+                androidx.activity.compose.BackHandler(onBack = { menuOpen = false })
+                if (song.filePath.isNotBlank()) {
+                    val activeDownload = song.id in state.activeDownloadIds
+                    val downloaded = song.id in state.downloadedIds
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                stringResource(
+                                    if (downloaded) R.string.menu_remove_download else R.string.menu_download,
+                                ),
+                            )
+                        },
+                        leadingIcon = {
+                            if (activeDownload) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(PlaylistSizes.Progress),
+                                    strokeWidth = 2.dp,
+                                    color = BrandColors.ColorFgAccent,
+                                )
+                            } else {
+                                Icon(
+                                    if (downloaded) Icons.Filled.Check else Icons.Filled.Download,
+                                    contentDescription = null,
+                                    tint = BrandColors.ColorFgSecondary,
+                                )
+                            }
+                        },
+                        enabled = !activeDownload,
+                        onClick = {
+                            menuOpen = false
+                            onDownload(song)
+                        },
+                        modifier = Modifier.testTag("trackMenuDownload-${song.id}"),
+                    )
+                }
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.add_to_playlist)) },
                     onClick = {
@@ -471,6 +537,25 @@ private fun TrackRow(
                         onPickTrack(song)
                     },
                     modifier = Modifier.testTag("trackMenuAdd-${song.id}"),
+                )
+                if (state.canManagePlaylist) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.edit_track)) },
+                        onClick = {
+                            menuOpen = false
+                            onEditTrack(song)
+                        },
+                        modifier = Modifier.testTag("trackMenuEditTrack-${song.id}"),
+                    )
+                }
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.send_to_telegram)) },
+                    enabled = song.id !in state.sendingTelegramIds,
+                    onClick = {
+                        menuOpen = false
+                        onSendTelegram(song)
+                    },
+                    modifier = Modifier.testTag("trackMenuTelegram-${song.id}"),
                 )
                 if (state.canManagePlaylist) {
                     DropdownMenuItem(

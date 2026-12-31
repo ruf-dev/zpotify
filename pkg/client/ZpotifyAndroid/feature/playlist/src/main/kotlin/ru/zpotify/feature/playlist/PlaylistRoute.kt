@@ -62,6 +62,19 @@ fun PlaylistRoute(
             onRemoveTrack = viewModel::removeTrackFromPlaylist,
             onDismissNotice = viewModel::dismissActionNotice,
             onDismissActionError = viewModel::dismissActionError,
+            onTogglePublic = viewModel::togglePublic,
+            onDownloadAll = viewModel::downloadAll,
+            onShufflePlay = viewModel::shufflePlay,
+            onToggleSelectAddCandidate = viewModel::toggleSelectAddCandidate,
+            onAddSelectedTracks = viewModel::addSelectedTracks,
+            onSearchArtists = viewModel::searchArtistsForTrack,
+            onUpdateTrack = viewModel::updateTrackMetadata,
+            onSendToTelegram = viewModel::sendToTelegram,
+            onTrackReorderStart = viewModel::beginTrackReorder,
+            onTrackReorderPreview = viewModel::previewTrackReorder,
+            onTrackReorderCommit = viewModel::commitTrackOrder,
+            onDismissFeedback = viewModel::dismissFeedback,
+            onShareUrl = viewModel::shareUrl,
         )
     PlaylistScreen(
         state = state,
@@ -89,6 +102,8 @@ fun AlbumRoute(
     onDownloads: () -> Unit = {},
     bottomAccessory: @Composable () -> Unit = {},
     viewModel: PlaylistViewModel = hiltViewModel(),
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.metadata) {
@@ -121,6 +136,19 @@ fun AlbumRoute(
             onRemoveTrack = viewModel::removeTrackFromPlaylist,
             onDismissNotice = viewModel::dismissActionNotice,
             onDismissActionError = viewModel::dismissActionError,
+            onTogglePublic = viewModel::togglePublic,
+            onDownloadAll = viewModel::downloadAll,
+            onShufflePlay = viewModel::shufflePlay,
+            onToggleSelectAddCandidate = viewModel::toggleSelectAddCandidate,
+            onAddSelectedTracks = viewModel::addSelectedTracks,
+            onSearchArtists = viewModel::searchArtistsForTrack,
+            onUpdateTrack = viewModel::updateTrackMetadata,
+            onSendToTelegram = viewModel::sendToTelegram,
+            onTrackReorderStart = viewModel::beginTrackReorder,
+            onTrackReorderPreview = viewModel::previewTrackReorder,
+            onTrackReorderCommit = viewModel::commitTrackOrder,
+            onDismissFeedback = viewModel::dismissFeedback,
+            onShareUrl = viewModel::shareUrl,
         )
     PlaylistScreen(
         state,
@@ -130,5 +158,7 @@ fun AlbumRoute(
         viewModel::artworkUrl,
         isAlbum = true,
         bottomAccessory = bottomAccessory,
+        sharedTransitionScope = sharedTransitionScope,
+        animatedVisibilityScope = animatedVisibilityScope,
     )
 }

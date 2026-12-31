@@ -1,8 +1,10 @@
 package ru.zpotify
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,6 +19,7 @@ import ru.zpotify.core.data.CacheSettingsStore
 import ru.zpotify.core.data.FavoritePlaylist
 import ru.zpotify.core.data.FavoritesRepository
 import ru.zpotify.core.data.FavoritesUser
+import ru.zpotify.core.data.HomeSectionOrder
 import ru.zpotify.core.data.PlaylistCacheController
 import ru.zpotify.core.data.PlaylistRepository
 import ru.zpotify.core.data.PlaylistSessionState
@@ -112,6 +115,7 @@ class SettingsViewModel
         private val cacheController: PlaylistCacheController,
         serverConfigStore: ServerConfigStore,
         playlists: PlaylistRepository,
+        @ApplicationContext private val context: Context,
     ) : ViewModel() {
         private val clearingState = MutableStateFlow(false)
         private val userState = MutableStateFlow<FavoritesUser?>(null)
@@ -140,6 +144,10 @@ class SettingsViewModel
             viewModelScope.launch {
                 userState.value = runCatching { playlists.user() }.getOrNull()
             }
+        }
+
+        fun resetHomeOrder() {
+            HomeSectionOrder.reset(context.getSharedPreferences(HomeSectionOrder.PREFS_NAME, Context.MODE_PRIVATE))
         }
 
         fun setMaxCached(value: Int) {

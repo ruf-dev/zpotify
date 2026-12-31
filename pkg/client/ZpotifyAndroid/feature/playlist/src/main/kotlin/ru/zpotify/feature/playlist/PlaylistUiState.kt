@@ -3,6 +3,7 @@ package ru.zpotify.feature.playlist
 import io.grpc.Status
 import io.grpc.StatusException
 import io.grpc.StatusRuntimeException
+import ru.zpotify.core.data.FavoriteArtist
 import ru.zpotify.core.data.FavoritePlaylist
 import ru.zpotify.core.data.FavoriteSong
 import ru.zpotify.core.data.FavoritesUser
@@ -68,6 +69,14 @@ data class PlaylistUiState(
     val pickerError: Boolean = false,
     val actionNotice: String? = null,
     val actionError: Boolean = false,
+    val selectedAddIds: Set<Long> = emptySet(),
+    val batchAddingTracks: Boolean = false,
+    val downloadAllPending: Boolean = false,
+    val reorderPending: Boolean = false,
+    val artistSuggestions: List<FavoriteArtist> = emptyList(),
+    val artistSuggestionsLoading: Boolean = false,
+    val feedbackMessageRes: Int? = null,
+    val sendingTelegramIds: Set<Long> = emptySet(),
 )
 
 internal val PlaylistUiState.isSaved: Boolean

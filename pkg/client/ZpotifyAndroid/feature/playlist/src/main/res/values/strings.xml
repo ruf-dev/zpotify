@@ -63,4 +63,23 @@
     <string name="no_results">No tracks found</string>
     <string name="no_editable_playlists">No other editable playlists</string>
     <string name="dismiss">Dismiss</string>
+    <string name="menu_download">Download</string>
+    <string name="menu_remove_download">Remove download</string>
+    <string name="edit_track">Edit track</string>
+    <string name="song_title_label">Title</string>
+    <string name="artists_label">Artists</string>
+    <string name="search_artists_hint">Search artists to add</string>
+    <string name="send_to_telegram">Send to Telegram</string>
+    <string name="sent_to_telegram">Sent to Telegram</string>
+    <string name="drag_to_reorder">Drag to reorder</string>
+    <string name="shuffle_play">Shuffle play</string>
+    <string name="download_all">Download all</string>
+    <string name="remove_all_downloads">Remove downloads</string>
+    <string name="make_public">Make public</string>
+    <string name="make_private">Make private</string>
+    <string name="share_link">Share</string>
+    <string name="downloads_saved_all">Downloads saved for offline listening</string>
+    <string name="downloads_removed_all">Downloads removed</string>
+    <string name="add_selected">Add selected (%1$d)</string>
+    <string name="close_dialog">Close</string>
 </resources>

@@ -23,8 +23,8 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -47,6 +47,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -70,11 +72,10 @@ fun SessionBottomBar(
     onSearch: (() -> Unit)? = null,
     onDownloads: (() -> Unit)? = null,
     onSettings: (() -> Unit)? = null,
-    onOpenSidebar: (() -> Unit)? = null,
 ) {
     val shell = LocalShellActions.current
     val effectiveSettings = onSettings ?: shell?.openSettings
-    val effectiveSidebar = onOpenSidebar ?: shell?.openSidebar
+    val searchBoundsState = LocalSearchButtonBounds.current
     var expanded by remember { mutableStateOf(false) }
     Column(
         Modifier
@@ -118,23 +119,6 @@ fun SessionBottomBar(
                 horizontalArrangement = Arrangement.spacedBy(SessionSizes.Zero),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (effectiveSidebar != null) {
-                    val sidebarDescription = stringResource(R.string.session_open_sidebar)
-                    IconButton(
-                        onClick = effectiveSidebar,
-                        modifier =
-                            Modifier
-                                .size(SessionSizes.TouchTarget)
-                                .semantics { contentDescription = sidebarDescription }
-                                .testTag("sidebarButton"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Menu,
-                            contentDescription = sidebarDescription,
-                            tint = BrandColors.ColorFgWhite,
-                        )
-                    }
-                }
                 if (onSearch != null) {
                     val searchDescription = stringResource(R.string.session_search)
                     IconButton(
@@ -142,6 +126,7 @@ fun SessionBottomBar(
                         modifier =
                             Modifier
                                 .size(SessionSizes.TouchTarget)
+                                .onGloballyPositioned { coords -> searchBoundsState.value = coords.boundsInWindow() }
                                 .semantics { contentDescription = searchDescription }
                                 .testTag("searchButton"),
                     ) {
@@ -198,6 +183,7 @@ fun SessionBottomBar(
                         tonalElevation = SessionSizes.Zero,
                         shadowElevation = SessionSizes.MenuShadow,
                     ) {
+                        androidx.activity.compose.BackHandler(onBack = { expanded = false })
                         if (effectiveSettings != null) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.session_settings)) },
@@ -240,7 +226,11 @@ fun SessionBottomBar(
                                 onLogout()
                             },
                             leadingIcon = {
-                                Spacer(Modifier.width(SessionSizes.LeadingIconSlot))
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Logout,
+                                    contentDescription = null,
+                                    tint = BrandColors.ColorFgSecondary,
+                                )
                             },
                             trailingIcon = {
                                 if (loggingOut) {

@@ -33,6 +33,8 @@ android {
                 include("zpotify_service_user.proto")
                 include("zpotify_user_settings.proto")
                 include("zpotify_service_playlist.proto")
+                include("zpotify_service_song.proto")
+                include("zpotify_service_artists.proto")
                 include("zpotify_service_search.proto")
                 include("zpotify_common.proto")
                 include("zpotify_user.proto")

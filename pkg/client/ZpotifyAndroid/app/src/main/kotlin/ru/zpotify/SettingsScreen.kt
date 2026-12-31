@@ -72,6 +72,7 @@ fun SettingsRoute(
         loggingOut = loggingOut,
         onMaxCacheChange = viewModel::setMaxCached,
         onClearCache = viewModel::clearCache,
+        onResetHomeOrder = viewModel::resetHomeOrder,
         bottomAccessory = bottomAccessory,
     )
 }
@@ -87,6 +88,7 @@ internal fun SettingsScreen(
     loggingOut: Boolean,
     onMaxCacheChange: (Int) -> Unit,
     onClearCache: () -> Unit,
+    onResetHomeOrder: () -> Unit = {},
     bottomAccessory: @Composable () -> Unit = {},
 ) {
     Column(
@@ -228,6 +230,45 @@ internal fun SettingsScreen(
                     modifier = Modifier.testTag("clearPlaylistCache"),
                 ) {
                     Text(stringResource(R.string.settings_clear_cache))
+                }
+            }
+
+            Spacer(Modifier.height(BrandSpacing.Space4))
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(BrandShape.BorderRadius))
+                        .background(BrandColors.ColorBgSecondary)
+                        .border(
+                            1.dp,
+                            BrandColors.ColorBorder,
+                            RoundedCornerShape(BrandShape.BorderRadius),
+                        ).padding(BrandSpacing.Space4),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_home_layout),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = BrandColors.ColorFgPrimary,
+                )
+                Spacer(Modifier.height(BrandSpacing.Space2))
+                Text(
+                    text = stringResource(R.string.settings_home_order_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = BrandColors.ColorFgSecondary,
+                )
+                Spacer(Modifier.height(BrandSpacing.Space3))
+                Button(
+                    onClick = onResetHomeOrder,
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = BrandColors.ColorAccentSurface,
+                            contentColor = BrandColors.ColorFgAccent,
+                        ),
+                    modifier = Modifier.testTag("resetHomeOrder"),
+                ) {
+                    Text(stringResource(R.string.settings_reset_home_order))
                 }
             }
 

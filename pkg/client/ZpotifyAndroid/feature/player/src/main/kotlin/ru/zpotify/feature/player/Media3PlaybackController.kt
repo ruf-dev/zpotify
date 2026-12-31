@@ -28,6 +28,7 @@ import ru.zpotify.core.data.DownloadRepository
 import ru.zpotify.core.data.FavoriteArtist
 import ru.zpotify.core.data.FavoriteSong
 import ru.zpotify.core.data.PlaybackController
+import ru.zpotify.core.data.PlaybackRepeatMode
 import ru.zpotify.core.data.PlaybackUiState
 import ru.zpotify.core.data.ServerConfigStore
 import ru.zpotify.core.network.NetworkConfig
@@ -55,7 +56,13 @@ class Media3PlaybackController
     ) : PlaybackController {
         private val prefs = context.getSharedPreferences("zpotify_playback_state", Context.MODE_PRIVATE)
         private val handler = Handler(Looper.getMainLooper())
-        private val mutableState = MutableStateFlow(PlaybackUiState())
+        private val mutableState =
+            MutableStateFlow(
+                PlaybackUiState(
+                    shuffleEnabled = prefs.getBoolean("shuffle_enabled", false),
+                    repeatMode = repeatMode(prefs.getInt("repeat_mode", Player.REPEAT_MODE_OFF)),
+                ),
+            )
         override val state: StateFlow<PlaybackUiState> = mutableState
         private var player: MediaController? = null
         private var tracks = emptyList<FavoriteSong>()
@@ -63,6 +70,7 @@ class Media3PlaybackController
         private var fallback: String? = null
         private var failed = false
         private val pending = mutableListOf<(MediaController) -> Unit>()
+        private var replaceRestoredQueue = false
         private val ticker =
             object : Runnable {
                 private var ticks = 0
@@ -114,8 +122,11 @@ class Media3PlaybackController
             future.addListener({
                 runCatching { future.get() }.getOrNull()?.let { connected ->
                     player = connected
+                    if (!replaceRestoredQueue) restore(connected)
+                    // Toggling shuffle after queue restoration preserves the selected media item.
+                    connected.shuffleModeEnabled = prefs.getBoolean("shuffle_enabled", false)
+                    connected.repeatMode = prefs.getInt("repeat_mode", Player.REPEAT_MODE_OFF)
                     connected.addListener(listener)
-                    if (pending.isEmpty()) restore(connected)
                     pending.toList().forEach { it(connected) }
                     pending.clear()
                     update(connected)
@@ -140,6 +151,7 @@ class Media3PlaybackController
             val selected =
                 tracks.drop(startIndex.coerceIn(0, tracks.size)).firstOrNull { it.filePath.isNotBlank() }
                     ?: valid.last()
+            if (player == null) replaceRestoredQueue = true
             command { p ->
                 this.tracks = valid
                 this.sourceId = sourceId
@@ -166,6 +178,32 @@ class Media3PlaybackController
                     p.play()
                 }
                 update(p)
+            }
+
+        override fun toggleShuffle() {
+            val enabled = !mutableState.value.shuffleEnabled
+            mutableState.value = mutableState.value.copy(shuffleEnabled = enabled)
+            prefs.edit().putBoolean("shuffle_enabled", enabled).apply()
+            command { p -> p.shuffleModeEnabled = enabled }
+        }
+
+        override fun cycleRepeatMode() {
+            val mode =
+                when (mutableState.value.repeatMode) {
+                    PlaybackRepeatMode.OFF -> Player.REPEAT_MODE_ALL
+                    PlaybackRepeatMode.ALL -> Player.REPEAT_MODE_ONE
+                    PlaybackRepeatMode.ONE -> Player.REPEAT_MODE_OFF
+                }
+            mutableState.value = mutableState.value.copy(repeatMode = repeatMode(mode))
+            prefs.edit().putInt("repeat_mode", mode).apply()
+            command { p -> p.repeatMode = mode }
+        }
+
+        private fun repeatMode(mode: Int): PlaybackRepeatMode =
+            when (mode) {
+                Player.REPEAT_MODE_ALL -> PlaybackRepeatMode.ALL
+                Player.REPEAT_MODE_ONE -> PlaybackRepeatMode.ONE
+                else -> PlaybackRepeatMode.OFF
             }
 
         override fun next() = move(1)
@@ -196,6 +234,7 @@ class Media3PlaybackController
 
         override fun clear() {
             prefs.edit().clear().apply()
+            if (player == null) replaceRestoredQueue = true
             command { p ->
                 tracks = emptyList()
                 sourceId = ""
@@ -203,6 +242,8 @@ class Media3PlaybackController
                 failed = false
                 p.stop()
                 p.clearMediaItems()
+                p.shuffleModeEnabled = false
+                p.repeatMode = Player.REPEAT_MODE_OFF
                 mutableState.value = PlaybackUiState()
                 prefs.edit().clear().apply()
             }
@@ -257,6 +298,9 @@ class Media3PlaybackController
                     hasNext = index < tracks.lastIndex,
                     hasPrevious = index > 0 && tracks.isNotEmpty(),
                     error = failed,
+                    shuffleEnabled = p.shuffleModeEnabled,
+                    repeatMode = repeatMode(p.repeatMode),
+                    sourceId = sourceId.takeIf { it.isNotBlank() },
                 )
         }
 

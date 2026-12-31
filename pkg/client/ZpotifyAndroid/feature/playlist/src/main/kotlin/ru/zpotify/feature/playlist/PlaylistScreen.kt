@@ -6,11 +6,10 @@ import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -25,29 +24,68 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import ru.zpotify.core.data.FavoriteSong
+import ru.zpotify.designsystem.LocalBackGestureProgress
 import ru.zpotify.designsystem.LocalReducedMotion
 import ru.zpotify.designsystem.SessionBottomBar
-import ru.zpotify.designsystem.swipeBack
 import ru.zpotify.designsystem.tokens.BrandColors
 import ru.zpotify.designsystem.tokens.BrandSpacing
 
+private class PhaseStateHolder {
+    val floatState = mutableFloatStateOf(0f)
+    private var settleJob: Job? = null
+
+    fun snap(v: Float) {
+        settleJob?.cancel()
+        floatState.floatValue = v.coerceIn(0f, 1f)
+    }
+
+    fun dragBy(delta: Float) {
+        settleJob?.cancel()
+        floatState.floatValue = (floatState.floatValue + delta).coerceIn(0f, 1f)
+    }
+
+    fun cancelSettle() {
+        settleJob?.cancel()
+    }
+
+    fun settle(scope: CoroutineScope) {
+        settleJob?.cancel()
+        val target = if (floatState.floatValue >= 0.5f) 1f else 0f
+        val start = floatState.floatValue
+        settleJob =
+            scope.launch {
+                Animatable(start).animateTo(target, tween(170)) { floatState.floatValue = this.value }
+            }
+    }
+}
+
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
+@Suppress("LongMethod", "CyclomaticComplexMethod")
 internal fun PlaylistScreen(
     state: PlaylistUiState,
     deepLinkTrackId: Long?,
@@ -61,25 +99,44 @@ internal fun PlaylistScreen(
     bottomAccessory: @Composable () -> Unit = {},
 ) {
     val density = LocalDensity.current
-    val phaseRange = with(density) { 180.dp.toPx() }
-    var phaseTarget by remember { mutableStateOf(0f) }
+    val scope = rememberCoroutineScope()
+    val phaseRange = with(density) { 170.dp.toPx() }
+    val phaseHolder = remember { PhaseStateHolder() }
     LaunchedEffect(listState, phaseRange) {
+        var lastIndex = listState.firstVisibleItemIndex
+        var lastOffset = listState.firstVisibleItemScrollOffset
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
             .collect { (index, offset) ->
-                val raw = if (index > 0) 1f else (offset / phaseRange).coerceIn(0f, 1f)
-                val bucketed = kotlin.math.round(raw * 10f) / 10f
-                if (bucketed != phaseTarget) phaseTarget = bucketed
+                val deltaPx =
+                    if (index == lastIndex) {
+                        (offset - lastOffset).toFloat()
+                    } else {
+                        (offset.toFloat() + (index - lastIndex) * 140f).coerceIn(-phaseRange, phaseRange)
+                    }
+                lastIndex = index
+                lastOffset = offset
+                if (kotlin.math.abs(deltaPx) > 0.5f) {
+                    phaseHolder.snap((phaseHolder.floatState.floatValue + deltaPx / phaseRange).coerceIn(0f, 1f))
+                }
             }
     }
-    val phaseProgress by animateFloatAsState(phaseTarget, tween(120), label = "heroPhase")
-    var selectedSong by remember { mutableStateOf<ru.zpotify.core.data.FavoriteSong?>(null) }
+    val phaseProgress = phaseHolder.floatState.floatValue
+    val closeProgress = LocalBackGestureProgress.current
+    var selectedSong by remember { mutableStateOf<FavoriteSong?>(null) }
+    var editingTrack by remember { mutableStateOf<FavoriteSong?>(null) }
+    var draggingTrackId by remember { mutableStateOf<Long?>(null) }
+    val trackDragOffset = remember { mutableFloatStateOf(0f) }
+    val currentSongs by rememberUpdatedState(state.songs)
     BoxWithConstraints(
         modifier =
             Modifier
                 .fillMaxSize()
-                .swipeBack(onBack = actions.onBack)
-                .background(BrandColors.ColorBgBase)
-                .semantics { testTagsAsResourceId = true }
+                .drawBehind {
+                    drawRect(
+                        color = BrandColors.ColorBgBase,
+                        alpha = 1f - closeProgress.value,
+                    )
+                }.semantics { testTagsAsResourceId = true }
                 .testTag("playlistScreen"),
     ) {
         val viewportHeight = maxHeight
@@ -98,6 +155,9 @@ internal fun PlaylistScreen(
         selectedSong?.let { song ->
             PickPlaylistDialog(state, song, actions, onDismiss = { selectedSong = null })
         }
+        editingTrack?.let { song ->
+            EditTrackDialog(state, song = song, actions = actions, onDismiss = { editingTrack = null })
+        }
         val reducedMotion = LocalReducedMotion.current
         val tracksEnter = remember { Animatable(if (reducedMotion) 1f else 0f) }
         LaunchedEffect(state.metadata?.uuid, reducedMotion) {
@@ -106,20 +166,37 @@ internal fun PlaylistScreen(
         }
         val flashState = rememberDeepLinkFlash(deepLinkTrackId, state, listState)
         Column(modifier = Modifier.fillMaxSize()) {
-            PlaylistHero(
-                state = state,
-                isAlbum = isAlbum,
-                onPlayAll = actions.onPlayAll,
-                coverHeight = coverHeight,
-                phaseProgress = phaseProgress,
-                actions = actions,
-                artworkUrl = artworkUrl,
-                onBack = actions.onBack,
-                onRetryMetadata = actions.onRetryMetadata,
-                onToggleSave = actions.onToggleSave,
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedVisibilityScope,
-            )
+            Box(
+                modifier =
+                    Modifier.pointerInput(phaseRange) {
+                        detectVerticalDragGestures(
+                            onDragStart = { phaseHolder.cancelSettle() },
+                            onDragCancel = { phaseHolder.settle(scope) },
+                            onDragEnd = { phaseHolder.settle(scope) },
+                            onVerticalDrag = { change, amount ->
+                                if (kotlin.math.abs(amount) > 1f) {
+                                    change.consume()
+                                    phaseHolder.dragBy(-amount / phaseRange)
+                                }
+                            },
+                        )
+                    },
+            ) {
+                PlaylistHero(
+                    state = state,
+                    isAlbum = isAlbum,
+                    onPlayAll = actions.onPlayAll,
+                    coverHeight = coverHeight,
+                    phaseProgress = phaseProgress,
+                    actions = actions,
+                    artworkUrl = artworkUrl,
+                    onBack = actions.onBack,
+                    onRetryMetadata = actions.onRetryMetadata,
+                    onToggleSave = actions.onToggleSave,
+                    sharedTransitionScope = sharedTransitionScope,
+                    animatedVisibilityScope = animatedVisibilityScope,
+                )
+            }
             LazyColumn(
                 state = listState,
                 modifier =
@@ -127,8 +204,9 @@ internal fun PlaylistScreen(
                         .weight(1f)
                         .testTag("playlistContent")
                         .graphicsLayer {
-                            translationY = (1f - tracksEnter.value) * 36.dp.toPx()
-                            alpha = tracksEnter.value
+                            val cp = closeProgress.value.coerceIn(0f, 1f)
+                            translationY = (1f - tracksEnter.value) * 36.dp.toPx() + cp * 120.dp.toPx()
+                            alpha = (tracksEnter.value * (1f - cp * 1.5f)).coerceIn(0f, 1f)
                         },
                 contentPadding = PaddingValues(bottom = BrandSpacing.Space4),
             ) {
@@ -149,6 +227,49 @@ internal fun PlaylistScreen(
                     onRemoveTrack = actions.onRemoveTrack,
                     flashTrackId = flashState.first,
                     flashProgress = flashState.second,
+                    draggingTrackId = draggingTrackId,
+                    trackDragOffset = trackDragOffset.floatValue,
+                    onTrackDragStart = { song ->
+                        if (!state.reorderPending) {
+                            draggingTrackId = song.id
+                            trackDragOffset.floatValue = 0f
+                            actions.onTrackReorderStart()
+                        }
+                    },
+                    onTrackDragDelta = { song, dy ->
+                        if (draggingTrackId == song.id) {
+                            val rowPx =
+                                listState.layoutInfo.visibleItemsInfo
+                                    .firstOrNull { it.key == "track-${song.id}" }
+                                    ?.size
+                                    ?.toFloat()
+                                    ?.coerceAtLeast(1f)
+                                    ?: 140f
+                            var nextOffset = trackDragOffset.floatValue + dy
+                            val currentList = currentSongs
+                            var idx = currentList.indexOfFirst { it.id == song.id }
+                            while (nextOffset > rowPx * 0.5f && idx in 0 until currentList.lastIndex) {
+                                actions.onTrackReorderPreview(song.id, idx + 1)
+                                nextOffset -= rowPx
+                                idx++
+                            }
+                            while (nextOffset < -rowPx * 0.5f && idx > 0) {
+                                actions.onTrackReorderPreview(song.id, idx - 1)
+                                nextOffset += rowPx
+                                idx--
+                            }
+                            trackDragOffset.floatValue = nextOffset
+                        }
+                    },
+                    onTrackDragEnd = {
+                        if (draggingTrackId != null) {
+                            draggingTrackId = null
+                            trackDragOffset.floatValue = 0f
+                            actions.onTrackReorderCommit()
+                        }
+                    },
+                    onEditTrack = { song -> editingTrack = song },
+                    onSendTelegram = actions.onSendToTelegram,
                 )
             }
             bottomAccessory()
@@ -166,7 +287,7 @@ internal fun PlaylistScreen(
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 110.dp, start = 16.dp, end = 16.dp),
             contentAlignment = Alignment.Center,
         ) {
-            ActionFeedback(state, actions)
+            DetailFeedbackOverlay(state, actions)
         }
     }
 }
