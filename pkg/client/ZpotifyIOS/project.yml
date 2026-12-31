@@ -1,0 +1,27 @@
+name: ZpotifyIOS
+options:
+  bundleIdPrefix: ru.zpotify
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+packages:
+  ZpotifyCore:
+    path: ZpotifyCore
+targets:
+  ZpotifyIOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: App
+    dependencies:
+      - package: ZpotifyCore
+        product: ZpotifyCore
+    settings:
+      base:
+        INFOPLIST_FILE: Info.plist
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        PRODUCT_BUNDLE_IDENTIFIER: ru.zpotify.ios
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: "NO"
