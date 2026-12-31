@@ -78,7 +78,15 @@ fun DevUpdateHost(
 
     val downloading = state.phase is DevUpdatePhase.Checking || state.phase is DevUpdatePhase.Downloading
     val percent = (state.phase as? DevUpdatePhase.Downloading)?.percent
-    val updateUiState = remember(downloading, percent) { AppUpdateUiState(downloading, percent) }
+    val hasNewerVersion = state.hasNewerVersion
+    val updateUiState =
+        remember(hasNewerVersion, downloading, percent) {
+            AppUpdateUiState(
+                visible = hasNewerVersion || downloading,
+                downloading = downloading,
+                progressPercent = percent,
+            )
+        }
     val updateActions = remember(viewModel) { AppUpdateUiActions(viewModel::onMenuClicked) }
 
     CompositionLocalProvider(

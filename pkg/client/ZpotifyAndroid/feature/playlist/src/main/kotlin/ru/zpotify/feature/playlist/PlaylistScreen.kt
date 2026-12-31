@@ -134,7 +134,7 @@ internal fun PlaylistScreen(
                 .drawBehind {
                     drawRect(
                         color = BrandColors.ColorBgBase,
-                        alpha = 1f - closeProgress.value,
+                        alpha = (1f - closeProgress.value * 2.4f).coerceIn(0f, 1f),
                     )
                 }.semantics { testTagsAsResourceId = true }
                 .testTag("playlistScreen"),
@@ -205,8 +205,8 @@ internal fun PlaylistScreen(
                         .testTag("playlistContent")
                         .graphicsLayer {
                             val cp = closeProgress.value.coerceIn(0f, 1f)
-                            translationY = (1f - tracksEnter.value) * 36.dp.toPx() + cp * 120.dp.toPx()
-                            alpha = (tracksEnter.value * (1f - cp * 1.5f)).coerceIn(0f, 1f)
+                            translationY = (1f - tracksEnter.value) * 36.dp.toPx() + cp * 64.dp.toPx()
+                            alpha = (tracksEnter.value * (1f - cp * 4f)).coerceIn(0f, 1f)
                         },
                 contentPadding = PaddingValues(bottom = BrandSpacing.Space4),
             ) {

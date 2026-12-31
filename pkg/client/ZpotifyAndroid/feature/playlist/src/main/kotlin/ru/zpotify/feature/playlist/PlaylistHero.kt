@@ -203,29 +203,33 @@ private fun PlaylistHeroContent(
                     .height(coverHeight)
                     .graphicsLayer {
                         val t = closeProgress.value.coerceIn(0f, 1f)
-                        if (t > 0.0005f) {
-                            val r0 = CoverFlightRegistry.heroRestRect.value
-                            val r1 = CoverFlightRegistry.cardRects[playlist.uuid]
-                            if (r1 != null && r0.width > 0f && r0.height > 0f) {
-                                val w = size.width
-                                val h = size.height
-                                if (w > 0f && h > 0f) {
-                                    transformOrigin = TransformOrigin(0f, 0f)
-                                    scaleX = 1f + (r1.width / w - 1f) * t
-                                    scaleY = 1f + (r1.height / h - 1f) * t
-                                    translationX = (r1.left - r0.left) * t
-                                    translationY = (r1.top - r0.top) * t
-                                    alpha = 1f
-                                }
-                            } else {
-                                alpha = 1f - t
-                            }
+                        val r0 = CoverFlightRegistry.heroRestRect.value
+                        val r1 = CoverFlightRegistry.cardRects[playlist.uuid]
+                        transformOrigin = TransformOrigin(0f, 0f)
+                        val canFlyToCard = r1 != null && r0.width > 0f && r0.height > 0f
+                        if (t > 0.0005f && canFlyToCard) {
+                            val w = r0.width
+                            val h = r0.height
+                            scaleX = 1f + (r1.width / w - 1f) * t
+                            scaleY = 1f + (r1.height / h - 1f) * t
+                            translationX = (r1.left - r0.left) * t
+                            translationY = (r1.top - r0.top) * t
+                            alpha = 1f
+                        } else if (t > 0.0005f) {
+                            transformOrigin = TransformOrigin(0.5f, 0f)
+                            scaleX = 1f - 0.15f * t
+                            scaleY = 1f - 0.15f * t
+                            alpha = (1f - t).coerceIn(0f, 1f)
                         } else {
                             alpha = 1f
                             scaleX = 1f
                             scaleY = 1f
                             translationX = 0f
                             translationY = 0f
+                        }
+                    }.onGloballyPositioned { coords ->
+                        if (closeProgress.value <= 0.001f) {
+                            CoverFlightRegistry.heroRestRect.value = coords.boundsInWindow()
                         }
                     },
         ) {
@@ -239,7 +243,8 @@ private fun PlaylistHeroContent(
                         .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                         .drawWithContent {
                             drawContent()
-                            if (p > 0.002f) {
+                            val closeT = closeProgress.value.coerceIn(0f, 1f)
+                            if (p > 0.002f && closeT <= 0.001f) {
                                 val fadeStart = (1f - 0.62f * p).coerceIn(0.32f, 1f)
                                 drawRect(
                                     brush =
@@ -252,11 +257,7 @@ private fun PlaylistHeroContent(
                                 )
                             }
                         }.clip(RoundedCornerShape(PlaylistSizes.CoverRadius))
-                        .onGloballyPositioned { coords ->
-                            if (closeProgress.value <= 0.001f) {
-                                CoverFlightRegistry.heroRestRect.value = coords.boundsInWindow()
-                            }
-                        }.then(coverSharedModifier)
+                        .then(coverSharedModifier)
                         .testTag("playlistCover"),
                 avatarUrl = state.user?.pictureUrl?.takeIf { state.user.likedPlaylistId == playlist.uuid },
                 avatarLabel = playlist.name,
@@ -264,11 +265,14 @@ private fun PlaylistHeroContent(
             )
             if (p > 0.002f) {
                 Box(
-                    Modifier.fillMaxSize().background(
-                        Brush.verticalGradient(
-                            listOf(Color.Transparent, BrandColors.ColorBgBase.copy(alpha = 0.42f * p)),
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { alpha = (1f - closeProgress.value).coerceIn(0f, 1f) }
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color.Transparent, BrandColors.ColorBgBase.copy(alpha = 0.42f * p)),
+                            ),
                         ),
-                    ),
                 )
             }
             Box(
@@ -283,7 +287,7 @@ private fun PlaylistHeroContent(
             Modifier
                 .align(Alignment.TopStart)
                 .padding(start = 32.dp, top = 32.dp)
-                .graphicsLayer { alpha = (1f - closeProgress.value * 1.5f).coerceIn(0f, 1f) },
+                .graphicsLayer { alpha = (1f - closeProgress.value * 5f).coerceIn(0f, 1f) },
         ) { PlaylistBackButton(onBack) }
 
         Column(
@@ -300,8 +304,8 @@ private fun PlaylistHeroContent(
                 verticalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
                 modifier =
                     Modifier.graphicsLayer {
-                        alpha = (textEnter.value * (1f - closeProgress.value)).coerceIn(0f, 1f)
-                        translationY = (1f - textEnter.value) * 26.dp.toPx() + closeProgress.value * 40.dp.toPx()
+                        alpha = (textEnter.value * (1f - closeProgress.value * 4f)).coerceIn(0f, 1f)
+                        translationY = (1f - textEnter.value) * 26.dp.toPx() + closeProgress.value * 36.dp.toPx()
                     },
             ) {
                 Text(
@@ -365,8 +369,8 @@ private fun PlaylistHeroContent(
                 verticalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
                 modifier =
                     Modifier.graphicsLayer {
-                        alpha = (controlsEnter.value * (1f - closeProgress.value)).coerceIn(0f, 1f)
-                        translationY = (1f - controlsEnter.value) * 28.dp.toPx() + closeProgress.value * 48.dp.toPx()
+                        alpha = (controlsEnter.value * (1f - closeProgress.value * 4f)).coerceIn(0f, 1f)
+                        translationY = (1f - controlsEnter.value) * 28.dp.toPx() + closeProgress.value * 44.dp.toPx()
                     },
             ) {
                 if (state.songs.any { it.filePath.isNotBlank() }) {

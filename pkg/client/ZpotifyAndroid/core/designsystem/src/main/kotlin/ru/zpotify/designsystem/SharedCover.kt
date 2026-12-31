@@ -13,6 +13,7 @@ fun Modifier.sharedPlaylistCover(
     sharedTransitionScope: SharedTransitionScope?,
     animatedVisibilityScope: AnimatedVisibilityScope?,
 ): Modifier {
+    if (!LocalSharedCoverEnabled.current.value) return this
     if (sharedTransitionScope == null || animatedVisibilityScope == null) return this
     val reducedMotion = LocalReducedMotion.current
     return with(sharedTransitionScope) {

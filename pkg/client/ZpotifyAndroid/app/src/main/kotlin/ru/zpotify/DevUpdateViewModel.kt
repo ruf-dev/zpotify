@@ -23,6 +23,7 @@ import java.io.IOException
 import javax.inject.Inject
 
 private const val UPDATES_DIR = "updates"
+private const val AVAILABILITY_THROTTLE_MS = 20_000L
 
 sealed interface DevUpdatePhase {
     data object Idle : DevUpdatePhase
@@ -56,9 +57,12 @@ sealed interface DevUpdatePhase {
 data class DevUpdateUiState(
     val dialogVisible: Boolean = false,
     val phase: DevUpdatePhase = DevUpdatePhase.Idle,
+    val hasNewerVersion: Boolean = false,
 )
 
 interface DevUpdateInstaller {
+    fun installedVersionCode(): Long
+
     fun canInstallPackages(): Boolean
 
     fun openInstaller(apkFile: File): Boolean
@@ -71,6 +75,15 @@ class AndroidDevUpdateInstaller
     constructor(
         @ApplicationContext private val context: Context,
     ) : DevUpdateInstaller {
+        override fun installedVersionCode(): Long {
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.longVersionCode
+            } else {
+                info.versionCode.toLong()
+            }
+        }
+
         override fun canInstallPackages(): Boolean =
             Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
 
@@ -115,8 +128,36 @@ class DevUpdateViewModel
 
         private var downloadJob: Job? = null
         private var settingsFlowPending = false
+        private var lastAvailabilityCheckMs = 0L
+
+        init {
+            refreshAvailability()
+        }
+
+        @Suppress("SwallowedException")
+        fun refreshAvailability(force: Boolean = false) {
+            val now = System.currentTimeMillis()
+            if (!force && now - lastAvailabilityCheckMs < AVAILABILITY_THROTTLE_MS) return
+            lastAvailabilityCheckMs = now
+            viewModelScope.launch {
+                try {
+                    val release = client.fetchRelease()
+                    val newer = release.versionCode > installer.installedVersionCode()
+                    mutableState.update { it.copy(hasNewerVersion = newer) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: IOException) {
+                    lastAvailabilityCheckMs = 0L
+                } catch (e: JSONException) {
+                    lastAvailabilityCheckMs = 0L
+                } catch (e: IllegalArgumentException) {
+                    lastAvailabilityCheckMs = 0L
+                }
+            }
+        }
 
         fun onMenuClicked() {
+            refreshAvailability()
             mutableState.update { it.copy(dialogVisible = true) }
             when (val phase = mutableState.value.phase) {
                 is DevUpdatePhase.Idle,
@@ -211,6 +252,7 @@ class DevUpdateViewModel
         }
 
         fun onHostResumed() {
+            refreshAvailability()
             val phase = mutableState.value.phase
             if (phase is DevUpdatePhase.NeedsPermission && settingsFlowPending && installer.canInstallPackages()) {
                 settingsFlowPending = false

@@ -3,8 +3,10 @@
 package ru.zpotify.designsystem
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.ProvidableCompositionLocal
@@ -25,12 +27,16 @@ import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 val LocalBackGestureProgress: ProvidableCompositionLocal<State<Float>> =
     staticCompositionLocalOf { mutableFloatStateOf(0f) }
@@ -60,22 +66,26 @@ class InteractiveBackController(
 
     private var rawOffsetPx = 0f
     private var activeJob: Job? = null
+    private var closingToEnd = false
+    private var restoreCoverJob: Job? = null
 
     fun begin() {
         activeJob?.cancel()
+        restoreCoverJob?.cancel()
+        closingToEnd = false
         rawOffsetPx = 0f
-        sharedCoverEnabled.value = true
         isPreviewActive = true
         isDragging = true
+        sharedCoverEnabled.value = false
         mutableProgress.floatValue = 0f
     }
 
-    fun updateBy(
-        dragDxPx: Float,
+    fun updateTo(
+        cumulativeDxPx: Float,
         widthPx: Int,
     ) {
-        if (!isDragging) return
-        rawOffsetPx = (rawOffsetPx + dragDxPx).coerceIn(0f, widthPx.toFloat())
+        if (!isDragging || widthPx <= 0) return
+        rawOffsetPx = cumulativeDxPx.coerceIn(0f, widthPx.toFloat())
         mutableProgress.floatValue = computeProgress(rawOffsetPx, widthPx)
     }
 
@@ -88,72 +98,92 @@ class InteractiveBackController(
         val current = mutableProgress.floatValue
         val commit =
             current >= COMMIT_THRESHOLD ||
-                (current >= 0.1f && velocityPxPerSec >= FLING_VELOCITY_PX)
+                (current >= 0.08f && velocityPxPerSec >= FLING_VELOCITY_PX)
         if (commit) {
-            sharedCoverEnabled.value = false
-            animateProgress(1f, 180) {
-                onCommitPop()
-            }
+            animateToEnd(onCommitPop)
         } else {
-            animateProgress(0f, 180) {
-                isPreviewActive = false
-            }
+            animateToStart()
         }
     }
 
     fun cancel() {
         if (!isDragging && mutableProgress.floatValue <= 0f) return
         isDragging = false
-        animateProgress(0f, 180) {
-            isPreviewActive = false
-        }
+        animateToStart()
     }
 
     fun closeAnimatedVisual(onComplete: () -> Unit) {
+        if (closingToEnd) return
         activeJob?.cancel()
-        val start = mutableProgress.floatValue
+        restoreCoverJob?.cancel()
         isDragging = false
         isPreviewActive = true
         sharedCoverEnabled.value = false
-        activeJob =
-            scope.launch {
-                Animatable(start).animateTo(1f, tween(260)) {
-                    mutableProgress.floatValue = value
-                }
-                onComplete()
-            }
+        animateToEnd(onComplete)
     }
 
     fun onDestinationChanged() {
-        if (!isDragging) {
-            activeJob?.cancel()
-            mutableProgress.floatValue = 0f
-            isPreviewActive = false
-            sharedCoverEnabled.value = true
-        }
+        activeJob?.cancel()
+        val wasClosingToEnd = closingToEnd || mutableProgress.floatValue > 0f
+        isDragging = false
+        closingToEnd = false
+        isPreviewActive = false
+        restoreCoverJob?.cancel()
+        restoreCoverJob =
+            scope.launch {
+                if (wasClosingToEnd && mutableProgress.floatValue > 0f) {
+                    delay(DISPOSAL_SETTLE_MS)
+                    if (!isDragging && !closingToEnd) {
+                        mutableProgress.floatValue = 0f
+                    }
+                } else {
+                    mutableProgress.floatValue = 0f
+                }
+                delay(SHARED_COVER_RESTORE_DELAY_MS)
+                if (!isDragging && mutableProgress.floatValue <= 0f) {
+                    sharedCoverEnabled.value = true
+                }
+            }
     }
 
-    private fun animateProgress(
-        target: Float,
-        durationMs: Int,
-        onDone: () -> Unit,
-    ) {
+    private fun animateToStart() {
         activeJob?.cancel()
+        closingToEnd = false
         val start = mutableProgress.floatValue
         activeJob =
             scope.launch {
-                Animatable(start).animateTo(target, tween(durationMs)) {
-                    mutableProgress.floatValue = value
+                Animatable(start).animateTo(0f, RELEASE_SPRING) {
+                    mutableProgress.floatValue = value.coerceIn(0f, 1f)
                 }
-                mutableProgress.floatValue = target
-                onDone()
+                mutableProgress.floatValue = 0f
+                isPreviewActive = false
+                sharedCoverEnabled.value = true
+            }
+    }
+
+    private fun animateToEnd(onComplete: () -> Unit) {
+        activeJob?.cancel()
+        closingToEnd = true
+        sharedCoverEnabled.value = false
+        val start = mutableProgress.floatValue
+        activeJob =
+            scope.launch {
+                Animatable(start).animateTo(1f, RELEASE_SPRING) {
+                    mutableProgress.floatValue = value.coerceIn(0f, 1f)
+                }
+                mutableProgress.floatValue = 1f
+                onComplete()
             }
     }
 
     companion object {
         const val COMMIT_THRESHOLD = 0.28f
-        const val FLING_VELOCITY_PX = 1200f
+        const val FLING_VELOCITY_PX = 1100f
         const val DRAG_FULL_PROGRESS_FRACTION = 0.72f
+        const val SHARED_COVER_RESTORE_DELAY_MS = 300L
+        const val DISPOSAL_SETTLE_MS = 100L
+        val RELEASE_SPRING =
+            spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
 
         fun computeProgress(
             rawOffsetPx: Float,
@@ -176,38 +206,115 @@ fun Modifier.scrubbableSwipeBack(
 ): Modifier {
     if (!enabled) return this
     return pointerInput(enabled) {
-        var lastTime = 0L
-        var velocity = 0f
-        detectHorizontalDragGestures(
-            onDragStart = {
-                lastTime = 0L
-                velocity = 0f
-                controller.begin()
-            },
-            onDragCancel = {
-                controller.cancel()
-            },
-            onDragEnd = {
-                controller.finish(velocity, onCommitPop)
-            },
-            onHorizontalDrag = { change, dragAmount ->
-                if (dragAmount > 0f || controller.progress.value > 0f) {
-                    change.consume()
-                    val now = change.uptimeMillis
-                    val dt = now - lastTime
-                    if (lastTime > 0L && dt >= 16L) {
-                        val sampleV = (dragAmount * 1000f / dt).coerceIn(-2000f, 3000f)
-                        velocity = velocity * 0.5f + sampleV * 0.5f
-                        lastTime = now
-                    } else if (lastTime == 0L) {
-                        lastTime = now
+        val touchSlop = viewConfiguration.touchSlop
+        awaitEachGesture {
+            val down = awaitFirstDown(pass = PointerEventPass.Initial, requireUnconsumed = false)
+            val tracker = BackDragTracker(touchSlop, controller, size.width)
+            tracker.start(down.uptimeMillis)
+            var tracking = true
+            while (tracking) {
+                val event = awaitPointerEvent(pass = PointerEventPass.Initial)
+                val change = event.changes.firstOrNull { it.id == down.id }
+                if (change == null || !change.pressed || event.changes.size > 1) {
+                    if (change != null) {
+                        val cancelled = event.type != PointerEventType.Release || event.changes.size > 1
+                        tracker.onRelease(change.uptimeMillis, onCommitPop, cancelled)
                     }
-                    controller.updateBy(dragAmount, size.width)
+                    tracking = false
+                } else {
+                    tracking =
+                        tracker.onHorizontalMove(
+                            dx = change.position.x - change.previousPosition.x,
+                            dy = change.position.y - change.previousPosition.y,
+                            now = change.uptimeMillis,
+                        ) { change.consume() }
                 }
-            },
-        )
+            }
+        }
     }
 }
+
+private class BackDragTracker(
+    private val touchSlop: Float,
+    private val controller: InteractiveBackController,
+    private val widthPx: Int,
+) {
+    private var totalDx = 0f
+    private var totalDy = 0f
+    private var lastTime = 0L
+    private var lastMoveTime = 0L
+    private var velocity = 0f
+    private var started = false
+
+    fun start(atTime: Long) {
+        lastTime = atTime
+        lastMoveTime = atTime
+    }
+
+    fun onRelease(
+        now: Long,
+        commitPop: () -> Unit,
+        cancelled: Boolean,
+    ) {
+        if (!started) return
+        if (cancelled) {
+            controller.cancel()
+        } else {
+            val idleTooLong = now - lastMoveTime > STILL_HOLD_MS
+            controller.finish(if (idleTooLong) 0f else velocity, commitPop)
+        }
+    }
+
+    fun onHorizontalMove(
+        dx: Float,
+        dy: Float,
+        now: Long,
+        consume: () -> Unit,
+    ): Boolean {
+        totalDx += dx
+        totalDy += dy
+        if (!started) return tryStart(now, consume)
+        val dt = (now - lastTime).coerceAtLeast(1L)
+        if (abs(dx) > 0.1f) {
+            lastMoveTime = now
+            val sampleV = (dx * 1000f / dt).coerceIn(-4000f, 6000f)
+            velocity = velocity * 0.55f + sampleV * 0.45f
+        }
+        lastTime = now
+        if (controller.progress.value > 0f || totalDx > 0f) {
+            consume()
+            controller.updateTo(totalDx, widthPx)
+        }
+        return true
+    }
+
+    private fun tryStart(
+        now: Long,
+        consume: () -> Unit,
+    ): Boolean =
+        when {
+            totalDx > touchSlop && abs(totalDx) > abs(totalDy) * HORIZONTAL_BIAS -> {
+                started = true
+                controller.begin()
+                controller.updateTo(totalDx, widthPx)
+                lastTime = now
+                lastMoveTime = now
+                consume()
+                true
+            }
+
+            abs(totalDy) > touchSlop && abs(totalDy) > abs(totalDx) -> {
+                false
+            }
+
+            else -> {
+                true
+            }
+        }
+}
+
+private const val STILL_HOLD_MS = 100L
+private const val HORIZONTAL_BIAS = 1.15f
 
 @Composable
 fun Modifier.genieCloseEffect(controller: InteractiveBackController): Modifier =

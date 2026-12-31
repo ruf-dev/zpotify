@@ -3,6 +3,7 @@ package ru.zpotify.designsystem
 import androidx.compose.runtime.staticCompositionLocalOf
 
 data class AppUpdateUiState(
+    val visible: Boolean = false,
     val downloading: Boolean = false,
     val progressPercent: Int? = null,
 )

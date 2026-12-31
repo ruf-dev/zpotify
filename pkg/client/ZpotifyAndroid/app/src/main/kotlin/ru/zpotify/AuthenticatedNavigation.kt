@@ -223,21 +223,23 @@ fun AuthenticatedNavigation(
                 }
                 val previousRoute = navController.previousBackStackEntry?.destination?.route
                 val previewListState = remember { LazyListState() }
-                LaunchedEffect(backController.isPreviewActive) {
-                    if (backController.isPreviewActive) {
+                LaunchedEffect(previousRoute, isHomeRoute) {
+                    if (!isHomeRoute) {
                         previewListState.scrollToItem(
                             homeListState.firstVisibleItemIndex,
                             homeListState.firstVisibleItemScrollOffset,
                         )
                     }
                 }
-                if (backController.isPreviewActive) {
+                if (!isHomeRoute) {
                     Box(
                         modifier =
                             Modifier
                                 .fillMaxSize()
                                 .background(BrandColors.ColorBgBase)
-                                .pointerInput(Unit) {
+                                .graphicsLayer {
+                                    alpha = if (backController.progress.value > 0.0005f) 1f else 0f
+                                }.pointerInput(Unit) {
                                     awaitEachGesture {
                                         awaitFirstDown(pass = PointerEventPass.Initial).consume()
                                     }
@@ -304,8 +306,8 @@ fun AuthenticatedNavigation(
                                 .fillMaxSize()
                                 .graphicsLayer {
                                     val progress = p.value
-                                    translationX = size.width * 0.82f * progress
-                                    alpha = (1f - 0.45f * progress).coerceIn(0f, 1f)
+                                    translationX = size.width * progress
+                                    alpha = 1f
                                 },
                         ) { content() }
                     }
@@ -367,9 +369,7 @@ fun AuthenticatedNavigation(
                             PlaylistRoute(
                                 uuid = uuid,
                                 deepLinkTrackId = trackId,
-                                onBack = {
-                                    navController.safeBack()
-                                },
+                                onBack = { backController.closeAnimatedVisual { navController.safeBack() } },
                                 onHome = { navController.popBackStack(AuthenticatedRoutes.HOME, inclusive = false) },
                                 onLogout = onLogout,
                                 loggingOut = loggingOut,
@@ -403,7 +403,7 @@ fun AuthenticatedNavigation(
                                     uuid = uuid,
                                     deepLinkTrackId = trackId,
                                     onBack = {
-                                        navController.safeBack()
+                                        backController.closeAnimatedVisual { navController.safeBack() }
                                     },
                                     onHome = {
                                         navController.popBackStack(
@@ -440,7 +440,7 @@ fun AuthenticatedNavigation(
                                         )
                                     },
                                     onBack = {
-                                        navController.safeBack()
+                                        backController.closeAnimatedVisual { navController.safeBack() }
                                     },
                                     onPlaylist = { uuid -> navController.navigate(AuthenticatedRoutes.playlist(uuid)) },
                                     onAlbum = { uuid -> navController.navigate(AuthenticatedRoutes.album(uuid)) },
@@ -461,7 +461,7 @@ fun AuthenticatedNavigation(
                                         )
                                     },
                                     onBack = {
-                                        navController.safeBack()
+                                        backController.closeAnimatedVisual { navController.safeBack() }
                                     },
                                     onSearch = { navController.navigateToTab(AuthenticatedRoutes.SEARCH) },
                                     onDownloads = {},
@@ -476,7 +476,7 @@ fun AuthenticatedNavigation(
                                 MyAlbumsRoute(
                                     viewModel = homeViewModel,
                                     onBack = {
-                                        navController.safeBack()
+                                        backController.closeAnimatedVisual { navController.safeBack() }
                                     },
                                     onAlbum = { uuid -> navController.navigate(AuthenticatedRoutes.album(uuid)) },
                                     onHome = {
@@ -498,7 +498,7 @@ fun AuthenticatedNavigation(
                                 MyPlaylistsRoute(
                                     viewModel = homeViewModel,
                                     onBack = {
-                                        navController.safeBack()
+                                        backController.closeAnimatedVisual { navController.safeBack() }
                                     },
                                     onPlaylist = { uuid -> navController.navigate(AuthenticatedRoutes.playlist(uuid)) },
                                     onHome = {
@@ -519,7 +519,7 @@ fun AuthenticatedNavigation(
                             genericBackLayer {
                                 SettingsRoute(
                                     onBack = {
-                                        navController.safeBack()
+                                        backController.closeAnimatedVisual { navController.safeBack() }
                                     },
                                     onHome = {
                                         navController.popBackStack(

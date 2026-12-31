@@ -78,9 +78,12 @@ class DevUpdateViewModelTest {
     private class FakeInstaller(
         var allowed: Boolean = true,
         var openResult: Boolean = true,
+        var installedVersion: Long = 40L,
     ) : DevUpdateInstaller {
         var openCalls = 0
         var settingsCalls = 0
+
+        override fun installedVersionCode(): Long = installedVersion
 
         override fun canInstallPackages(): Boolean = allowed
 
@@ -219,5 +222,59 @@ class DevUpdateViewModelTest {
             assertEquals(DevUpdatePhase.Idle, vm.state.value.phase)
             assertFalse(vm.state.value.dialogVisible)
             assertEquals(0, installer.openCalls)
+        }
+}
+
+@RunWith(RobolectricTestRunner::class)
+class DevUpdateAvailabilityTest {
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule()
+
+    @Test
+    fun hasNewerVersionOnlyWhenManifestVersionCodeIsHigher() =
+        runTest {
+            val context = RuntimeEnvironment.getApplication()
+            val release = ApkRelease(42, "0.1.0", "https://zpotify.ru/a.apk", "", 100L)
+            val client =
+                object : DevUpdateClient {
+                    override suspend fun fetchRelease(): ApkRelease = release
+
+                    override suspend fun downloadApk(
+                        release: ApkRelease,
+                        targetDir: File,
+                        onProgress: (Int, Long, Long) -> Unit,
+                    ): File = File(targetDir, "unused.apk")
+
+                    override fun findCachedApk(
+                        release: ApkRelease,
+                        targetDir: File,
+                    ): File? = null
+                }
+            val installer =
+                object : DevUpdateInstaller {
+                    var installed = 42L
+
+                    override fun installedVersionCode(): Long = installed
+
+                    override fun canInstallPackages(): Boolean = true
+
+                    override fun openInstaller(apkFile: File): Boolean = true
+
+                    override fun openInstallSettings() = Unit
+                }
+
+            val vm = DevUpdateViewModel(context, client, installer)
+            advanceUntilIdle()
+            assertFalse(vm.state.value.hasNewerVersion)
+
+            installer.installed = 41L
+            vm.refreshAvailability(force = true)
+            advanceUntilIdle()
+            assertTrue(vm.state.value.hasNewerVersion)
+
+            installer.installed = 43L
+            vm.refreshAvailability(force = true)
+            advanceUntilIdle()
+            assertFalse(vm.state.value.hasNewerVersion)
         }
 }

@@ -176,7 +176,7 @@ fun SessionBottomBar(
                         shadowElevation = SessionSizes.MenuShadow,
                     ) {
                         androidx.activity.compose.BackHandler(onBack = { expanded = false })
-                        if (appUpdateState != null && appUpdateActions != null) {
+                        if (appUpdateState != null && appUpdateState.visible && appUpdateActions != null) {
                             SessionUpdateMenuItem(
                                 state = appUpdateState,
                                 onClick = {
