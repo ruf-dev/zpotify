@@ -461,9 +461,11 @@ private fun PlaylistHeroStage(
             modifier =
                 Modifier
                     .size(coverHeight)
-                    .clip(RoundedCornerShape(PlaylistSizes.CoverRadius))
-                    .background(BrandColors.ColorBgBase, RoundedCornerShape(PlaylistSizes.CoverRadius))
-                    .graphicsLayer {
+                    .onGloballyPositioned { coords ->
+                        if (closeProgress.value <= 0.001f && openProgress.value >= 0.999f && coords.size.width > 0) {
+                            CoverFlightRegistry.heroRestRect.value = coords.boundsInWindow()
+                        }
+                    }.graphicsLayer {
                         val closeT = closeProgress.value.coerceIn(0f, 1f)
                         val t = maxOf(closeT, 1f - openProgress.value).coerceIn(0f, 1f)
                         val r0 = CoverFlightRegistry.heroRestRect.value
@@ -487,11 +489,8 @@ private fun PlaylistHeroStage(
                             translationX = 0f
                             translationY = 0f
                         }
-                    }.onGloballyPositioned { coords ->
-                        if (closeProgress.value <= 0.001f && openProgress.value >= 0.999f) {
-                            CoverFlightRegistry.heroRestRect.value = coords.boundsInWindow()
-                        }
-                    },
+                    }.clip(RoundedCornerShape(PlaylistSizes.CoverRadius))
+                    .background(BrandColors.ColorBgBase, RoundedCornerShape(PlaylistSizes.CoverRadius)),
         ) {
             CoverWithFallback(
                 coverUrl = coverModel,
@@ -531,8 +530,9 @@ private fun PlaylistHeroStage(
         }
     }
 
+    val inFlight = closeProgress.value > 0.001f || openProgress.value < 0.999f
     androidx.compose.ui.layout.Layout(
-        modifier = Modifier.fillMaxWidth().clipToBounds(),
+        modifier = if (inFlight) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().clipToBounds(),
         content = {
             coverContent()
             Column(
