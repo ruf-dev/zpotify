@@ -1,6 +1,7 @@
 name: Android
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "pkg/client/ZpotifyAndroid/**"
@@ -91,7 +92,15 @@ jobs:
         env:
           GITHUB_USERNAME: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew verifyRoborazziDevDebug
+        run: ./gradlew verifyRoborazziDevDebug --continue
+      - name: Upload golden screenshot diffs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roborazzi-failures
+          path: pkg/client/ZpotifyAndroid/**/build/outputs/roborazzi/**
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Compile instrumented UI tests
         working-directory: pkg/client/ZpotifyAndroid
         env:
