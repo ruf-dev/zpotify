@@ -13,6 +13,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -20,12 +21,17 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import ru.zpotify.core.data.ArtistDetails
+import ru.zpotify.core.data.ArtistMediaUpdate
+import ru.zpotify.core.data.ArtistPageData
+import ru.zpotify.core.data.ArtistRepository
 import ru.zpotify.core.data.FavoriteArtist
 import ru.zpotify.core.data.FavoritePlaylist
 import ru.zpotify.core.data.FavoriteSong
@@ -34,6 +40,8 @@ import ru.zpotify.core.data.FavoritesUser
 import ru.zpotify.core.data.PlaylistRepository
 import ru.zpotify.core.data.PlaylistSessionState
 import ru.zpotify.core.data.PlaylistSongPage
+import ru.zpotify.feature.artist.ARTIST_UUID_ARGUMENT
+import ru.zpotify.feature.artist.ArtistViewModel
 import ru.zpotify.feature.home.HomeViewModel
 import ru.zpotify.feature.playlist.PLAYLIST_UUID_ARGUMENT
 import ru.zpotify.feature.playlist.PlaylistViewModel
@@ -186,6 +194,46 @@ class AuthenticatedNavigationTest {
     }
 
     @Test
+    fun artistCloseToAlbumNeverShowsUnderlyingMyAlbumsPreview() {
+        val artistRepository = FakeArtistRepository()
+        setContent(
+            initialRoute = AuthenticatedRoutes.MY_ALBUMS,
+            wrongType = true,
+            artistViewModel = {
+                ArtistViewModel(
+                    SavedStateHandle(mapOf(ARTIST_UUID_ARGUMENT to "artist-1")),
+                    artistRepository,
+                )
+            },
+        )
+        composeRule.onAllNodesWithTag("album-p0").onLast().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("albumRoute--1").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("playlistArtistBadge").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("artistBack").assertIsDisplayed()
+        assertEquals(0, composeRule.onAllNodesWithTag("myAlbumsBack").fetchSemanticsNodes().size)
+
+        composeRule.mainClock.autoAdvance = false
+        composeRule.onNodeWithTag("artistBack").performClick()
+
+        var sawRealAlbum = false
+        repeat(180) {
+            composeRule.mainClock.advanceTimeByFrame()
+            val albumCount = composeRule.onAllNodesWithTag("albumRoute--1").fetchSemanticsNodes().size
+            val myAlbumsBackCount = composeRule.onAllNodesWithTag("myAlbumsBack").fetchSemanticsNodes().size
+            assertEquals("My Albums preview must never show during Artist -> Album close", 0, myAlbumsBackCount)
+            assertTrue("Real album disappeared after appearing during handoff", !sawRealAlbum || albumCount > 0)
+            if (albumCount > 0) sawRealAlbum = true
+        }
+        assertTrue("Expected close to land on Album", sawRealAlbum)
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("albumRoute--1").assertIsDisplayed()
+    }
+
+    @Test
     fun routeBuildersUseTypedUuidAndOptionalTrack() {
         assertEquals("playlist/a%20b?trackId=42", AuthenticatedRoutes.playlist("a b", 42))
         assertEquals("album/playlist?trackId=-1", AuthenticatedRoutes.album("playlist"))
@@ -195,9 +243,12 @@ class AuthenticatedNavigationTest {
         initialRoute: String = AuthenticatedRoutes.HOME,
         wrongType: Boolean = false,
         sidebarContent: @androidx.compose.runtime.Composable (onClose: () -> Unit) -> Unit = {},
+        artistViewModel: @androidx.compose.runtime.Composable () -> ArtistViewModel = {
+            throw IllegalStateException("artistViewModel not provided")
+        },
     ) {
         homeListState = LazyListState()
-        val homeViewModel = HomeViewModel(FakeFavoritesRepository())
+        val homeViewModel = HomeViewModel(FakeFavoritesRepository(albumsHaveArtists = wrongType))
         val playlistRepository = FakePlaylistRepository(wrongType)
         val cachedPlaylistViewModels = mutableMapOf<Pair<String, Long?>, PlaylistViewModel>()
         composeRule.setContent {
@@ -209,6 +260,7 @@ class AuthenticatedNavigationTest {
                 sidebarContent = sidebarContent,
                 homeViewModel = homeViewModel,
                 homeListState = homeListState,
+                artistViewModel = artistViewModel,
                 playerLikeViewModel = PlayerLikeViewModel(FakePlaylistRepository(wrongType), PlaylistSessionState()),
                 playlistViewModelFactory = { uuid, trackId ->
                     cachedPlaylistViewModels.getOrPut(uuid to trackId) {
@@ -223,7 +275,9 @@ class AuthenticatedNavigationTest {
         }
     }
 
-    private class FakeFavoritesRepository : FavoritesRepository {
+    private class FakeFavoritesRepository(
+        private val albumsHaveArtists: Boolean = false,
+    ) : FavoritesRepository {
         override suspend fun user(): FavoritesUser = FavoritesUser("Alex", null, "likes")
 
         override suspend fun songs(playlistId: String): List<FavoriteSong> = emptyList()
@@ -233,7 +287,7 @@ class AuthenticatedNavigationTest {
                 FavoritePlaylist(
                     uuid = "p$index",
                     name = "Playlist $index",
-                    artists = emptyList(),
+                    artists = if (albumsHaveArtists) listOf(FavoriteArtist("artist-1", "Aurora")) else emptyList(),
                     description = null,
                     songCount = 3,
                     coverPath = null,
@@ -290,6 +344,32 @@ class AuthenticatedNavigationTest {
             likedPlaylistId: String,
             songId: Long,
         ) = Unit
+
+        override fun artworkUrl(path: String?): String? = null
+    }
+
+    private class FakeArtistRepository : ArtistRepository {
+        override suspend fun page(uuid: String): ArtistPageData =
+            ArtistPageData(
+                artist = ArtistDetails(uuid, "Aurora", false, null, null, false),
+                albums = emptyList(),
+                singles = emptyList(),
+                features = emptyList(),
+            )
+
+        override suspend fun setLiked(
+            uuid: String,
+            liked: Boolean,
+        ) = Unit
+
+        override suspend fun updateArtist(
+            uuid: String,
+            name: String,
+            avatarFileId: Long?,
+            backgroundFileId: Long?,
+        ): ArtistMediaUpdate = ArtistMediaUpdate(null, null)
+
+        override suspend fun listLikedArtists(limit: Int): List<FavoriteArtist> = emptyList()
 
         override fun artworkUrl(path: String?): String? = null
     }
