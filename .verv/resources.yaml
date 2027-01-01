@@ -24,4 +24,4 @@
 
 - name: clickhouse
   type: clickhouse
-  box: small
+  box: medium
