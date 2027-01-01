@@ -52,6 +52,29 @@ class SessionRepositoryTest {
     private val expiredAccess = Session("old", "refresh", 0, 100)
 
     @Test
+    fun sessionEpochBumpsOnLoginLogoutAndExpiryButNotTokenRefresh() =
+        runTest {
+            val refresher =
+                object : SessionRefresher {
+                    override suspend fun refresh(refreshToken: String): Session =
+                        Session("access-2", refreshToken, 500L, 1_000L)
+                }
+            val repository =
+                SessionRepository(MemoryStore(null), refresher, StandardTestDispatcher(testScheduler)) { 10L }
+            val initial = repository.sessionEpoch.value
+            repository.save(Session("access-1", "refresh", 5L, 1_000L))
+            val afterLogin = repository.sessionEpoch.value
+            assertEquals(initial + 1L, afterLogin)
+
+            assertEquals("access-2", repository.accessToken())
+            assertEquals(afterLogin, repository.sessionEpoch.value)
+
+            repository.signOut()
+            assertEquals(afterLogin + 1L, repository.sessionEpoch.value)
+            assertEquals(SessionState.SignedOut, repository.state.value)
+        }
+
+    @Test
     fun emptyStoreRestoresSignedOut() =
         runTest {
             val repository = SessionRepository(MemoryStore(null), unusedRefresher()) { 1 }

@@ -13,4 +13,22 @@
     <string name="player_repeat_all">Repeat all</string>
     <string name="player_repeat_one">Repeat one</string>
     <string name="player_source">Open source playlist</string>
+    <string name="crossplay_devices_title">Devices</string>
+    <string name="crossplay_devices_button">Cross-play devices</string>
+    <string name="crossplay_this_device">This device</string>
+    <string name="crossplay_status_playing">Playing</string>
+    <string name="crossplay_status_paused">Paused</string>
+    <string name="crossplay_status_offline">Offline</string>
+    <string name="crossplay_play_here">Play on this device</string>
+    <string name="crossplay_empty">No playback streams found yet.</string>
+    <string name="crossplay_dismiss">Close</string>
+    <string name="crossplay_dismiss_error">Dismiss error</string>
+    <string name="crossplay_error_command">Could not send the command. Please try again.</string>
+    <string name="crossplay_error_offline">That device is offline right now.</string>
+    <string name="crossplay_error_queue">Could not play that device queue here.</string>
+    <string name="crossplay_error_generic">Cross-play failed. Please try again.</string>
+    <string name="crossplay_fallback_android">Android device</string>
+    <string name="crossplay_fallback_web">Web player</string>
+    <string name="crossplay_fallback_desktop">Desktop player</string>
+    <string name="crossplay_fallback_unknown">Playback device</string>
 </resources>

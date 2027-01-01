@@ -25,6 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -41,12 +42,15 @@ import ru.zpotify.designsystem.tokens.BrandColors
 import ru.zpotify.designsystem.tokens.BrandSpacing
 import ru.zpotify.feature.auth.AuthError
 import ru.zpotify.feature.auth.AuthNavigation
+import ru.zpotify.feature.player.CrossPlayViewModel
+import ru.zpotify.feature.player.startPlaybackLifecycle
 
 @Composable
 @Suppress("CyclomaticComplexMethod")
 fun ZpotifyApp(
     onSong: (FavoriteSong) -> Unit = {},
     playbackController: PlaybackController? = null,
+    crossPlayViewModel: CrossPlayViewModel? = null,
     viewModel: SessionViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -54,6 +58,7 @@ fun ZpotifyApp(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val reducedMotion = LocalReducedMotion.current
+    val context = LocalContext.current
     val expiredMessage = stringResource(ru.zpotify.feature.auth.R.string.session_expired)
     val invalidCredentialsMessage = stringResource(ru.zpotify.feature.auth.R.string.invalid_credentials)
     val unavailableMessage = stringResource(ru.zpotify.feature.auth.R.string.service_unavailable)
@@ -68,6 +73,7 @@ fun ZpotifyApp(
         if (state != SessionState.SignedIn) viewModel.clearSharedState()
         if (state == SessionState.SignedIn) {
             snackbar.currentSnackbarData?.dismiss()
+            startPlaybackLifecycle(context)
             wasSignedIn = true
         } else if (wasSignedIn) {
             wasSignedIn = false
@@ -141,6 +147,7 @@ fun ZpotifyApp(
                             loggingOut = loggingOut,
                             onSong = onSong,
                             playbackController = playbackController,
+                            crossPlayViewModel = crossPlayViewModel,
                         )
                     }
                     if (BuildConfig.DEV_UPDATER_ENABLED) {
