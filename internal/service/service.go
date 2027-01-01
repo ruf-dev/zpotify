@@ -32,6 +32,7 @@ type Service interface {
 	NotificationService() NotificationService
 	SearchService() SearchService
 	SearchHistoryService() SearchHistoryService
+	PlaybackService() PlaybackService
 	TorrentService() TorrentService
 	TorrentSearchService() TorrentSearchService
 }
@@ -50,6 +51,7 @@ type service struct {
 	notificationService  NotificationService
 	searchService        SearchService
 	searchHistoryService SearchHistoryService
+	playbackService      PlaybackService
 	torrentService       TorrentService
 	torrentSearchService TorrentSearchService
 }
@@ -64,6 +66,7 @@ func New(dataStorage storage.Storage, cache files_cache.FilesCache,
 	torrentService *v1.TorrentService,
 	torrentSearchService *v1.TorrentSearchService,
 	cfg config.Config,
+	playbackWriter PlaybackEventWriter,
 ) (Service, error) {
 	var jwksHttpClient *http.Client
 	if cfg.Environment.TelegramProxyURL != "" {
@@ -110,6 +113,7 @@ func New(dataStorage storage.Storage, cache files_cache.FilesCache,
 		notificationService:  v1.NewNotificationService(dataStorage),
 		searchService:        v1.NewSearchService(audioService, artistsService, playlistService),
 		searchHistoryService: v1.NewSearchHistoryService(dataStorage),
+		playbackService:      v1.NewPlaybackService(playbackWriter),
 		torrentService:       torrentService,
 		torrentSearchService: torrentSearchService,
 	}, nil
@@ -167,12 +171,24 @@ func (s *service) SearchHistoryService() SearchHistoryService {
 	return s.searchHistoryService
 }
 
+func (s *service) PlaybackService() PlaybackService {
+	return s.playbackService
+}
+
 func (s *service) TorrentService() TorrentService {
 	return s.torrentService
 }
 
 func (s *service) TorrentSearchService() TorrentSearchService {
 	return s.torrentSearchService
+}
+
+type PlaybackEventSink = v1.PlaybackEventSink
+
+type PlaybackEventWriter = v1.PlaybackEventWriter
+
+type PlaybackService interface {
+	ReportEvents(ctx context.Context, events []domain.PlaybackEvent) ([]domain.PlaybackEventResult, error)
 }
 
 type AudioService interface {

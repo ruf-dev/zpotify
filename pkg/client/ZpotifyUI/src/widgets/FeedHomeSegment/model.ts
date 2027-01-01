@@ -12,6 +12,7 @@ export type FeedSongItem = {
     coverUrl?: string;
     durationSec: number;
     filePath?: string;
+    fileId?: string;
 };
 
 export type FeedArtistItem = {

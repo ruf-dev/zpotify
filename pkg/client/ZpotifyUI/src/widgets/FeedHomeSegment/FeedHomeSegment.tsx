@@ -10,6 +10,7 @@ import FeedDayGroup from '@/widgets/FeedHomeSegment/components/FeedDayGroup/Feed
 import FeedHomeSegmentSkeleton from '@/widgets/FeedHomeSegment/FeedHomeSegmentSkeleton.tsx';
 import cls from '@/widgets/FeedHomeSegment/FeedHomeSegment.module.css';
 import useAudioPlayer, { QueueTrack } from '@/widgets/MusicPlayer/usePlayer.ts';
+import { PlaybackSourceType } from '@/processes/playbackEvents.ts';
 
 const PAGE_SIZE_DAYS = 14;
 
@@ -63,6 +64,8 @@ export default function FeedHomeSegment() {
 
         const track: QueueTrack = {
             filePath: song.filePath,
+            songId: song.id,
+            fileId: song.fileId,
             info: {
                 title: song.title || null,
                 artist: song.artists.map((a) => a.name).join(', ') || null,
@@ -71,7 +74,7 @@ export default function FeedHomeSegment() {
             },
         };
 
-        audioPlayer.setQueue([track], 0, `feed-song-${song.id}`);
+        audioPlayer.setQueue([track], 0, `feed-song-${song.id}`, PlaybackSourceType.PLAYBACK_SOURCE_TYPE_FEED);
         audioPlayer.setSongInfo(track.info.title, track.info.artist, track.info.cover, track.info.artists);
         void audioPlayer.play(track.filePath);
     }

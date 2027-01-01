@@ -21,6 +21,7 @@ export interface CachedSongMeta {
     artist: string;
     filePath?: string;
     songId?: string;
+    fileId?: string;
     playlistName?: string;
     playlistUuid?: string;
     isAlbum?: boolean;
@@ -101,6 +102,7 @@ export const useAudioCacheStore = create<AudioCacheState>()(
                             ...nextMeta[url],
                             title: song.title || nextMeta[url].title,
                             artist: song.artists?.[0]?.name ?? nextMeta[url].artist,
+                            fileId: song.fileId || nextMeta[url].fileId,
                         };
                     });
                     return { cachedSongMeta: nextMeta };
@@ -151,6 +153,7 @@ export interface CachedSongEntry {
     title: string;
     artist: string;
     songId?: string;
+    fileId?: string;
     playlistName?: string;
     playlistUuid?: string;
     isAlbum?: boolean;
@@ -168,6 +171,7 @@ export function useCachedSongs(): CachedSongEntry[] {
             title: meta?.title ?? decodeURIComponent(url.split('/').pop() || url),
             artist: meta?.artist ?? 'Unknown',
             songId: meta?.songId,
+            fileId: meta?.fileId,
             playlistName: meta?.playlistName,
             playlistUuid: meta?.playlistUuid,
             isAlbum: meta?.isAlbum,

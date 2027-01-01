@@ -5,6 +5,7 @@ package app
 
 import (
 	"context"
+	"net/http"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -25,10 +26,12 @@ import (
 	gc_handler "go.zpotify.ru/zpotify/internal/async/handlers/garbage_collector"
 	"go.zpotify.ru/zpotify/internal/async/provider/pgqueue"
 	"go.zpotify.ru/zpotify/internal/background"
+	"go.zpotify.ru/zpotify/internal/background/playback_writer"
 	"go.zpotify.ru/zpotify/internal/background/sessions_gc"
 	"go.zpotify.ru/zpotify/internal/background/torrent_fetch"
 	"go.zpotify.ru/zpotify/internal/background/torrent_search_health"
 	"go.zpotify.ru/zpotify/internal/background/torrent_sync"
+	clickhouseclient "go.zpotify.ru/zpotify/internal/clients/clickhouse"
 	"go.zpotify.ru/zpotify/internal/clients/postgres"
 	tgclient "go.zpotify.ru/zpotify/internal/clients/telegram"
 	"go.zpotify.ru/zpotify/internal/middleware"
@@ -45,6 +48,7 @@ import (
 	"go.zpotify.ru/zpotify/internal/transport/file_api_impl"
 	"go.zpotify.ru/zpotify/internal/transport/home_api_impl"
 	"go.zpotify.ru/zpotify/internal/transport/notification_api_impl"
+	"go.zpotify.ru/zpotify/internal/transport/playback_api_impl"
 	"go.zpotify.ru/zpotify/internal/transport/playlist_api_impl"
 	"go.zpotify.ru/zpotify/internal/transport/search_api_impl"
 	"go.zpotify.ru/zpotify/internal/transport/song_api_impl"
@@ -61,6 +65,8 @@ import (
 	"go.zpotify.ru/zpotify/pkg/docs"
 )
 
+const playbackWriterQueueSize = 100
+
 type Custom struct {
 	dataStorage     storage.Storage
 	binaryStorage   storage.BinaryFileStorage
@@ -75,6 +81,7 @@ type Custom struct {
 	Service service.Service
 
 	BackgroundWorker *background.Worker
+	PlaybackWriter   *playback_writer.Task
 	AsyncPool        *async.Pool
 
 	ArtistsApiImpl   *artists_api_impl.Impl
@@ -84,6 +91,7 @@ type Custom struct {
 	StorageApiImpl   *storage_api_impl.Impl
 	UserApiImpl      *user_api_impl.Impl
 	PlaylistApiImpl  *playlist_api_impl.Impl
+	PlaybackApiImpl  *playback_api_impl.Impl
 	SongApiImpl      *song_api_impl.Impl
 	HomeApiImpl      *home_api_impl.Impl
 	NotificationImpl *notification_api_impl.Impl
@@ -197,7 +205,22 @@ func (c *Custom) Init(app *App) (err error) {
 		return rerrors.Wrap(err, "error creating torrent cache fetch task")
 	}
 
-	c.Service, err = service.New(c.dataStorage, fc, c.binaryStorage, c.storageRegistry, adminNotifier, trackSender, torrentService, torrentSearchService, app.Cfg)
+	clickhouseHttpClient := &http.Client{}
+	clickhouseCfg := clickhouseclient.Config{
+		Url:      app.Cfg.Environment.ClickhouseURL,
+		Database: app.Cfg.Environment.ClickhouseDatabase,
+		Table:    app.Cfg.Environment.ClickhouseTable,
+		User:     app.Cfg.Environment.ClickhouseUser,
+		Password: app.Cfg.Environment.ClickhousePassword,
+		Timeout:  time.Duration(app.Cfg.Environment.ClickhouseTimeoutSeconds) * time.Second,
+	}
+	clickhouseSink, err := newPlaybackSink(clickhouseCfg, clickhouseHttpClient)
+	if err != nil {
+		return rerrors.Wrap(err, "error creating clickhouse sink")
+	}
+	c.PlaybackWriter = playback_writer.New(clickhouseSink, playbackWriterQueueSize)
+
+	c.Service, err = service.New(c.dataStorage, fc, c.binaryStorage, c.storageRegistry, adminNotifier, trackSender, torrentService, torrentSearchService, app.Cfg, c.PlaybackWriter)
 	if err != nil {
 		return rerrors.Wrap(err, "error creating service")
 	}
@@ -215,6 +238,7 @@ func (c *Custom) Init(app *App) (err error) {
 	torrentSyncPeriod := time.Duration(app.Cfg.Environment.TorrentSyncPeriodSeconds) * time.Second
 
 	c.BackgroundWorker = background.New(
+		c.PlaybackWriter,
 		sessions_gc.New(c.dataStorage),
 		torrent_sync.New(c.dataStorage, torrentLookup, torrentService, torrentSyncPeriod),
 		torrentFetchTask,
@@ -248,6 +272,7 @@ func (c *Custom) Init(app *App) (err error) {
 	c.StorageApiImpl = storage_api_impl.New(c.Service)
 	c.UserApiImpl = user_api_impl.New(c.Service)
 	c.PlaylistApiImpl = playlist_api_impl.New(c.Service)
+	c.PlaybackApiImpl = playback_api_impl.New(c.Service)
 	c.SongApiImpl = song_api_impl.New(c.Service)
 	c.HomeApiImpl = home_api_impl.New(c.Service)
 	c.NotificationImpl = notification_api_impl.New(c.Service)
@@ -301,6 +326,7 @@ func (c *Custom) Init(app *App) (err error) {
 		c.UserApiImpl,
 		c.SongApiImpl,
 		c.PlaylistApiImpl,
+		c.PlaybackApiImpl,
 		c.HomeApiImpl,
 		c.NotificationImpl,
 		c.SearchApiImpl,

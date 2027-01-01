@@ -1,0 +1,103 @@
+syntax = "proto3";
+
+package zpotify_api;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "npm.proto";
+
+option go_package = "/zpotify_api;zpotify_api";
+option (npm_package) = "@zpotify/api";
+option java_package = "ru.zpotify.api.grpc";
+option java_multiple_files = true;
+
+service PlaybackAPI {
+  rpc ReportEvents(ReportEvents.Request) returns (ReportEvents.Response) {
+    option (google.api.http) = {
+      post: "/api/playback/events"
+      body: "*"
+    };
+  };
+}
+
+enum PlaybackEventType {
+  PLAYBACK_EVENT_TYPE_UNSPECIFIED = 0;
+  PLAYBACK_EVENT_TYPE_STARTED = 1;
+  PLAYBACK_EVENT_TYPE_PROGRESS = 2;
+  PLAYBACK_EVENT_TYPE_FINISHED = 3;
+}
+
+enum PlaybackEndReason {
+  PLAYBACK_END_REASON_UNSPECIFIED = 0;
+  PLAYBACK_END_REASON_COMPLETED = 1;
+  PLAYBACK_END_REASON_TRACK_CHANGED = 2;
+  PLAYBACK_END_REASON_PAUSED = 3;
+  PLAYBACK_END_REASON_APP_CLOSED = 4;
+  PLAYBACK_END_REASON_ERROR = 5;
+  PLAYBACK_END_REASON_LOGOUT = 6;
+  PLAYBACK_END_REASON_SESSION_EXPIRED = 7;
+}
+
+enum PlaybackClientType {
+  PLAYBACK_CLIENT_TYPE_UNSPECIFIED = 0;
+  PLAYBACK_CLIENT_TYPE_ANDROID = 1;
+  PLAYBACK_CLIENT_TYPE_WEB = 2;
+}
+
+enum PlaybackSourceType {
+  PLAYBACK_SOURCE_TYPE_UNSPECIFIED = 0;
+  PLAYBACK_SOURCE_TYPE_FAVORITES = 1;
+  PLAYBACK_SOURCE_TYPE_PLAYLIST = 2;
+  PLAYBACK_SOURCE_TYPE_ALBUM = 3;
+  PLAYBACK_SOURCE_TYPE_ARTIST = 4;
+  PLAYBACK_SOURCE_TYPE_SEARCH = 5;
+  PLAYBACK_SOURCE_TYPE_FEED = 6;
+  PLAYBACK_SOURCE_TYPE_DOWNLOADS = 7;
+  PLAYBACK_SOURCE_TYPE_EXTERNAL = 8;
+}
+
+enum PlaybackResultStatus {
+  PLAYBACK_RESULT_STATUS_UNSPECIFIED = 0;
+  PLAYBACK_RESULT_STATUS_ACCEPTED = 1;
+  PLAYBACK_RESULT_STATUS_RETRY_LATER = 2;
+  PLAYBACK_RESULT_STATUS_REJECTED = 3;
+}
+
+message PlaybackEvent {
+  string event_id = 1;
+  string reporter_id = 2;
+  string session_id = 3;
+  uint32 revision = 4;
+  PlaybackEventType type = 5;
+  int64 song_id = 6;
+  int64 file_id = 7;
+  string song_title = 8;
+  string artist_names = 9;
+  repeated string artist_uuids = 10;
+  PlaybackSourceType source_type = 11;
+  string source_id = 12;
+  uint64 listened_ms = 13;
+  uint64 position_ms = 14;
+  uint64 duration_ms = 15;
+  PlaybackEndReason end_reason = 16;
+  PlaybackClientType client_type = 17;
+  string client_version = 18;
+  int32 timezone_offset_minutes = 19;
+  google.protobuf.Timestamp occurred_at = 20;
+  uint32 schema_version = 21;
+}
+
+message PlaybackEventResult {
+  string event_id = 1;
+  PlaybackResultStatus status = 2;
+}
+
+message ReportEvents {
+  message Request {
+    repeated PlaybackEvent events = 1;
+  }
+
+  message Response {
+    repeated PlaybackEventResult results = 1;
+  }
+}

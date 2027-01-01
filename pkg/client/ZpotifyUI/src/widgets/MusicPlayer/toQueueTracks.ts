@@ -19,6 +19,8 @@ export function toQueueTracks(songs: SongBase[], coverUrl: string | undefined): 
         .filter((s): s is SongBase & { filePath: string } => !!s.filePath)
         .map((s) => ({
             filePath: s.filePath,
+            songId: s.id,
+            fileId: s.fileId,
             info: {
                 title: s.title ?? null,
                 artist: joinArtistNames(s.artists) || null,

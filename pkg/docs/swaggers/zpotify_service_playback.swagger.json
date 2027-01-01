@@ -1,0 +1,255 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "zpotify_service_playback.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "PlaybackAPI"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/playback/events": {
+      "post": {
+        "operationId": "PlaybackAPI_ReportEvents",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/zpotify_apiReportEventsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/zpotify_apiReportEventsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PlaybackAPI"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "zpotify_apiPlaybackClientType": {
+      "type": "string",
+      "enum": [
+        "PLAYBACK_CLIENT_TYPE_UNSPECIFIED",
+        "PLAYBACK_CLIENT_TYPE_ANDROID",
+        "PLAYBACK_CLIENT_TYPE_WEB"
+      ],
+      "default": "PLAYBACK_CLIENT_TYPE_UNSPECIFIED"
+    },
+    "zpotify_apiPlaybackEndReason": {
+      "type": "string",
+      "enum": [
+        "PLAYBACK_END_REASON_UNSPECIFIED",
+        "PLAYBACK_END_REASON_COMPLETED",
+        "PLAYBACK_END_REASON_TRACK_CHANGED",
+        "PLAYBACK_END_REASON_PAUSED",
+        "PLAYBACK_END_REASON_APP_CLOSED",
+        "PLAYBACK_END_REASON_ERROR",
+        "PLAYBACK_END_REASON_LOGOUT",
+        "PLAYBACK_END_REASON_SESSION_EXPIRED"
+      ],
+      "default": "PLAYBACK_END_REASON_UNSPECIFIED"
+    },
+    "zpotify_apiPlaybackEvent": {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "reporterId": {
+          "type": "string"
+        },
+        "sessionId": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "type": {
+          "$ref": "#/definitions/zpotify_apiPlaybackEventType"
+        },
+        "songId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "fileId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "songTitle": {
+          "type": "string"
+        },
+        "artistNames": {
+          "type": "string"
+        },
+        "artistUuids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sourceType": {
+          "$ref": "#/definitions/zpotify_apiPlaybackSourceType"
+        },
+        "sourceId": {
+          "type": "string"
+        },
+        "listenedMs": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "positionMs": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "durationMs": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "endReason": {
+          "$ref": "#/definitions/zpotify_apiPlaybackEndReason"
+        },
+        "clientType": {
+          "$ref": "#/definitions/zpotify_apiPlaybackClientType"
+        },
+        "clientVersion": {
+          "type": "string"
+        },
+        "timezoneOffsetMinutes": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "zpotify_apiPlaybackEventResult": {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/zpotify_apiPlaybackResultStatus"
+        }
+      }
+    },
+    "zpotify_apiPlaybackEventType": {
+      "type": "string",
+      "enum": [
+        "PLAYBACK_EVENT_TYPE_UNSPECIFIED",
+        "PLAYBACK_EVENT_TYPE_STARTED",
+        "PLAYBACK_EVENT_TYPE_PROGRESS",
+        "PLAYBACK_EVENT_TYPE_FINISHED"
+      ],
+      "default": "PLAYBACK_EVENT_TYPE_UNSPECIFIED"
+    },
+    "zpotify_apiPlaybackResultStatus": {
+      "type": "string",
+      "enum": [
+        "PLAYBACK_RESULT_STATUS_UNSPECIFIED",
+        "PLAYBACK_RESULT_STATUS_ACCEPTED",
+        "PLAYBACK_RESULT_STATUS_RETRY_LATER",
+        "PLAYBACK_RESULT_STATUS_REJECTED"
+      ],
+      "default": "PLAYBACK_RESULT_STATUS_UNSPECIFIED"
+    },
+    "zpotify_apiPlaybackSourceType": {
+      "type": "string",
+      "enum": [
+        "PLAYBACK_SOURCE_TYPE_UNSPECIFIED",
+        "PLAYBACK_SOURCE_TYPE_FAVORITES",
+        "PLAYBACK_SOURCE_TYPE_PLAYLIST",
+        "PLAYBACK_SOURCE_TYPE_ALBUM",
+        "PLAYBACK_SOURCE_TYPE_ARTIST",
+        "PLAYBACK_SOURCE_TYPE_SEARCH",
+        "PLAYBACK_SOURCE_TYPE_FEED",
+        "PLAYBACK_SOURCE_TYPE_DOWNLOADS",
+        "PLAYBACK_SOURCE_TYPE_EXTERNAL"
+      ],
+      "default": "PLAYBACK_SOURCE_TYPE_UNSPECIFIED"
+    },
+    "zpotify_apiReportEventsRequest": {
+      "type": "object",
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/zpotify_apiPlaybackEvent"
+          }
+        }
+      }
+    },
+    "zpotify_apiReportEventsResponse": {
+      "type": "object",
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/zpotify_apiPlaybackEventResult"
+          }
+        }
+      }
+    }
+  }
+}

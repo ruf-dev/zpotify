@@ -5,6 +5,9 @@ import { persist } from 'zustand/middleware';
 import { cacheAudio, getCachedAudio, getTrackUrl } from '@/shared/lib/audioCache.ts';
 import { useAudioSettings } from '@/entities/audio-settings/useAudioSettings.ts';
 import { useAudioCacheStore } from '@/shared/model/audioCacheStore.ts';
+import { PlaybackEndReason, PlaybackSourceType } from '@/processes/playbackEvents.ts';
+import { playbackReporter, PlaybackTrackMetadata } from '@/shared/lib/playback/PlaybackReporter.ts';
+import useUser from '@/entities/user/useUser.ts';
 
 const EARLY_ADVANCE_SECONDS = 0.3;
 
@@ -22,6 +25,8 @@ export interface TrackInfo {
 
 export interface QueueTrack {
     filePath: string;
+    songId?: string;
+    fileId?: string;
     info: TrackInfo;
 }
 
@@ -58,11 +63,11 @@ export interface AudioPlayer {
     duration: number;
     buffered: number;
 
-    playNext: () => void;
+    playNext: (endReason?: PlaybackEndReason) => void;
     playPrev: () => void;
 
     queueSourceId: string | null;
-    setQueue: (tracks: QueueTrack[], startIndex: number, sourceId: string) => void;
+    setQueue: (tracks: QueueTrack[], startIndex: number, sourceId: string, sourceType?: PlaybackSourceType) => void;
 
     shuffleHash: number | null;
     setShuffleHash: (hash: number | null) => void;
@@ -89,6 +94,7 @@ interface AudioStoreState {
     queue: QueueTrack[];
     queueIndex: number;
     queueSourceId: string | null;
+    queueSourceType: PlaybackSourceType;
     shuffleHash: number | null;
 }
 
@@ -111,6 +117,7 @@ const useAudioStore = create<AudioStoreState>()(
             queue: [],
             queueIndex: -1,
             queueSourceId: null,
+            queueSourceType: PlaybackSourceType.PLAYBACK_SOURCE_TYPE_PLAYLIST,
             shuffleHash: null,
         }),
         {
@@ -126,6 +133,7 @@ const useAudioStore = create<AudioStoreState>()(
                 queue: state.queue,
                 queueIndex: state.queueIndex,
                 queueSourceId: state.queueSourceId,
+                queueSourceType: state.queueSourceType,
             }),
         },
     ),
@@ -147,6 +155,10 @@ class AudioPlayerImpl implements AudioPlayer {
         this.setupMediaSession();
         this.restoreLastPlayed();
         document.addEventListener('visibilitychange', () => this.handleVisibilityChange());
+        document.addEventListener('pagehide', () => {
+            playbackReporter.finish(PlaybackEndReason.PLAYBACK_END_REASON_APP_CLOSED);
+            void playbackReporter.flush();
+        });
     }
 
     private handleVisibilityChange(): void {
@@ -176,6 +188,12 @@ class AudioPlayerImpl implements AudioPlayer {
 
     private setupEventListeners() {
         this.audio.addEventListener('timeupdate', () => {
+            playbackReporter.progress(
+                this.positionMs(),
+                this.durationMs(),
+                !this.audio.paused && !useAudioStore.getState().isLoading,
+                useAudioStore.getState().isLoading,
+            );
             if (!this.audio.duration) return;
             const progress = (this.audio.currentTime / this.audio.duration) * 100;
             useAudioStore.setState({
@@ -205,6 +223,8 @@ class AudioPlayerImpl implements AudioPlayer {
         });
 
         this.audio.addEventListener('play', () => {
+            const track = this.playbackTrack();
+            if (track) playbackReporter.start(track, this.positionMs(), this.durationMs());
             useAudioStore.setState({ isPlaying: true });
             if ('mediaSession' in navigator) {
                 navigator.mediaSession.playbackState = 'playing';
@@ -212,16 +232,19 @@ class AudioPlayerImpl implements AudioPlayer {
         });
 
         this.audio.addEventListener('playing', () => {
+            playbackReporter.progress(this.positionMs(), this.durationMs(), true, false);
             if (this.loadedTrackPath !== useAudioStore.getState().trackPath) return;
             useAudioStore.setState({ isLoading: false });
         });
 
         this.audio.addEventListener('waiting', () => {
+            playbackReporter.progress(this.positionMs(), this.durationMs(), false, true);
             if (this.loadedTrackPath !== useAudioStore.getState().trackPath) return;
             useAudioStore.setState({ isLoading: true });
         });
 
         this.audio.addEventListener('pause', () => {
+            playbackReporter.pause(this.positionMs(), this.durationMs());
             useAudioStore.setState({ isPlaying: false, isLoading: false });
             if ('mediaSession' in navigator) {
                 navigator.mediaSession.playbackState = 'paused';
@@ -230,11 +253,13 @@ class AudioPlayerImpl implements AudioPlayer {
 
         this.audio.addEventListener('error', (e) => {
             if (this.loadedTrackPath !== useAudioStore.getState().trackPath) return;
+            playbackReporter.finish(PlaybackEndReason.PLAYBACK_END_REASON_ERROR);
             console.error(`Error during playing!!!!!!`, e);
             useAudioStore.setState({ isPlaying: false, isLoading: false });
         });
 
         this.audio.addEventListener('ended', () => {
+            playbackReporter.finish(PlaybackEndReason.PLAYBACK_END_REASON_COMPLETED);
             if (this.advancedForTrack === this.loadedTrackPath) return;
             this.playNext();
         });
@@ -334,6 +359,38 @@ class AudioPlayerImpl implements AudioPlayer {
             .catch((r) => console.error(`Error during playing!!!!!!`, r));
     }
 
+    private playbackTrack(): PlaybackTrackMetadata | null {
+        const { queue, queueIndex, queueSourceId, queueSourceType } = useAudioStore.getState();
+        const track = queue[queueIndex];
+        if (!track || track.filePath !== this.loadedTrackPath) return null;
+
+        const likedPlaylistId = useUser.getState().userData?.likedPlaylistId;
+        const sourceType =
+            queueSourceType === PlaybackSourceType.PLAYBACK_SOURCE_TYPE_PLAYLIST && queueSourceId === likedPlaylistId
+                ? PlaybackSourceType.PLAYBACK_SOURCE_TYPE_FAVORITES
+                : (queueSourceType ?? PlaybackSourceType.PLAYBACK_SOURCE_TYPE_PLAYLIST);
+        const artistUuids = track.info.artists.map((artist) => artist.uuid).filter((uuid): uuid is string => !!uuid);
+        return {
+            filePath: track.filePath,
+            songId: track.songId,
+            fileId: track.fileId,
+            title: track.info.title,
+            artistNames: track.info.artist,
+            artistUuids,
+            sourceType,
+            sourceId: queueSourceId ?? track.filePath,
+        };
+    }
+
+    private positionMs(): number {
+        return Math.max(0, Math.round(this.audio.currentTime * 1000));
+    }
+
+    private durationMs(): number {
+        if (!this.audio.duration || !isFinite(this.audio.duration)) return 0;
+        return Math.max(0, Math.round(this.audio.duration * 1000));
+    }
+
     togglePlay(): boolean {
         const { trackPath, isPlaying, isLoading } = useAudioStore.getState();
         if (trackPath == null) return false;
@@ -393,7 +450,7 @@ class AudioPlayerImpl implements AudioPlayer {
         if (!queue[queueIndex + 1]) return;
 
         this.advancedForTrack = this.loadedTrackPath;
-        this.playNext();
+        this.playNext(PlaybackEndReason.PLAYBACK_END_REASON_COMPLETED);
     }
 
     private maybePreloadNextTrack(progress: number): void {
@@ -436,7 +493,13 @@ class AudioPlayerImpl implements AudioPlayer {
     // page can leave an awaited Cache Storage lookup pending indefinitely until it's foregrounded
     // again. Any cache blob usable for this track must already be resolved via
     // prefetchNextTrackBlob() beforehand - this method never awaits one.
-    private loadTrackImmediate(trackPath: string): void {
+    private loadTrackImmediate(
+        trackPath: string,
+        endReason = PlaybackEndReason.PLAYBACK_END_REASON_TRACK_CHANGED,
+    ): void {
+        if (this.loadedTrackPath !== null && this.loadedTrackPath !== trackPath) {
+            playbackReporter.finish(endReason);
+        }
         const trackUrl = getTrackUrl(trackPath);
 
         this.revokeCurrentObjectUrl();
@@ -481,13 +544,16 @@ class AudioPlayerImpl implements AudioPlayer {
         const cacheSongs = useAudioSettings.getState().cacheSongs;
         if (!cacheSongs) return;
 
-        const { songTitle, songArtist } = useAudioStore.getState();
+        const { songTitle, songArtist, queue, queueIndex } = useAudioStore.getState();
+        const currentTrack = queue[queueIndex];
         cacheAudio(trackUrl).then((cached) => {
             if (!cached) return;
             useAudioCacheStore.getState().addCachedUrl(trackUrl, {
                 title: songTitle || 'Track',
                 artist: songArtist || 'Unknown',
                 filePath: trackPath,
+                songId: currentTrack?.songId,
+                fileId: currentTrack?.fileId,
             });
         });
     }
@@ -498,6 +564,7 @@ class AudioPlayerImpl implements AudioPlayer {
     }
 
     unload(): void {
+        playbackReporter.finish(PlaybackEndReason.PLAYBACK_END_REASON_APP_CLOSED);
         this.revokeCurrentObjectUrl();
         if (this.preloadedNextBlobUrl) {
             URL.revokeObjectURL(this.preloadedNextBlobUrl);
@@ -539,7 +606,7 @@ class AudioPlayerImpl implements AudioPlayer {
         }
     }
 
-    private playQueueIndex(index: number): void {
+    private playQueueIndex(index: number, endReason = PlaybackEndReason.PLAYBACK_END_REASON_TRACK_CHANGED): void {
         const { queue } = useAudioStore.getState();
         const target = queue[index];
         if (!target) return;
@@ -547,13 +614,13 @@ class AudioPlayerImpl implements AudioPlayer {
         useAudioStore.setState({ queueIndex: index });
         this.setSongInfo(target.info.title, target.info.artist, target.info.cover, target.info.artists);
         this.pendingRestoreProgress = null;
-        this.loadTrackImmediate(target.filePath);
+        this.loadTrackImmediate(target.filePath, endReason);
         this.startPlay();
     }
 
-    playNext(): void {
+    playNext(endReason = PlaybackEndReason.PLAYBACK_END_REASON_TRACK_CHANGED): void {
         const { queueIndex } = useAudioStore.getState();
-        this.playQueueIndex(queueIndex + 1);
+        this.playQueueIndex(queueIndex + 1, endReason);
     }
 
     playPrev(): void {
@@ -561,8 +628,18 @@ class AudioPlayerImpl implements AudioPlayer {
         this.playQueueIndex(queueIndex - 1);
     }
 
-    setQueue(tracks: QueueTrack[], startIndex: number, sourceId: string): void {
-        useAudioStore.setState({ queue: tracks, queueIndex: startIndex, queueSourceId: sourceId });
+    setQueue(
+        tracks: QueueTrack[],
+        startIndex: number,
+        sourceId: string,
+        sourceType = PlaybackSourceType.PLAYBACK_SOURCE_TYPE_PLAYLIST,
+    ): void {
+        useAudioStore.setState({
+            queue: tracks,
+            queueIndex: startIndex,
+            queueSourceId: sourceId,
+            queueSourceType: sourceType,
+        });
     }
 
     setShuffleHash(hash: number | null): void {

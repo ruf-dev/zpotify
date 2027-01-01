@@ -4,6 +4,7 @@ import cls from '@/pages/downloads/DownloadsPage.module.css';
 import DownloadedSongRow from '@/pages/downloads/components/DownloadedSongRow/DownloadedSongRow.tsx';
 import { type CachedSongEntry, useAudioCacheStore, useCachedSongs } from '@/shared/model/audioCacheStore.ts';
 import useAudioPlayer, { type QueueTrack } from '@/widgets/MusicPlayer/usePlayer.ts';
+import { PlaybackSourceType } from '@/processes/playbackEvents.ts';
 import { useDialog } from '@/app/hooks/Dialog.tsx';
 import { useToaster } from '@/shared/lib/toaster/ToasterZ.ts';
 
@@ -12,6 +13,8 @@ const QUEUE_SOURCE_ID = 'downloads';
 function toQueueTrack(song: CachedSongEntry): QueueTrack {
     return {
         filePath: song.filePath,
+        songId: song.songId,
+        fileId: song.fileId,
         info: { title: song.title, artist: song.artist, artists: [], cover: null },
     };
 }
@@ -30,7 +33,7 @@ export default function DownloadsPage() {
 
         const queueTracks = cachedSongs.map(toQueueTrack);
         const target = queueTracks[idx];
-        audioPlayer.setQueue(queueTracks, idx, QUEUE_SOURCE_ID);
+        audioPlayer.setQueue(queueTracks, idx, QUEUE_SOURCE_ID, PlaybackSourceType.PLAYBACK_SOURCE_TYPE_DOWNLOADS);
         audioPlayer.setSongInfo(target.info.title, target.info.artist, target.info.cover, target.info.artists);
         audioPlayer.play(target.filePath);
     }

@@ -4,6 +4,7 @@ import type { SongBase } from '@/app/api/zpotify';
 import CardRow from '@/components/CardRow/CardRow.tsx';
 import TrackRow from '@/widgets/PlaylistScreen/components/TrackRow/TrackRow.tsx';
 import useAudioPlayer from '@/widgets/MusicPlayer/usePlayer.ts';
+import { PlaybackSourceType } from '@/processes/playbackEvents.ts';
 import { toQueueTracks } from '@/widgets/MusicPlayer/toQueueTracks.ts';
 import { useLikedSongs } from '@/entities/song/useLikedSongs.ts';
 import useUser from '@/entities/user/useUser.ts';
@@ -36,7 +37,7 @@ export default function ArtistSongsRow({ title, songs, queueSourceId }: ArtistSo
         const queueTracks = toQueueTracks(songs, undefined);
         const idx = queueTracks.findIndex((t) => t.filePath === audioPlayer.trackPath);
         if (idx === -1) return;
-        audioPlayer.setQueue(queueTracks, idx, queueSourceId);
+        audioPlayer.setQueue(queueTracks, idx, queueSourceId, PlaybackSourceType.PLAYBACK_SOURCE_TYPE_ARTIST);
     }, [audioPlayer.trackPath, audioPlayer.queueSourceId, songs]);
 
     function playSongAtIndex(idx: number) {
@@ -52,7 +53,7 @@ export default function ArtistSongsRow({ title, songs, queueSourceId }: ArtistSo
         const queueIdx = queueTracks.findIndex((t) => t.filePath === song.filePath);
         const target = queueTracks[queueIdx];
         if (!target) return;
-        audioPlayer.setQueue(queueTracks, queueIdx, queueSourceId);
+        audioPlayer.setQueue(queueTracks, queueIdx, queueSourceId, PlaybackSourceType.PLAYBACK_SOURCE_TYPE_ARTIST);
         audioPlayer.setSongInfo(target.info.title, target.info.artist, target.info.cover, target.info.artists);
         audioPlayer.play(target.filePath);
     }

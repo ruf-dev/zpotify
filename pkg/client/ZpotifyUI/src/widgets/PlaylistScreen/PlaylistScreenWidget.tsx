@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import cn from 'classnames';
 
 import type { Playlist, SongBase } from '@/app/api/zpotify';
+import { PlaybackSourceType } from '@/processes/playbackEvents.ts';
 import type { ArtistItem } from '@/widgets/ArtistField/ArtistChipsField';
 import { Path } from '@/app/routing/paths.ts';
 import useAudioPlayer from '@/widgets/MusicPlayer/usePlayer.ts';
@@ -109,6 +110,10 @@ export default function PlaylistScreenWidget({
 
     const coverUrl = buildCoverUrl(playlist?.coverFilePath);
     const queueSourceId = playlist?.uuid;
+    const queueSourceType =
+        playlist && isAlbum(playlist)
+            ? PlaybackSourceType.PLAYBACK_SOURCE_TYPE_ALBUM
+            : PlaybackSourceType.PLAYBACK_SOURCE_TYPE_PLAYLIST;
 
     const isCurrentTrackInPlaylist = orderedSongs.some((s) => s.filePath === audioPlayer.trackPath);
     const isPlaylistPlaying = isCurrentTrackInPlaylist && audioPlayer.isPlaying;
@@ -118,7 +123,7 @@ export default function PlaylistScreenWidget({
         const queueTracks = toQueueTracks(orderedSongs, coverUrl);
         const first = queueTracks[0];
         if (!first) return;
-        audioPlayer.setQueue(queueTracks, 0, queueSourceId);
+        audioPlayer.setQueue(queueTracks, 0, queueSourceId, queueSourceType);
         audioPlayer.setSongInfo(first.info.title, first.info.artist, first.info.cover, first.info.artists);
         audioPlayer.play(first.filePath);
     }
@@ -141,7 +146,7 @@ export default function PlaylistScreenWidget({
         const idx = queueTracks.findIndex((t) => t.filePath === song.filePath);
         const target = queueTracks[idx];
         if (!target) return;
-        audioPlayer.setQueue(queueTracks, idx, queueSourceId);
+        audioPlayer.setQueue(queueTracks, idx, queueSourceId, queueSourceType);
         audioPlayer.setSongInfo(target.info.title, target.info.artist, target.info.cover, target.info.artists);
         audioPlayer.play(target.filePath);
     }
@@ -151,7 +156,7 @@ export default function PlaylistScreenWidget({
         const queueTracks = toQueueTracks(orderedSongs, coverUrl);
         const idx = queueTracks.findIndex((t) => t.filePath === audioPlayer.trackPath);
         if (idx === -1) return;
-        audioPlayer.setQueue(queueTracks, idx, queueSourceId);
+        audioPlayer.setQueue(queueTracks, idx, queueSourceId, queueSourceType);
     }, [orderedSongs, audioPlayer.trackPath, audioPlayer.queueSourceId]);
 
     const totalDuration = computeTotalDuration(songs);

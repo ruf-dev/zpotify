@@ -55,6 +55,10 @@ func Swagger() (p string, handler http.HandlerFunc) {
 			URL:  path.Join(swaggerPath, "zpotify_service_notification.swagger.json"),
 		},
 		{
+			Name: "ZpotifyServicePlayback",
+			URL:  path.Join(swaggerPath, "zpotify_service_playback.swagger.json"),
+		},
+		{
 			Name: "ZpotifyServicePlaylist",
 			URL:  path.Join(swaggerPath, "zpotify_service_playlist.swagger.json"),
 		},

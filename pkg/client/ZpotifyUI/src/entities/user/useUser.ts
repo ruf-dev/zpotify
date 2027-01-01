@@ -7,6 +7,8 @@ import { UserInfo } from '@/shared/model/User.ts';
 import { Errors, ServiceError, WithTitle } from '@/shared/api/Errors.ts';
 import { catchServiceError } from '@/shared/lib/toaster/ToasterZ.ts';
 import { userService } from '@/shared/api/User.ts';
+import { playbackReporter } from '@/shared/lib/playback/PlaybackReporter.ts';
+import { PlaybackEndReason } from '@/processes/playbackEvents.ts';
 
 export type AuthStatus = 'checking' | 'authenticated' | 'unauthenticated';
 
@@ -25,8 +27,10 @@ export interface User {
 const useUser = create<User>((set, get) => {
     const auth = new AuthMiddleware();
     setAuthMiddleware(auth);
+    playbackReporter.configure(() => get().userData?.username ?? null);
     setOnSessionInvalidated(() => {
         if (get().authStatus === 'unauthenticated') return;
+        playbackReporter.finish(PlaybackEndReason.PLAYBACK_END_REASON_SESSION_EXPIRED);
         get().logout();
         catchServiceError(new ServiceError(WithTitle('Session expired. Please log in again.')));
     });
@@ -41,6 +45,7 @@ const useUser = create<User>((set, get) => {
             try {
                 const userData = await userService.GetMe();
                 set({ userData, authStatus: 'authenticated' });
+                playbackReporter.resume();
             } catch (err: unknown) {
                 if (err instanceof ServiceError && err.code === Errors.UNAVAILABLE) {
                     set({ earlyAccessDenied: true, authStatus: 'authenticated' });
@@ -58,11 +63,16 @@ const useUser = create<User>((set, get) => {
         },
 
         logout: () => {
+            playbackReporter.finish(PlaybackEndReason.PLAYBACK_END_REASON_LOGOUT);
+            void playbackReporter.flush().finally(() => playbackReporter.reset());
             auth.logout();
             set({ userData: undefined, earlyAccessDenied: false, authStatus: 'unauthenticated' });
         },
 
-        setUserData: (user: UserInfo) => set({ userData: user }),
+        setUserData: (user: UserInfo) => {
+            set({ userData: user });
+            playbackReporter.resume();
+        },
     };
 });
 

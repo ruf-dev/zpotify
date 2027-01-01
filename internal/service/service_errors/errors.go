@@ -12,6 +12,8 @@ var (
 	ErrUnauthenticated = rerrors.New("unauthenticated", codes.Unauthenticated)
 	ErrUnauthorized    = rerrors.New("unauthorized", codes.PermissionDenied)
 
+	ErrPlaybackSinkRejected = rerrors.New("clickhouse permanently rejected playback batch")
+
 	ErrFileNotVerified = rerrors.New("file not verified", codes.FailedPrecondition, rerrors.WithHttpStatus(http.StatusBadRequest))
 
 	ErrPendingTrackLimitReached = rerrors.New("pending track limit reached", codes.ResourceExhausted, rerrors.WithHttpStatus(http.StatusTooManyRequests))

@@ -12,6 +12,18 @@ services:
     volumes:
       - ./data/pg:/var/lib/postgresql
 
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.12
+    container_name: zpotify_clickhouse
+    environment:
+      CLICKHOUSE_DB: zpotify_analytics
+      CLICKHOUSE_SKIP_USER_SETUP: 1
+    ports:
+      - '18123:8123'
+    volumes:
+      - ./data/clickhouse:/var/lib/clickhouse
+      - ./analytics/clickhouse:/docker-entrypoint-initdb.d:ro
+
   nginx:
     image: nginx:1.31.2
     container_name: zpotify_webserver

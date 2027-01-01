@@ -48,6 +48,7 @@ function toFeedSongItem(s: WireSongBase): FeedSongItem {
         coverUrl: buildCoverUrl(s.coverFilePath),
         durationSec: s.durationSec ?? 0,
         filePath: s.filePath,
+        fileId: s.fileId,
     };
 }
 

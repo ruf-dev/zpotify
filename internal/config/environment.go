@@ -4,6 +4,12 @@ package config
 
 // EnvironmentConfig holds parsed configuration values for this section.
 type EnvironmentConfig struct {
+	ClickhouseDatabase            string
+	ClickhousePassword            string
+	ClickhouseTable               string
+	ClickhouseTimeoutSeconds      int
+	ClickhouseURL                 string
+	ClickhouseUser                string
 	CorsAllowedOrigins            string
 	DebugAuth                     bool
 	DevMode                       bool

@@ -115,6 +115,7 @@ export default function TrackRow({
                             .join(', ') || 'Unknown',
                     filePath: song.filePath,
                     songId: song.id,
+                    fileId: song.fileId,
                     playlistName,
                     playlistUuid,
                     isAlbum: playlistIsAlbum,
