@@ -7,6 +7,7 @@ export enum Path {
     ArtistPage = '/artist/:id',
     EarlyAccessPage = '/early_access',
     DownloadsPage = '/downloads',
+    HistoryPage = '/history',
     StoragesPage = '/storages',
 }
 

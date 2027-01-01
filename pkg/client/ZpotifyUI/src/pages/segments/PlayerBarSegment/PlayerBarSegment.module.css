@@ -282,6 +282,12 @@
     gap: var(--space-sm);
 }
 
+.DevicesSlotWrapper {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+}
+
 .BarsContainer {
     display: flex;
     align-items: flex-end;

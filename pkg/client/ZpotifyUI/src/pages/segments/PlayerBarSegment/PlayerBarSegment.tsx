@@ -7,6 +7,7 @@ import useAudioPlayer from '@/widgets/MusicPlayer/usePlayer';
 import { formatDuration } from '@/shared/lib/time.ts';
 import cls from '@/pages/segments/PlayerBarSegment/PlayerBarSegment.module.css';
 import VolumeControl from '@/pages/segments/PlayerBarSegment/components/VolumeControl/VolumeControl';
+import DevicesButton from '@/pages/segments/PlayerBarSegment/components/DevicesButton/DevicesButton.tsx';
 import { useIsSongCached } from '@/shared/model/audioCacheStore.ts';
 import { useMobilePlayerUI } from '@/shared/model/mobilePlayerUIStore.ts';
 import CachedIndicator from '@/shared/ui/CachedIndicator.tsx';
@@ -227,6 +228,10 @@ export default function PlayerBarSegment() {
                     </div>
                 )}
                 <VolumeControl audioPlayer={audioPlayer} />
+            </div>
+
+            <div className={cls.DevicesSlotWrapper}>
+                <DevicesButton />
             </div>
         </div>
     );

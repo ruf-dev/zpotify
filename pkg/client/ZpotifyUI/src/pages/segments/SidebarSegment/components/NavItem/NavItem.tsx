@@ -1,5 +1,6 @@
 import cn from 'classnames';
 
+import { HistoryIcon } from '@/assets/icons/HistoryIcon';
 import { HomeIcon } from '@/assets/icons/HomeIcon';
 import { NavSearchIcon } from '@/assets/icons/NavSearchIcon';
 import { UploadsIcon } from '@/assets/icons/UploadsIcon';
@@ -8,6 +9,7 @@ import { StorageIcon } from '@/assets/icons/StorageIcon';
 import cls from '@/pages/segments/SidebarSegment/components/NavItem/NavItem.module.css';
 
 function getNavIcon(id: string) {
+    if (id === 'history') return <HistoryIcon />;
     if (id === 'home') return <HomeIcon />;
     if (id === 'search') return <NavSearchIcon />;
     if (id === 'downloads') return <DownloadIcon />;

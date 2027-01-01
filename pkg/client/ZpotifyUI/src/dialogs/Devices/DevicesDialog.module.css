@@ -1,0 +1,131 @@
+.DevicesDialogContainer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    width: 34rem;
+    max-width: 100%;
+    max-height: var(--dialog-max-height-desktop);
+    padding: var(--space-xl);
+    background: var(--color-bg-secondary);
+    border: 0.0625rem solid var(--color-border-light);
+    border-radius: var(--border-radius-md);
+    box-shadow: 0 1.5rem 4rem var(--color-shadow-deep);
+    overflow: hidden;
+}
+
+.HeaderRow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.Title {
+    font-size: var(--font-size-4xl);
+    color: var(--color-fg-primary);
+}
+
+.ConnectionStatus {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-left: var(--space-sm);
+}
+
+.StatusDot {
+    width: var(--status-dot-sm);
+    height: var(--status-dot-sm);
+    border-radius: var(--border-radius-circle);
+    background: var(--color-fg-tertiary);
+}
+
+.StatusDotOnline {
+    background: var(--color-success);
+}
+
+.ConnectionText {
+    color: var(--color-fg-tertiary);
+    font-size: var(--font-size-md);
+}
+
+.CloseButton {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--icon-circle-sm);
+    height: var(--icon-circle-sm);
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--color-fg-tertiary);
+    cursor: pointer;
+    transition: color var(--ease-quick);
+
+    &:hover {
+        color: var(--color-fg-primary);
+    }
+}
+
+.ErrorBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    border-radius: var(--border-radius-sm);
+    border: 0.0625rem solid var(--color-error);
+    background: var(--color-bg-accent);
+}
+
+.ErrorText {
+    color: var(--color-fg-primary);
+    font-size: var(--font-size-base);
+}
+
+.DismissButton {
+    color: var(--color-fg-accent);
+    font-size: var(--font-size-md);
+    cursor: pointer;
+    padding: var(--space-xs) var(--space-sm);
+
+    &:hover {
+        color: var(--color-fg-primary);
+    }
+}
+
+.ListWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    max-height: 32rem;
+    overflow-y: auto;
+    padding-right: var(--space-xs);
+}
+
+.EmptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-2xl) var(--space-lg);
+    text-align: center;
+}
+
+.EmptyTitle {
+    margin: 0;
+    color: var(--color-fg-primary);
+    font-size: var(--font-size-2xl);
+}
+
+.EmptyHint {
+    margin: 0;
+    color: var(--color-fg-secondary);
+    font-size: var(--font-size-base);
+}
+
+@media (orientation: portrait) {
+    .DevicesDialogContainer {
+        width: var(--dialog-max-width-mobile);
+        max-height: var(--dialog-max-height-mobile);
+    }
+}

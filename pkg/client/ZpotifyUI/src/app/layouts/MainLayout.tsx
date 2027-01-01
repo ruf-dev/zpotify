@@ -17,6 +17,7 @@ import SidebarSegment from '@/pages/segments/SidebarSegment/SidebarSegment.tsx';
 import PlayerBarSegment from '@/pages/segments/PlayerBarSegment/PlayerBarSegment.tsx';
 import MobileNavSegment from '@/pages/segments/MobileNavSegment/MobileNavSegment.tsx';
 import MobilePlayerSegment from '@/pages/segments/MobilePlayerSegment/MobilePlayerSegment.tsx';
+import { useCrossPlayBridgeController } from '@/widgets/MusicPlayer/crossPlay/useCrossPlayBridgeController.ts';
 
 export default function MainLayout() {
     const authStatus = useUser((state) => state.authStatus);
@@ -32,6 +33,7 @@ export default function MainLayout() {
     }
 
     useClipboardMagnetDetector(handleMagnetDetected);
+    useCrossPlayBridgeController();
 
     const audioPlayer = useAudioPlayer();
     const effectiveShowPlayerBar = showPlayerBar && audioPlayer.trackPath !== null;

@@ -1,0 +1,112 @@
+.DeviceRowContainer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    border: 0.0625rem solid var(--color-border-light);
+    border-radius: var(--border-radius-sm);
+    background: var(--color-bg-accent);
+}
+
+.HeaderRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.ClientBadge {
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--border-radius-pill);
+    background: var(--color-bg-secondary);
+    color: var(--color-fg-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.DeviceName {
+    color: var(--color-fg-primary);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 14rem;
+}
+
+.LocalBadge {
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--border-radius-pill);
+    border: 0.0625rem solid var(--color-fg-accent);
+    color: var(--color-fg-accent);
+    font-size: var(--font-size-sm);
+}
+
+.StateLabel {
+    margin-left: auto;
+    color: var(--color-fg-tertiary);
+    font-size: var(--font-size-md);
+}
+
+.StateLabelOnline {
+    color: var(--color-success);
+}
+
+.TrackTitle {
+    color: var(--color-fg-primary);
+    font-size: var(--font-size-base);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.TrackTitlePaused {
+    color: var(--color-fg-secondary);
+}
+
+.ControlsRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.ControlIcon {
+    width: var(--player-bar-icon-size);
+    height: var(--player-bar-icon-size);
+}
+
+.SeekSlider {
+    flex: 1 1 6rem;
+    min-width: 5rem;
+    accent-color: var(--color-fg-accent);
+    cursor: pointer;
+}
+
+.PositionLabel {
+    color: var(--color-fg-tertiary);
+    font-size: var(--font-size-md);
+    font-variant-numeric: tabular-nums;
+    min-width: 2rem;
+}
+
+.PlayHereButton {
+    margin-left: auto;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--border-radius-sm);
+    border: 0.0625rem solid var(--color-fg-accent);
+    color: var(--color-fg-accent);
+    font-size: var(--font-size-md);
+    cursor: pointer;
+    transition: background-color var(--ease-quick), color var(--ease-quick);
+
+    &:hover:not(:disabled) {
+        background: var(--color-bg-hover-mid);
+        color: var(--color-fg-primary);
+    }
+
+    &:disabled {
+        border-color: var(--color-border);
+        color: var(--color-fg-disabled);
+        cursor: not-allowed;
+    }
+}

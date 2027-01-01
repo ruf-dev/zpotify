@@ -1,0 +1,24 @@
+.DevicesButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: var(--border-radius-sm);
+    color: var(--color-fg-secondary);
+    cursor: pointer;
+    transition: color var(--ease-quick), background-color var(--ease-quick);
+
+    &:hover {
+        color: var(--color-fg-primary);
+        background: var(--color-bg-hover);
+    }
+}
+
+.DevicesIcon {
+    width: var(--player-bar-icon-size);
+    height: var(--player-bar-icon-size);
+}

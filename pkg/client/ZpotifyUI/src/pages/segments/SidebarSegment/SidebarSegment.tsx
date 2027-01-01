@@ -16,11 +16,12 @@ import { useBackGuard } from '@/shared/lib/useBackGuard';
 import { useIsMobile } from '@/shared/lib/useIsMobile.ts';
 import useUser from '@/entities/user/useUser.ts';
 
-type navIdentity = 'home' | 'search' | 'downloads' | 'my_uploads' | 'storages';
+type navIdentity = 'home' | 'search' | 'downloads' | 'history' | 'my_uploads' | 'storages';
 
 const NAV_ITEMS = [
     { id: 'home', label: 'Home', active: true, hideOnDesktop: true },
     { id: 'search', label: 'Search', active: false, hideOnDesktop: true },
+    { id: 'history', label: 'History', active: false },
     { id: 'downloads', label: 'Downloads', active: false },
     { id: 'my_uploads', label: 'My Uploads', active: false, disabled: true },
     { id: 'storages', label: 'Storages', active: false },
@@ -48,6 +49,9 @@ export default function SidebarSegment() {
                     break;
                 case 'search':
                     navigate(Path.SearchPage);
+                    break;
+                case 'history':
+                    navigate(Path.HistoryPage);
                     break;
                 case 'downloads':
                     navigate(Path.DownloadsPage);
