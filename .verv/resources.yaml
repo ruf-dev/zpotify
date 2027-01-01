@@ -16,3 +16,12 @@
     - media-server.conf:/etc/nginx/nginx.conf:ro
   volumes:
     - {name: storage, path: /data}
+
+- name: redis
+  type: redis
+  box: small
+  binds_to: data_sources.redis
+
+- name: clickhouse
+  type: clickhouse
+  box: small
