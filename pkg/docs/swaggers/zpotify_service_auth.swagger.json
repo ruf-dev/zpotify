@@ -248,7 +248,10 @@
       "enum": [
         "AuthMethod_NotSpecified",
         "AuthMethod_Offline",
-        "AuthMethod_Telegram"
+        "AuthMethod_Telegram",
+        "AuthMethod_Email",
+        "AuthMethod_Google",
+        "AuthMethod_Apple"
       ],
       "default": "AuthMethod_NotSpecified"
     },

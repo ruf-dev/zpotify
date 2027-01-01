@@ -26,4 +26,7 @@ enum AuthMethods {
   AuthMethod_NotSpecified = 0;
   AuthMethod_Offline = 1;
   AuthMethod_Telegram = 2;
+  AuthMethod_Email = 3;
+  AuthMethod_Google = 4;
+  AuthMethod_Apple = 5;
 }
