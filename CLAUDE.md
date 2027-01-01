@@ -4,8 +4,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**zpotify** is a Spotify-like music streaming service with a Go backend and React/TypeScript frontend. The backend
+**zpotify** is a Spotify-like music streaming service with a Go backend, React/TypeScript web frontend, and native Kotlin/Compose Android client. The backend
 exposes both gRPC and REST (via grpc-gateway) APIs, backed by PostgreSQL, with Telegram bot integration.
+
+Android source is `pkg/client/ZpotifyAndroid/`; see its `AGENTS.md` and README for module rules and commands. Shared web/Android
+brand tokens live in `pkg/client/design-tokens/`.
+
+## Product decisions
+
+The product-decision index is `docs/product_decisions/index.md`. Read every relevant topic before planning or changing
+user-visible behavior. Android and cross-client mobile decisions are in `docs/product_decisions/mobile.md`.
+
+## MVP workflow
+
+- Migrate one user-visible screen at a time: Home first, then Player. Finish and verify each screen before starting the next.
+- Use the dedicated Grep and Glob tools for source navigation.
+- Keep MVP process lightweight: do not create or update Trello cards unless the user explicitly asks.
+- Do not hand off intermediate UI for review. Follow the Android visual-parity checklist in `pkg/client/ZpotifyAndroid/AGENTS.md` and hand off only when screenshots, videos, and device checks are ready.
 
 ## Commit Message Convention
 
@@ -25,21 +40,6 @@ Examples:
 This is enforced automatically by a `PreToolUse` hook in `.claude/settings.json` (`.claude/hooks/validate-commit-msg.py`),
 which blocks non-conforming `git commit` calls. Since `.claude/settings.json` is committed to the repo, no per-clone
 activation step is needed.
-
-## graphify
-
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
-
-Rules:
-
-- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use
-  `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a
-  scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough
-  context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-
 
 ## Common Commands
 
