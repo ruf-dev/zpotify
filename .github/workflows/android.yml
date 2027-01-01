@@ -52,6 +52,20 @@ jobs:
           else
             sdkmanager "platforms;android-36" "build-tools;36.0.0"
           fi
+      - name: Fetch locked proto includes
+        run: |
+          NPM_VERSION=v0.0.17
+          NPM_DIR="proto_modules/mod/go.redsock.ru/protoc-gen-npm/$NPM_VERSION"
+          mkdir -p "$NPM_DIR"
+          curl -fsSL "https://proxy.golang.org/go.redsock.ru/protoc-gen-npm/@v/$NPM_VERSION.zip" -o /tmp/protoc-gen-npm.zip
+          mkdir -p /tmp/protoc-gen-npm-extract
+          unzip -q -o /tmp/protoc-gen-npm.zip -d /tmp/protoc-gen-npm-extract
+          cp -R "/tmp/protoc-gen-npm-extract/go.redsock.ru/protoc-gen-npm@$NPM_VERSION/." "$NPM_DIR/"
+          GOOGLEAPIS_SHA=d3e4b45d316b4fb8ad120d04882cd7b1065fc333
+          GOOGLE_DIR="proto_modules/mod/github.com/googleapis/googleapis/$GOOGLEAPIS_SHA"
+          mkdir -p "$GOOGLE_DIR"
+          curl -fsSL "https://codeload.github.com/googleapis/googleapis/tar.gz/$GOOGLEAPIS_SHA" -o /tmp/googleapis.tar.gz
+          tar -xz -f /tmp/googleapis.tar.gz --strip-components=1 -C "$GOOGLE_DIR"
       - name: Check shared design tokens
         run: npm run check --prefix pkg/client/design-tokens
       - name: Build environment variants
