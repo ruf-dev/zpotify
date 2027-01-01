@@ -7,6 +7,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import com.dropbox.differ.SimpleImageComparator
+import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -223,6 +225,18 @@ class AuthScreenshotTest {
 
     private fun capture(name: String) {
         composeRule.waitForIdle()
-        composeRule.onRoot().captureRoboImage("src/test/screenshots/$name.png")
+        composeRule.onRoot().captureRoboImage(
+            filePath = "src/test/screenshots/$name.png",
+            roborazziOptions = authGoldenRoborazziOptions,
+        )
     }
 }
+
+private val authGoldenRoborazziOptions =
+    RoborazziOptions(
+        compareOptions =
+            RoborazziOptions.CompareOptions(
+                changeThreshold = 0f,
+                imageComparator = SimpleImageComparator(maxDistance = 0.02f),
+            ),
+    )
