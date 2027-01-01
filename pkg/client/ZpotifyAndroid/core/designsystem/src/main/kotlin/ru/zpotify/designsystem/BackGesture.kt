@@ -54,10 +54,19 @@ val LocalSearchButtonBounds: ProvidableCompositionLocal<MutableState<Rect>> =
 val LocalSharedCoverEnabled: ProvidableCompositionLocal<State<Boolean>> =
     staticCompositionLocalOf { mutableStateOf(true) }
 
+val LocalIsBackPreview: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
+
+val LocalCoverCardFlightEnabled: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { true }
+
+object CollectionEntryRegistry {
+    val entered = mutableSetOf<String>()
+}
+
 object CoverFlightRegistry {
     val heroRestRect = mutableStateOf(Rect.Zero)
     val cardRects = mutableStateMapOf<String, Rect>()
     val cardArtUrls = mutableStateMapOf<String, String?>()
+    val artistAvatarUrls = mutableStateMapOf<String, String>()
 }
 
 class InteractiveBackController(

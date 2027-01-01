@@ -3,8 +3,8 @@ package ru.zpotify.feature.playlist
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.zpotify.core.data.FavoriteSong
+import ru.zpotify.designsystem.LocalIsBackPreview
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -29,10 +30,13 @@ fun PlaylistRoute(
     onArtist: (String) -> Unit = {},
     bottomAccessory: @Composable () -> Unit = {},
     viewModel: PlaylistViewModel = hiltViewModel(),
+    listState: LazyListState = rememberLazyListState(),
+    entryKey: String? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.metadata) {
-        if (state.metadata?.artists?.isNotEmpty() == true) {
+    val isPreview = LocalIsBackPreview.current
+    LaunchedEffect(state.metadata, isPreview) {
+        if (!isPreview && state.metadata?.artists?.isNotEmpty() == true) {
             onAlbumRoute(uuid, deepLinkTrackId)
         }
     }
@@ -85,6 +89,8 @@ fun PlaylistRoute(
         bottomAccessory = bottomAccessory,
         collectionUuid = uuid,
         onArtistClick = onArtist,
+        listState = listState,
+        entryKey = entryKey,
     )
 }
 
@@ -103,10 +109,13 @@ fun AlbumRoute(
     onArtist: (String) -> Unit = {},
     bottomAccessory: @Composable () -> Unit = {},
     viewModel: PlaylistViewModel = hiltViewModel(),
+    listState: LazyListState = rememberLazyListState(),
+    entryKey: String? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(state.metadata) {
-        if (state.metadata != null && state.metadata?.artists?.isEmpty() == true) {
+    val isPreview = LocalIsBackPreview.current
+    LaunchedEffect(state.metadata, isPreview) {
+        if (!isPreview && state.metadata != null && state.metadata?.artists?.isEmpty() == true) {
             onPlaylistRoute(uuid, deepLinkTrackId)
         }
     }
@@ -160,5 +169,7 @@ fun AlbumRoute(
         bottomAccessory = bottomAccessory,
         collectionUuid = uuid,
         onArtistClick = onArtist,
+        listState = listState,
+        entryKey = entryKey,
     )
 }

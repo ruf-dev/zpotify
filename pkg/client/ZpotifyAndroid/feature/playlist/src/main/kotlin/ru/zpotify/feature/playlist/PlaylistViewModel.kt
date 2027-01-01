@@ -12,9 +12,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ru.zpotify.core.data.ArtistMediaUpdate
+import ru.zpotify.core.data.ArtistPageData
+import ru.zpotify.core.data.ArtistRepository
 import ru.zpotify.core.data.DownloadRepository
+import ru.zpotify.core.data.FavoriteArtist
 import ru.zpotify.core.data.FavoriteSong
 import ru.zpotify.core.data.InMemoryServerConfigStore
 import ru.zpotify.core.data.PLAYLIST_PAGE_SIZE
@@ -28,6 +34,7 @@ import ru.zpotify.core.data.SearchRepository
 import ru.zpotify.core.data.SearchResults
 import ru.zpotify.core.data.ServerConfig
 import ru.zpotify.core.data.ServerConfigStore
+import ru.zpotify.designsystem.CoverFlightRegistry
 import javax.inject.Inject
 
 @HiltViewModel
@@ -44,8 +51,10 @@ class PlaylistViewModel
         private val editing: PlaylistEditingRepository = NoOpPlaylistEditingRepository,
         private val serverConfigStore: ServerConfigStore =
             InMemoryServerConfigStore(DefaultFallbackServer),
+        private val artistRepository: ArtistRepository = NoOpArtistRepository,
     ) : ViewModel() {
         private val routeUuid: String = requireNotNull(savedState[PLAYLIST_UUID_ARGUMENT])
+        private val avatarFetchRequested = mutableSetOf<String>()
         val deepLinkTrackId: Long? = savedState.get<Long>(TRACK_ID_ARGUMENT)?.takeIf { it >= 0 }
         private val mutableState = MutableStateFlow(PlaylistUiState())
         val state = mutableState.asStateFlow()
@@ -80,10 +89,49 @@ class PlaylistViewModel
                     }
                 }
             }
+            viewModelScope.launch {
+                state
+                    .map { current ->
+                        current.metadata
+                            ?.artists
+                            ?.take(2)
+                            .orEmpty()
+                    }.distinctUntilChanged()
+                    .collect { shown -> loadMissingArtistAvatars(shown) }
+            }
             retryMetadata()
             retrySongs()
             retryMembership()
             loadLibraryMembership()
+        }
+
+        private fun loadMissingArtistAvatars(shown: List<FavoriteArtist>) {
+            shown.forEach { artist ->
+                if (artist.uuid.isBlank() || artist.uuid in avatarFetchRequested) return@forEach
+                avatarFetchRequested += artist.uuid
+                viewModelScope.launch { resolveArtistAvatar(artist.uuid) }
+            }
+        }
+
+        @Suppress("TooGenericExceptionCaught")
+        private suspend fun resolveArtistAvatar(artistUuid: String) {
+            val path =
+                try {
+                    artistRepository
+                        .page(artistUuid)
+                        .artist.avatarPath
+                        ?.takeIf(String::isNotBlank)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
+            if (path != null) {
+                repository.artworkUrl(path)?.let { CoverFlightRegistry.artistAvatarUrls[artistUuid] = it }
+                mutableState.update { current ->
+                    current.copy(artistAvatarPaths = current.artistAvatarPaths + (artistUuid to path))
+                }
+            }
         }
 
         @Suppress("TooGenericExceptionCaught", "SwallowedException", "LongMethod")
@@ -850,6 +898,27 @@ class PlaylistViewModel
     }
 
 object NoOpPlaylistEditingRepository : PlaylistEditingRepository
+
+internal object NoOpArtistRepository : ArtistRepository {
+    override suspend fun page(uuid: String): ArtistPageData =
+        throw UnsupportedOperationException("No artist repository")
+
+    override suspend fun setLiked(
+        uuid: String,
+        liked: Boolean,
+    ) = Unit
+
+    override suspend fun updateArtist(
+        uuid: String,
+        name: String,
+        avatarFileId: Long?,
+        backgroundFileId: Long?,
+    ): ArtistMediaUpdate = throw UnsupportedOperationException("No artist repository")
+
+    override suspend fun listLikedArtists(limit: Int): List<FavoriteArtist> = emptyList()
+
+    override fun artworkUrl(path: String?): String? = path
+}
 
 internal object NoOpSearchRepository : SearchRepository {
     override suspend fun search(query: String) = SearchResults()

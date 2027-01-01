@@ -40,6 +40,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -62,7 +63,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -75,7 +79,9 @@ import ru.zpotify.core.data.PlaybackController
 import ru.zpotify.core.data.PlaybackUiState
 import ru.zpotify.designsystem.CoverFlightRegistry
 import ru.zpotify.designsystem.LocalBackGestureProgress
+import ru.zpotify.designsystem.LocalCoverCardFlightEnabled
 import ru.zpotify.designsystem.LocalInteractiveBackController
+import ru.zpotify.designsystem.LocalIsBackPreview
 import ru.zpotify.designsystem.LocalOpenCoverProgress
 import ru.zpotify.designsystem.LocalReducedMotion
 import ru.zpotify.designsystem.LocalSearchButtonBounds
@@ -142,6 +148,12 @@ fun AuthenticatedNavigation(
     val backController = rememberInteractiveBackController(scope)
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = currentBackStackEntry?.destination?.route
+    val activityLifecycleOwner = LocalLifecycleOwner.current
+    val previousRouteForFlight = navController.previousBackStackEntry?.destination?.route
+    val coverCardFlightAllowed =
+        previousRouteForFlight == AuthenticatedRoutes.HOME ||
+            previousRouteForFlight == AuthenticatedRoutes.MY_ALBUMS ||
+            previousRouteForFlight == AuthenticatedRoutes.MY_PLAYLISTS
     var handledRoute by remember { mutableStateOf(currentRoute) }
     if (handledRoute != currentRoute) {
         handledRoute = currentRoute
@@ -203,6 +215,7 @@ fun AuthenticatedNavigation(
             ),
         LocalBackGestureProgress provides backController.progress,
         LocalInteractiveBackController provides backController,
+        LocalCoverCardFlightEnabled provides coverCardFlightAllowed,
         LocalOpenCoverProgress provides backController.openProgress,
         LocalSearchButtonBounds provides backController.searchBounds,
         LocalSharedCoverEnabled provides backController.sharedCoverEnabled,
@@ -396,6 +409,107 @@ fun AuthenticatedNavigation(
                 }
             }
 
+            val collectionListStates = remember { mutableMapOf<String, LazyListState>() }
+            val openedCollectionEntries = remember { mutableSetOf<String>() }
+
+            var stableStackPrevEntry by remember { mutableStateOf<NavBackStackEntry?>(null) }
+            val stackPreviewIdle = backController.progress.value == 0f && !backController.isPreviewActive
+            if (!isHomeRoute && stackPreviewIdle) {
+                val prevNow = navController.previousBackStackEntry
+                if (stableStackPrevEntry?.id != prevNow?.id) stableStackPrevEntry = prevNow
+            }
+            stableStackPrevEntry
+                ?.takeIf { prevEntry ->
+                    !isHomeRoute &&
+                        collectionPreviewRoute == null &&
+                        prevEntry.id != currentBackStackEntry?.id &&
+                        prevEntry.destination.route != AuthenticatedRoutes.HOME
+                }?.let { prevEntry ->
+                    val zeroProgress = remember { mutableFloatStateOf(0f) }
+                    val fullOpen = remember { mutableFloatStateOf(1f) }
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .background(BrandColors.ColorBgBase)
+                                .testTag("stackPreviousPreview")
+                                .pointerInput(Unit) {
+                                    awaitEachGesture {
+                                        awaitFirstDown(pass = PointerEventPass.Initial).consume()
+                                    }
+                                },
+                    ) {
+                        CompositionLocalProvider(
+                            LocalIsBackPreview provides true,
+                            LocalBackGestureProgress provides zeroProgress,
+                            LocalOpenCoverProgress provides fullOpen,
+                            LocalViewModelStoreOwner provides prevEntry,
+                            LocalLifecycleOwner provides activityLifecycleOwner,
+                        ) {
+                            when (prevEntry.destination.route) {
+                                AuthenticatedRoutes.PLAYLIST -> {
+                                    val uuid = prevEntry.arguments?.getString(PLAYLIST_UUID_ARGUMENT).orEmpty()
+                                    if (uuid.isNotBlank()) {
+                                        val trackId = prevEntry.arguments?.getLong(TRACK_ID_ARGUMENT).toTrackId()
+                                        val previewListState =
+                                            collectionListStates.getOrPut(prevEntry.id) { LazyListState() }
+                                        PlaylistRoute(
+                                            uuid = uuid,
+                                            deepLinkTrackId = null,
+                                            onBack = {},
+                                            onHome = {},
+                                            onLogout = {},
+                                            loggingOut = false,
+                                            onAlbumRoute = { _, _ -> },
+                                            onSearch = {},
+                                            onDownloads = {},
+                                            onArtist = {},
+                                            bottomAccessory = miniPlayerSlot,
+                                            viewModel = playlistViewModelFactory(uuid, trackId),
+                                            listState = previewListState,
+                                            entryKey = prevEntry.id,
+                                        )
+                                    }
+                                }
+
+                                AuthenticatedRoutes.ALBUM -> {
+                                    val uuid = prevEntry.arguments?.getString(PLAYLIST_UUID_ARGUMENT).orEmpty()
+                                    if (uuid.isNotBlank()) {
+                                        val trackId = prevEntry.arguments?.getLong(TRACK_ID_ARGUMENT).toTrackId()
+                                        val previewListState =
+                                            collectionListStates.getOrPut(prevEntry.id) { LazyListState() }
+                                        AlbumRoute(
+                                            uuid = uuid,
+                                            deepLinkTrackId = null,
+                                            onBack = {},
+                                            onHome = {},
+                                            onLogout = {},
+                                            loggingOut = false,
+                                            onPlaylistRoute = { _, _ -> },
+                                            onSearch = {},
+                                            onDownloads = {},
+                                            onArtist = {},
+                                            bottomAccessory = miniPlayerSlot,
+                                            viewModel = playlistViewModelFactory(uuid, trackId),
+                                            listState = previewListState,
+                                            entryKey = prevEntry.id,
+                                        )
+                                    }
+                                }
+
+                                AuthenticatedRoutes.ARTIST -> {
+                                    ArtistRoute(
+                                        onBack = {},
+                                        onAlbum = {},
+                                        playbackController = playbackController,
+                                        bottomAccessory = miniPlayerSlot,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
             SharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
                 val genericBackLayer: @Composable (entryId: String, content: @Composable () -> Unit) -> Unit =
                     { entryId, content ->
@@ -437,9 +551,12 @@ fun AuthenticatedNavigation(
                         arguments = collectionArguments(),
                     ) { entry ->
                         val uuid = requireNotNull(entry.arguments?.getString(PLAYLIST_UUID_ARGUMENT))
-                        LaunchedEffect(uuid) { backController.startOpen() }
+                        LaunchedEffect(entry.id, uuid) {
+                            if (openedCollectionEntries.add(entry.id)) backController.startOpen()
+                        }
                         val trackId = entry.arguments?.getLong(TRACK_ID_ARGUMENT).toTrackId()
                         if (entry.id == currentBackStackEntry?.id) {
+                            val sharedListState = collectionListStates.getOrPut(entry.id) { LazyListState() }
                             PlaylistRoute(
                                 uuid = uuid,
                                 deepLinkTrackId = trackId,
@@ -463,6 +580,8 @@ fun AuthenticatedNavigation(
                                 onArtist = { navController.navigate(AuthenticatedRoutes.artist(it)) },
                                 bottomAccessory = miniPlayerSlot,
                                 viewModel = playlistViewModelFactory(uuid, trackId),
+                                listState = sharedListState,
+                                entryKey = entry.id,
                             )
                         }
                     }
@@ -472,8 +591,11 @@ fun AuthenticatedNavigation(
                     ) { entry ->
                         val uuid = requireNotNull(entry.arguments?.getString(PLAYLIST_UUID_ARGUMENT))
                         val trackId = entry.arguments?.getLong(TRACK_ID_ARGUMENT).toTrackId()
-                        LaunchedEffect(uuid) { backController.startOpen() }
+                        LaunchedEffect(entry.id, uuid) {
+                            if (openedCollectionEntries.add(entry.id)) backController.startOpen()
+                        }
                         if (entry.id == currentBackStackEntry?.id) {
+                            val sharedListState = collectionListStates.getOrPut(entry.id) { LazyListState() }
                             Box(
                                 modifier =
                                     Modifier
@@ -507,6 +629,8 @@ fun AuthenticatedNavigation(
                                     onArtist = { navController.navigate(AuthenticatedRoutes.artist(it)) },
                                     bottomAccessory = miniPlayerSlot,
                                     viewModel = playlistViewModelFactory(uuid, trackId),
+                                    listState = sharedListState,
+                                    entryKey = entry.id,
                                 )
                             }
                         }

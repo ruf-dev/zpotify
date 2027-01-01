@@ -78,6 +78,7 @@ data class PlaylistUiState(
     val artistSuggestionsLoading: Boolean = false,
     val feedbackMessageRes: Int? = null,
     val sendingTelegramIds: Set<Long> = emptySet(),
+    val artistAvatarPaths: Map<String, String> = emptyMap(),
 )
 
 internal val PlaylistUiState.isSaved: Boolean

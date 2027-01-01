@@ -17,6 +17,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import ru.zpotify.core.data.ArtistDetails
+import ru.zpotify.core.data.ArtistMediaUpdate
+import ru.zpotify.core.data.ArtistPageData
+import ru.zpotify.core.data.ArtistRepository
 import ru.zpotify.core.data.FavoriteArtist
 import ru.zpotify.core.data.FavoritePlaylist
 import ru.zpotify.core.data.FavoriteSong
@@ -526,6 +530,65 @@ class PlaylistViewModelTest {
         vm.setReorderEnabled(false)
         assertEquals(false, vm.state.value.reorderEnabled)
     }
+
+    @Test
+    fun artistAvatarsResolvedViaArtistPageForFirstTwoArtists() =
+        runTest {
+            val fake = Fake()
+            fake.playlist =
+                playlist("playlist").copy(
+                    artists =
+                        listOf(
+                            FavoriteArtist("a1", "Sabrina Carpenter"),
+                            FavoriteArtist("a2", "Second Artist"),
+                            FavoriteArtist("a3", "Third Artist"),
+                        ),
+                )
+            val requested = mutableListOf<String>()
+            val artists =
+                object : ArtistRepository {
+                    override suspend fun page(uuid: String): ArtistPageData {
+                        requested += uuid
+                        return ArtistPageData(
+                            artist =
+                                ArtistDetails(
+                                    uuid = uuid,
+                                    name = uuid,
+                                    liked = false,
+                                    avatarPath = "avatars/$uuid.jpg?v=1",
+                                    backgroundCoverPath = null,
+                                    canEdit = false,
+                                ),
+                            albums = emptyList(),
+                            singles = emptyList(),
+                            features = emptyList(),
+                        )
+                    }
+
+                    override suspend fun setLiked(
+                        uuid: String,
+                        liked: Boolean,
+                    ) = Unit
+
+                    override suspend fun updateArtist(
+                        uuid: String,
+                        name: String,
+                        avatarFileId: Long?,
+                        backgroundFileId: Long?,
+                    ): ArtistMediaUpdate = throw UnsupportedOperationException()
+
+                    override suspend fun listLikedArtists(limit: Int): List<FavoriteArtist> = emptyList()
+
+                    override fun artworkUrl(path: String?): String? = path
+                }
+            val savedState =
+                SavedStateHandle(mapOf(PLAYLIST_UUID_ARGUMENT to "playlist", TRACK_ID_ARGUMENT to 2L))
+            val vm = PlaylistViewModel(savedState, fake, PlaylistSessionState(), artistRepository = artists)
+            advanceUntilIdle()
+            assertEquals(setOf("a1", "a2"), vm.state.value.artistAvatarPaths.keys)
+            assertEquals("avatars/a1.jpg?v=1", vm.state.value.artistAvatarPaths["a1"])
+            assertEquals(setOf("a1", "a2"), requested.toSet())
+        }
 
     private fun viewModel(
         fake: Fake,

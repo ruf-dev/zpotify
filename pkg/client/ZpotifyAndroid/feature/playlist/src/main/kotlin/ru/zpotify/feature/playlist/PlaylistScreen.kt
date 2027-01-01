@@ -53,16 +53,20 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import ru.zpotify.core.data.FavoriteSong
+import ru.zpotify.designsystem.CollectionEntryRegistry
 import ru.zpotify.designsystem.LocalBackGestureProgress
 import ru.zpotify.designsystem.LocalInteractiveBackController
+import ru.zpotify.designsystem.LocalIsBackPreview
 import ru.zpotify.designsystem.LocalOpenCoverProgress
 import ru.zpotify.designsystem.LocalReducedMotion
 import ru.zpotify.designsystem.SessionBottomBar
 import ru.zpotify.designsystem.tokens.BrandColors
 import ru.zpotify.designsystem.tokens.BrandSpacing
 
-private class PhaseStateHolder {
-    val floatState = mutableFloatStateOf(0f)
+private class PhaseStateHolder(
+    initial: Float = 0f,
+) {
+    val floatState = mutableFloatStateOf(initial)
     private var settleJob: Job? = null
 
     fun dragBy(delta: Float) {
@@ -99,20 +103,30 @@ internal fun PlaylistScreen(
     isAlbum: Boolean = false,
     bottomAccessory: @Composable () -> Unit = {},
     onArtistClick: (String) -> Unit = {},
+    entryKey: String? = null,
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val phaseRange = with(density) { 170.dp.toPx() }
-    val phaseHolder = remember { PhaseStateHolder() }
+    val phaseHolder =
+        remember(collectionUuid) {
+            val scrolled = listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0
+            PhaseStateHolder(if (scrolled) 1f else 0f)
+        }
     val backController = LocalInteractiveBackController.current
     val closeProgress = LocalBackGestureProgress.current
-    DisposableEffect(listState, backController) {
-        backController?.canSwipeDownProvider =
-            {
-                listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 &&
-                    phaseHolder.floatState.floatValue == 0f
-            }
-        onDispose { backController?.canSwipeDownProvider = null }
+    val isPreviewRoute = LocalIsBackPreview.current
+    DisposableEffect(listState, backController, isPreviewRoute) {
+        if (!isPreviewRoute) {
+            backController?.canSwipeDownProvider =
+                {
+                    listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 &&
+                        phaseHolder.floatState.floatValue == 0f
+                }
+        }
+        onDispose {
+            if (!isPreviewRoute) backController?.canSwipeDownProvider = null
+        }
     }
     LaunchedEffect(backController?.isDragging) { if (backController?.isDragging == true) phaseHolder.cancelSettle() }
     val phaseNestedScroll =
@@ -190,10 +204,23 @@ internal fun PlaylistScreen(
             EditTrackDialog(state, song = song, actions = actions, onDismiss = { editingTrack = null })
         }
         val reducedMotion = LocalReducedMotion.current
-        val tracksEnter = remember { Animatable(if (reducedMotion) 1f else 0f) }
-        LaunchedEffect(state.metadata?.uuid, reducedMotion) {
-            tracksEnter.snapTo(if (reducedMotion) 1f else 0f)
-            tracksEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS, delayMillis = 230))
+        val isPreview = LocalIsBackPreview.current
+        val resolvedEntryKey =
+            entryKey ?: remember {
+                java.util.UUID
+                    .randomUUID()
+                    .toString()
+            }
+        val alreadyEntered = isPreview || CollectionEntryRegistry.entered.contains(resolvedEntryKey)
+        val tracksEnter = remember { Animatable(if (reducedMotion || alreadyEntered) 1f else 0f) }
+        LaunchedEffect(state.metadata?.uuid, reducedMotion, isPreview) {
+            if (reducedMotion || isPreview || alreadyEntered) {
+                tracksEnter.snapTo(1f)
+            } else {
+                tracksEnter.snapTo(0f)
+                tracksEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS, delayMillis = 230))
+                CollectionEntryRegistry.entered.add(resolvedEntryKey)
+            }
         }
         val flashState = rememberDeepLinkFlash(deepLinkTrackId, state, listState)
         Column(modifier = Modifier.fillMaxSize()) {
@@ -240,6 +267,7 @@ internal fun PlaylistScreen(
                     onToggleSave = actions.onToggleSave,
                     collectionUuid = collectionUuid,
                     onArtistClick = onArtistClick,
+                    entryKey = entryKey,
                 )
             }
             LazyColumn(

@@ -94,9 +94,12 @@ import androidx.compose.ui.zIndex
 import kotlinx.coroutines.launch
 import ru.zpotify.core.data.FavoriteArtist
 import ru.zpotify.core.data.FavoritePlaylist
+import ru.zpotify.designsystem.CollectionEntryRegistry
 import ru.zpotify.designsystem.CoverFlightRegistry
 import ru.zpotify.designsystem.CoverWithFallback
 import ru.zpotify.designsystem.LocalBackGestureProgress
+import ru.zpotify.designsystem.LocalCoverCardFlightEnabled
+import ru.zpotify.designsystem.LocalIsBackPreview
 import ru.zpotify.designsystem.LocalOpenCoverProgress
 import ru.zpotify.designsystem.LocalReducedMotion
 import ru.zpotify.designsystem.LocalSharedCoverEnabled
@@ -125,6 +128,7 @@ internal fun PlaylistHero(
     onToggleSave: () -> Unit,
     collectionUuid: String = "",
     onArtistClick: (String) -> Unit = {},
+    entryKey: String? = null,
 ) {
     var editOpen by rememberSaveable { mutableStateOf(false) }
     var addOpen by rememberSaveable { mutableStateOf(false) }
@@ -133,14 +137,26 @@ internal fun PlaylistHero(
     val onAdd: () -> Unit = { addOpen = true }
     val closeProgress = LocalBackGestureProgress.current
     val reducedMotion = LocalReducedMotion.current
-    val textEnter = remember { Animatable(if (reducedMotion) 1f else 0f) }
-    val controlsEnter = remember { Animatable(if (reducedMotion) 1f else 0f) }
-    LaunchedEffect(collectionUuid, reducedMotion) {
-        textEnter.snapTo(if (reducedMotion) 1f else 0f)
-        controlsEnter.snapTo(if (reducedMotion) 1f else 0f)
-        if (!reducedMotion) {
+    val isPreview = LocalIsBackPreview.current
+    val resolvedEntryKey =
+        entryKey ?: remember {
+            java.util.UUID
+                .randomUUID()
+                .toString()
+        }
+    val alreadyEntered = isPreview || CollectionEntryRegistry.entered.contains(resolvedEntryKey)
+    val textEnter = remember { Animatable(if (reducedMotion || alreadyEntered) 1f else 0f) }
+    val controlsEnter = remember { Animatable(if (reducedMotion || alreadyEntered) 1f else 0f) }
+    LaunchedEffect(resolvedEntryKey, reducedMotion, isPreview) {
+        if (reducedMotion || isPreview || alreadyEntered) {
+            textEnter.snapTo(1f)
+            controlsEnter.snapTo(1f)
+        } else {
+            textEnter.snapTo(0f)
+            controlsEnter.snapTo(0f)
             launch { controlsEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS)) }
             textEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS, delayMillis = 210))
+            CollectionEntryRegistry.entered.add(resolvedEntryKey)
         }
     }
     if (editOpen && state.metadata != null) EditPlaylistDialog(state, actions, onDismiss = { editOpen = false })
@@ -160,6 +176,7 @@ internal fun PlaylistHero(
                         playlist != null -> {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(BrandSpacing.Space4),
                                 modifier =
                                     Modifier.fillMaxWidth().graphicsLayer {
                                         alpha = (textEnter.value * (1f - closeProgress.value)).coerceIn(0f, 1f)
@@ -169,7 +186,7 @@ internal fun PlaylistHero(
                             ) {
                                 Column(
                                     verticalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f, fill = false),
                                 ) {
                                     Text(
                                         text =
@@ -199,6 +216,7 @@ internal fun PlaylistHero(
                                             fontWeight = FontWeight.Bold,
                                             maxLines = 2,
                                             overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f, fill = false),
                                         )
                                         if (!playlist.isPublic) {
                                             Icon(
@@ -212,29 +230,31 @@ internal fun PlaylistHero(
                                             )
                                         }
                                     }
-                                    Text(
-                                        text =
-                                            if (isAlbum) {
-                                                playlist.artists
-                                                    .firstOrNull()
-                                                    ?.name
-                                                    .orEmpty()
-                                            } else {
+                                    if (!isAlbum) {
+                                        Text(
+                                            text =
                                                 stringResource(
                                                     R.string.playlist_author,
                                                     playlist.ownerUsername ?: stringResource(R.string.unknown),
-                                                )
-                                            },
-                                        color = BrandColors.ColorFgAccent,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
+                                                ),
+                                            color = BrandColors.ColorFgAccent,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
                                     PlaylistMeta(state, isAlbum)
                                 }
                                 if (playlist.artists.isNotEmpty()) {
-                                    ArtistBadge(playlist.artists, artworkUrl, onArtistClick)
+                                    ArtistBadge(
+                                        artists = playlist.artists,
+                                        avatarModel = { artist ->
+                                            CoverFlightRegistry.artistAvatarUrls[artist.uuid]
+                                                ?: artworkUrl(state.artistAvatarPaths[artist.uuid] ?: artist.avatarPath)
+                                        },
+                                        onClick = onArtistClick,
+                                    )
                                 }
                             }
                             FlowRow(
@@ -494,6 +514,8 @@ private fun PlaylistHeroStage(
 ) {
     val closeProgress = LocalBackGestureProgress.current
     val openProgress = LocalOpenCoverProgress.current
+    val isPreview = LocalIsBackPreview.current
+    val cardFlightAllowed = LocalCoverCardFlightEnabled.current
     val density = LocalDensity.current
     val p = phaseProgress.coerceIn(0f, 1f)
     val gapPx = with(density) { 8.dp.toPx() }
@@ -511,7 +533,8 @@ private fun PlaylistHeroStage(
                 Modifier
                     .size(coverHeight)
                     .onGloballyPositioned { coords ->
-                        if (closeProgress.value <= 0.001f && openProgress.value >= 0.999f && coords.size.width > 0) {
+                        val canMeasure = !isPreview && closeProgress.value <= 0.001f && openProgress.value >= 0.999f
+                        if (canMeasure && coords.size.width > 0) {
                             CoverFlightRegistry.heroRestRect.value = coords.boundsInWindow()
                         }
                     }.graphicsLayer {
@@ -520,9 +543,14 @@ private fun PlaylistHeroStage(
                         val r0 = CoverFlightRegistry.heroRestRect.value
                         val r1 = CoverFlightRegistry.cardRects[coverUuid]
                         transformOrigin = TransformOrigin(0f, 0f)
-                        val canFlyToCard = r1 != null && r0.width > 0f && r0.height > 0f
+                        val canFlyToCard = cardFlightAllowed && r1 != null && r0.width > 0f && r0.height > 0f
                         if (t > 0.0005f && !canFlyToCard) {
-                            alpha = 0f
+                            alpha =
+                                if (closeT > 0f) {
+                                    (1f - closeT).coerceIn(0f, 1f)
+                                } else {
+                                    openProgress.value.coerceIn(0f, 1f)
+                                }
                         } else if (t > 0.0005f && canFlyToCard) {
                             val w = r0.width
                             val h = r0.height
@@ -801,15 +829,14 @@ private fun MenuIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
 @Composable
 private fun ArtistBadge(
     artists: List<FavoriteArtist>,
-    artworkUrl: (String?) -> String?,
+    avatarModel: (FavoriteArtist) -> String?,
     onClick: (String) -> Unit,
 ) {
     val shown = artists.take(2)
     Row(
         modifier =
             Modifier
-                .padding(start = BrandSpacing.Space2)
-                .widthIn(max = 164.dp)
+                .widthIn(max = 200.dp)
                 .testTag("playlistArtistBadge")
                 .clickable { onClick(shown.first().uuid) },
         verticalAlignment = Alignment.CenterVertically,
@@ -826,7 +853,7 @@ private fun ArtistBadge(
                             .padding(2.dp),
                 ) {
                     CoverWithFallback(
-                        coverUrl = artworkUrl(artist.avatarPath),
+                        coverUrl = avatarModel(artist),
                         seed = uuidToSeed(artist.uuid),
                         name = artist.name,
                         modifier = Modifier.fillMaxSize().clip(CircleShape),
