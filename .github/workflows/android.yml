@@ -132,7 +132,4 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-metrics
           script: |
-            cd pkg/client/ZpotifyAndroid
-            ./gradlew connectedDevDebugAndroidTest
-            adb install -r app/build/outputs/apk/dev/debug/app-dev-debug.apk
-            maestro test .maestro/
+            ( cd pkg/client/ZpotifyAndroid && ./gradlew connectedDevDebugAndroidTest && adb install -r app/build/outputs/apk/dev/debug/app-dev-debug.apk && maestro test .maestro/ )
