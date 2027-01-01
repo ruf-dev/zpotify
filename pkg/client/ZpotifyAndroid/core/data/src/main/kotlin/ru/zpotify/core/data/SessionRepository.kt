@@ -71,6 +71,10 @@ class SessionRepository(
     private var refreshGeneration = 0L
     private val mutableState = MutableStateFlow<SessionState>(SessionState.Restoring)
     val state: StateFlow<SessionState> = mutableState.asStateFlow()
+    private val mutableSessionEpoch = MutableStateFlow(0L)
+
+    /** Monotonic counter bumped on session identity changes (restore/login/logout/expiry), never on token refresh. */
+    val sessionEpoch: StateFlow<Long> = mutableSessionEpoch.asStateFlow()
 
     suspend fun restore() =
         lock.withLock {
@@ -100,6 +104,7 @@ class SessionRepository(
                     mutableState.value = SessionState.SignedIn
                 }
             }
+            mutableSessionEpoch.value += 1L
         }
 
     suspend fun save(session: Session) =
@@ -108,6 +113,7 @@ class SessionRepository(
             currentSession = session
             pendingPersistence = null
             mutableState.value = SessionState.SignedIn
+            mutableSessionEpoch.value += 1L
         }
 
     suspend fun signOut() =
@@ -119,6 +125,7 @@ class SessionRepository(
             pendingPersistence = null
             store.clear()
             mutableState.value = SessionState.SignedOut
+            mutableSessionEpoch.value += 1L
         }
 
     suspend fun accessToken(): String {
@@ -245,6 +252,7 @@ class SessionRepository(
             throw SessionStorageException("The invalid session could not be cleared", error)
         }
         mutableState.value = SessionState.Expired
+        mutableSessionEpoch.value += 1L
     }
 
     private class RefreshCall(

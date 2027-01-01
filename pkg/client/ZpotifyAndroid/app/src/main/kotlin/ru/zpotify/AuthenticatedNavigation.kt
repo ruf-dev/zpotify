@@ -75,6 +75,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import kotlinx.coroutines.launch
+import ru.zpotify.core.data.CrossPlayUiState
 import ru.zpotify.core.data.FavoriteSong
 import ru.zpotify.core.data.PlaybackController
 import ru.zpotify.core.data.PlaybackUiState
@@ -103,6 +104,8 @@ import ru.zpotify.feature.home.HomeRoute
 import ru.zpotify.feature.home.HomeViewModel
 import ru.zpotify.feature.home.MyAlbumsRoute
 import ru.zpotify.feature.home.MyPlaylistsRoute
+import ru.zpotify.feature.player.CrossPlayUiActions
+import ru.zpotify.feature.player.CrossPlayViewModel
 import ru.zpotify.feature.player.ExpandedPlayerOverlay
 import ru.zpotify.feature.player.MiniPlayerBar
 import ru.zpotify.feature.playlist.AlbumRoute
@@ -130,6 +133,7 @@ fun AuthenticatedNavigation(
     playbackController: PlaybackController? = null,
     sidebarContent: (@Composable (onClose: () -> Unit) -> Unit)? = null,
     playerLikeViewModel: PlayerLikeViewModel = hiltViewModel(),
+    crossPlayViewModel: CrossPlayViewModel? = null,
 ) {
     val navController = rememberNavController()
     val drawerController = rememberHomeDrawerController()
@@ -146,6 +150,13 @@ fun AuthenticatedNavigation(
             collected
         } else {
             PlaybackUiState()
+        }
+    val crossPlayState =
+        if (crossPlayViewModel != null) {
+            val collected by crossPlayViewModel.state.collectAsStateWithLifecycle()
+            collected
+        } else {
+            CrossPlayUiState()
         }
     var playerExpanded by rememberSaveable { mutableStateOf(false) }
     val backController = rememberInteractiveBackController(scope)
@@ -842,6 +853,19 @@ fun AuthenticatedNavigation(
                         onPrevious = { playbackController.previous() },
                         onSeekFraction = { playbackController.seekToFraction(it) },
                         modifier = Modifier.fillMaxSize(),
+                        crossPlayState = crossPlayState,
+                        crossPlayActions =
+                            crossPlayViewModel?.let { vm ->
+                                CrossPlayUiActions(
+                                    onRefresh = vm::refresh,
+                                    onPlayPause = vm::playPause,
+                                    onNext = vm::next,
+                                    onPrevious = vm::previous,
+                                    onSeek = vm::seek,
+                                    onPlayOnThisDevice = vm::playOnThisDevice,
+                                    onDismissError = vm::dismissError,
+                                )
+                            } ?: CrossPlayUiActions(),
                         isCurrentLiked = (playbackState.currentSong?.id in playerLikeState.likedIds),
                         onToggleLike = {
                             playbackState.currentSong?.let { playerLikeViewModel.toggleLike(it.id) }

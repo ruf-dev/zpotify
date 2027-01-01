@@ -110,6 +110,10 @@ class HomeViewModelTest {
             index = startIndex
         }
 
+        override fun play() = Unit
+
+        override fun pause() = Unit
+
         override fun togglePlayPause() = Unit
 
         override fun next() = Unit

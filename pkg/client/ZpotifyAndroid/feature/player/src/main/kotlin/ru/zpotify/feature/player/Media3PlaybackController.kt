@@ -165,6 +165,23 @@ class Media3PlaybackController
             }
         }
 
+        override fun play() =
+            command { p ->
+                if (failed || p.playbackState == Player.STATE_ENDED || p.playbackState == Player.STATE_IDLE) {
+                    failed = false
+                    p.prepare()
+                }
+                p.play()
+                update(p)
+            }
+
+        override fun pause() =
+            command { p ->
+                p.pause()
+                update(p)
+                save(p)
+            }
+
         override fun togglePlayPause() =
             command { p ->
                 if (failed || p.playbackState == Player.STATE_ENDED || p.playbackState == Player.STATE_IDLE) {
@@ -227,7 +244,7 @@ class Media3PlaybackController
 
         override fun seekToPosition(positionMs: Long) =
             command { p ->
-                p.seekTo(positionMs.coerceIn(0L, state.value.durationMs.coerceAtLeast(0L)))
+                p.seekTo(positionMs.coerceAtLeast(0L))
                 update(p)
                 save(p)
             }
@@ -301,6 +318,8 @@ class Media3PlaybackController
                     shuffleEnabled = p.shuffleModeEnabled,
                     repeatMode = repeatMode(p.repeatMode),
                     sourceId = sourceId.takeIf { it.isNotBlank() },
+                    queue = tracks.toList(),
+                    playbackEnded = p.playbackState == Player.STATE_ENDED && !failed,
                 )
         }
 

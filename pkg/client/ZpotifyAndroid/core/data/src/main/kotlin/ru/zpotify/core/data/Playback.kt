@@ -24,6 +24,8 @@ data class PlaybackUiState(
     val shuffleEnabled: Boolean = false,
     val repeatMode: PlaybackRepeatMode = PlaybackRepeatMode.OFF,
     val sourceId: String? = null,
+    val queue: List<FavoriteSong> = emptyList(),
+    val playbackEnded: Boolean = false,
 )
 
 @Suppress("TooManyFunctions")
@@ -59,6 +61,10 @@ interface PlaybackController {
             fallbackCoverPath = selection.fallbackCoverPath,
         )
     }
+
+    fun play()
+
+    fun pause()
 
     fun togglePlayPause()
 

@@ -29,6 +29,8 @@ android {
                     "../../../../../proto_modules/mod/github.com/googleapis/googleapis/d3e4b45d316b4fb8ad120d04882cd7b1065fc333",
                 )
                 includes.clear()
+                include("zpotify_service_playback.proto")
+                include("zpotify_service_files.proto")
                 include("zpotify_service_auth.proto")
                 include("zpotify_service_user.proto")
                 include("zpotify_user_settings.proto")

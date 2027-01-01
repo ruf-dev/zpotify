@@ -40,6 +40,7 @@ class PlaybackService : MediaSessionService() {
             builder.setSessionActivity(pending)
         }
         session = builder.build()
+        startPlaybackLifecycle(this)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -49,6 +50,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        shutdownPlaybackCollector(this)
         session?.run {
             player.release()
             release()

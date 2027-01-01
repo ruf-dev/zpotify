@@ -201,6 +201,10 @@ class PlayerUiTest {
             playQueueCalls += PlaybackCall(sourceId, tracks, startIndex, fallbackCoverPath)
         }
 
+        override fun play() = Unit
+
+        override fun pause() = Unit
+
         override fun togglePlayPause() {
             toggleCalls++
         }

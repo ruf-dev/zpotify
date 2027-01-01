@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -43,11 +44,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import ru.zpotify.core.data.CrossPlayUiState
 import ru.zpotify.core.data.PlaybackRepeatMode
 import ru.zpotify.core.data.PlaybackUiState
 import ru.zpotify.designsystem.CoverWithFallback
@@ -153,8 +158,14 @@ fun ExpandedPlayerOverlay(
     onToggleRepeat: () -> Unit = {},
     onArtistClick: () -> Unit = {},
     onTrackClick: () -> Unit = {},
+    crossPlayState: CrossPlayUiState = CrossPlayUiState(),
+    crossPlayActions: CrossPlayUiActions = CrossPlayUiActions(),
 ) {
     BackHandler(onBack = onClose)
+    var devicesDialogOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(devicesDialogOpen) {
+        if (devicesDialogOpen) crossPlayActions.onRefresh()
+    }
     val offset = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -202,6 +213,18 @@ fun ExpandedPlayerOverlay(
                 tint = BrandColors.ColorFgPrimary,
             )
         }
+        if (crossPlayState.enabled) {
+            IconButton(
+                onClick = { devicesDialogOpen = true },
+                modifier = Modifier.align(Alignment.End).testTag("crossplayDevicesButton"),
+            ) {
+                Icon(
+                    Icons.Filled.Devices,
+                    stringResource(R.string.crossplay_devices_button),
+                    tint = BrandColors.ColorFgPrimary,
+                )
+            }
+        }
         Spacer(Modifier.weight(1f))
         state.currentSong?.let { song ->
             CoverWithFallback(
@@ -244,6 +267,13 @@ fun ExpandedPlayerOverlay(
         Spacer(Modifier.height(8.dp))
         Controls(state, onToggle, onNext, onPrevious, true)
         SecondaryControls(state, isCurrentLiked, onToggleShuffle, onToggleLike, onToggleRepeat, onTrackClick)
+    }
+    if (devicesDialogOpen && crossPlayState.enabled) {
+        CrossPlayDevicesDialog(
+            state = crossPlayState,
+            onDismiss = { devicesDialogOpen = false },
+            actions = crossPlayActions,
+        )
     }
 }
 

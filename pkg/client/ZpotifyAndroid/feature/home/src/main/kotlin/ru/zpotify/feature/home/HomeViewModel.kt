@@ -211,6 +211,10 @@ private class HomeNoOpPlaybackController : PlaybackController {
         fallbackCoverPath: String?,
     ) = Unit
 
+    override fun play() = Unit
+
+    override fun pause() = Unit
+
     override fun togglePlayPause() = Unit
 
     override fun next() = Unit

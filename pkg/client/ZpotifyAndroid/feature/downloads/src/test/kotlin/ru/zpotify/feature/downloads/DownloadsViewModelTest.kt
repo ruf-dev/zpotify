@@ -97,6 +97,10 @@ class DownloadsViewModelTest {
             selectCalls += SelectCall(sourceId, tracks, index, fallbackCoverPath)
         }
 
+        override fun play() = Unit
+
+        override fun pause() = Unit
+
         override fun togglePlayPause() = Unit
 
         override fun next() = Unit

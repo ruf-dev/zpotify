@@ -8,10 +8,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import ru.zpotify.core.data.PlaybackController
 import ru.zpotify.designsystem.ZpotifyTheme
 import ru.zpotify.feature.auth.TelegramLoginController
+import ru.zpotify.feature.player.CrossPlayViewModel
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -34,7 +36,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             ZpotifyTheme {
                 if (!HomeFixture(intent) && !PlaylistFixture(intent)) {
-                    ZpotifyApp(onSong = {}, playbackController = playbackController)
+                    val crossPlayViewModel: CrossPlayViewModel = hiltViewModel()
+                    ZpotifyApp(
+                        onSong = {},
+                        playbackController = playbackController,
+                        crossPlayViewModel = crossPlayViewModel,
+                    )
                 }
             }
         }
