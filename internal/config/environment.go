@@ -10,6 +10,7 @@ type EnvironmentConfig struct {
 	ClickhouseTimeoutSeconds      int
 	ClickhouseURL                 string
 	ClickhouseUser                string
+	CrossPlayEnabled              bool
 	CorsAllowedOrigins            string
 	DebugAuth                     bool
 	DevMode                       bool

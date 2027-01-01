@@ -70,6 +70,7 @@ const (
 	PlaybackClientTypeUnspecified PlaybackClientType = iota
 	PlaybackClientTypeAndroid
 	PlaybackClientTypeWeb
+	PlaybackClientTypeDesktop
 )
 
 func (p PlaybackClientType) String() string {
@@ -78,6 +79,8 @@ func (p PlaybackClientType) String() string {
 		return "android"
 	case PlaybackClientTypeWeb:
 		return "web"
+	case PlaybackClientTypeDesktop:
+		return "desktop"
 	default:
 		return playbackUnspecified
 	}

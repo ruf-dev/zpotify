@@ -19,7 +19,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	PlaybackAPI_ReportEvents_FullMethodName = "/zpotify_api.PlaybackAPI/ReportEvents"
+	PlaybackAPI_ReportEvents_FullMethodName            = "/zpotify_api.PlaybackAPI/ReportEvents"
+	PlaybackAPI_GetPlaybackCapabilities_FullMethodName = "/zpotify_api.PlaybackAPI/GetPlaybackCapabilities"
+	PlaybackAPI_ReportPlaybackState_FullMethodName     = "/zpotify_api.PlaybackAPI/ReportPlaybackState"
+	PlaybackAPI_ListPlaybackStreams_FullMethodName     = "/zpotify_api.PlaybackAPI/ListPlaybackStreams"
+	PlaybackAPI_WatchPlayback_FullMethodName           = "/zpotify_api.PlaybackAPI/WatchPlayback"
+	PlaybackAPI_SendPlaybackCommand_FullMethodName     = "/zpotify_api.PlaybackAPI/SendPlaybackCommand"
+	PlaybackAPI_ClosePlaybackStream_FullMethodName     = "/zpotify_api.PlaybackAPI/ClosePlaybackStream"
+	PlaybackAPI_GetPlaybackHistory_FullMethodName      = "/zpotify_api.PlaybackAPI/GetPlaybackHistory"
 )
 
 // PlaybackAPIClient is the client API for PlaybackAPI service.
@@ -27,6 +34,16 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type PlaybackAPIClient interface {
 	ReportEvents(ctx context.Context, in *ReportEvents_Request, opts ...grpc.CallOption) (*ReportEvents_Response, error)
+	GetPlaybackCapabilities(ctx context.Context, in *GetPlaybackCapabilities_Request, opts ...grpc.CallOption) (*GetPlaybackCapabilities_Response, error)
+	ReportPlaybackState(ctx context.Context, in *ReportPlaybackState_Request, opts ...grpc.CallOption) (*ReportPlaybackState_Response, error)
+	ListPlaybackStreams(ctx context.Context, in *ListPlaybackStreams_Request, opts ...grpc.CallOption) (*ListPlaybackStreams_Response, error)
+	// Streams snapshots, state changes for all user streams, and commands addressed to req.device_id.
+	// Clients must deduplicate commands by command_id and must not auto-apply stream upserts to local audio.
+	WatchPlayback(ctx context.Context, in *WatchPlayback_Request, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchPlayback_Response], error)
+	// Relays a command to the target stream's owner device. Fails with FailedPrecondition if that device is offline.
+	SendPlaybackCommand(ctx context.Context, in *SendPlaybackCommand_Request, opts ...grpc.CallOption) (*SendPlaybackCommand_Response, error)
+	ClosePlaybackStream(ctx context.Context, in *ClosePlaybackStream_Request, opts ...grpc.CallOption) (*ClosePlaybackStream_Response, error)
+	GetPlaybackHistory(ctx context.Context, in *GetPlaybackHistory_Request, opts ...grpc.CallOption) (*GetPlaybackHistory_Response, error)
 }
 
 type playbackAPIClient struct {
@@ -47,11 +64,100 @@ func (c *playbackAPIClient) ReportEvents(ctx context.Context, in *ReportEvents_R
 	return out, nil
 }
 
+func (c *playbackAPIClient) GetPlaybackCapabilities(ctx context.Context, in *GetPlaybackCapabilities_Request, opts ...grpc.CallOption) (*GetPlaybackCapabilities_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPlaybackCapabilities_Response)
+	err := c.cc.Invoke(ctx, PlaybackAPI_GetPlaybackCapabilities_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *playbackAPIClient) ReportPlaybackState(ctx context.Context, in *ReportPlaybackState_Request, opts ...grpc.CallOption) (*ReportPlaybackState_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReportPlaybackState_Response)
+	err := c.cc.Invoke(ctx, PlaybackAPI_ReportPlaybackState_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *playbackAPIClient) ListPlaybackStreams(ctx context.Context, in *ListPlaybackStreams_Request, opts ...grpc.CallOption) (*ListPlaybackStreams_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListPlaybackStreams_Response)
+	err := c.cc.Invoke(ctx, PlaybackAPI_ListPlaybackStreams_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *playbackAPIClient) WatchPlayback(ctx context.Context, in *WatchPlayback_Request, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchPlayback_Response], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &PlaybackAPI_ServiceDesc.Streams[0], PlaybackAPI_WatchPlayback_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[WatchPlayback_Request, WatchPlayback_Response]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type PlaybackAPI_WatchPlaybackClient = grpc.ServerStreamingClient[WatchPlayback_Response]
+
+func (c *playbackAPIClient) SendPlaybackCommand(ctx context.Context, in *SendPlaybackCommand_Request, opts ...grpc.CallOption) (*SendPlaybackCommand_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SendPlaybackCommand_Response)
+	err := c.cc.Invoke(ctx, PlaybackAPI_SendPlaybackCommand_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *playbackAPIClient) ClosePlaybackStream(ctx context.Context, in *ClosePlaybackStream_Request, opts ...grpc.CallOption) (*ClosePlaybackStream_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ClosePlaybackStream_Response)
+	err := c.cc.Invoke(ctx, PlaybackAPI_ClosePlaybackStream_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *playbackAPIClient) GetPlaybackHistory(ctx context.Context, in *GetPlaybackHistory_Request, opts ...grpc.CallOption) (*GetPlaybackHistory_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPlaybackHistory_Response)
+	err := c.cc.Invoke(ctx, PlaybackAPI_GetPlaybackHistory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PlaybackAPIServer is the server API for PlaybackAPI service.
 // All implementations must embed UnimplementedPlaybackAPIServer
 // for forward compatibility.
 type PlaybackAPIServer interface {
 	ReportEvents(context.Context, *ReportEvents_Request) (*ReportEvents_Response, error)
+	GetPlaybackCapabilities(context.Context, *GetPlaybackCapabilities_Request) (*GetPlaybackCapabilities_Response, error)
+	ReportPlaybackState(context.Context, *ReportPlaybackState_Request) (*ReportPlaybackState_Response, error)
+	ListPlaybackStreams(context.Context, *ListPlaybackStreams_Request) (*ListPlaybackStreams_Response, error)
+	// Streams snapshots, state changes for all user streams, and commands addressed to req.device_id.
+	// Clients must deduplicate commands by command_id and must not auto-apply stream upserts to local audio.
+	WatchPlayback(*WatchPlayback_Request, grpc.ServerStreamingServer[WatchPlayback_Response]) error
+	// Relays a command to the target stream's owner device. Fails with FailedPrecondition if that device is offline.
+	SendPlaybackCommand(context.Context, *SendPlaybackCommand_Request) (*SendPlaybackCommand_Response, error)
+	ClosePlaybackStream(context.Context, *ClosePlaybackStream_Request) (*ClosePlaybackStream_Response, error)
+	GetPlaybackHistory(context.Context, *GetPlaybackHistory_Request) (*GetPlaybackHistory_Response, error)
 	mustEmbedUnimplementedPlaybackAPIServer()
 }
 
@@ -64,6 +170,27 @@ type UnimplementedPlaybackAPIServer struct{}
 
 func (UnimplementedPlaybackAPIServer) ReportEvents(context.Context, *ReportEvents_Request) (*ReportEvents_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReportEvents not implemented")
+}
+func (UnimplementedPlaybackAPIServer) GetPlaybackCapabilities(context.Context, *GetPlaybackCapabilities_Request) (*GetPlaybackCapabilities_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPlaybackCapabilities not implemented")
+}
+func (UnimplementedPlaybackAPIServer) ReportPlaybackState(context.Context, *ReportPlaybackState_Request) (*ReportPlaybackState_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReportPlaybackState not implemented")
+}
+func (UnimplementedPlaybackAPIServer) ListPlaybackStreams(context.Context, *ListPlaybackStreams_Request) (*ListPlaybackStreams_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListPlaybackStreams not implemented")
+}
+func (UnimplementedPlaybackAPIServer) WatchPlayback(*WatchPlayback_Request, grpc.ServerStreamingServer[WatchPlayback_Response]) error {
+	return status.Error(codes.Unimplemented, "method WatchPlayback not implemented")
+}
+func (UnimplementedPlaybackAPIServer) SendPlaybackCommand(context.Context, *SendPlaybackCommand_Request) (*SendPlaybackCommand_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method SendPlaybackCommand not implemented")
+}
+func (UnimplementedPlaybackAPIServer) ClosePlaybackStream(context.Context, *ClosePlaybackStream_Request) (*ClosePlaybackStream_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ClosePlaybackStream not implemented")
+}
+func (UnimplementedPlaybackAPIServer) GetPlaybackHistory(context.Context, *GetPlaybackHistory_Request) (*GetPlaybackHistory_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPlaybackHistory not implemented")
 }
 func (UnimplementedPlaybackAPIServer) mustEmbedUnimplementedPlaybackAPIServer() {}
 func (UnimplementedPlaybackAPIServer) testEmbeddedByValue()                     {}
@@ -104,6 +231,125 @@ func _PlaybackAPI_ReportEvents_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PlaybackAPI_GetPlaybackCapabilities_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPlaybackCapabilities_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PlaybackAPIServer).GetPlaybackCapabilities(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PlaybackAPI_GetPlaybackCapabilities_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PlaybackAPIServer).GetPlaybackCapabilities(ctx, req.(*GetPlaybackCapabilities_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PlaybackAPI_ReportPlaybackState_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReportPlaybackState_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PlaybackAPIServer).ReportPlaybackState(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PlaybackAPI_ReportPlaybackState_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PlaybackAPIServer).ReportPlaybackState(ctx, req.(*ReportPlaybackState_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PlaybackAPI_ListPlaybackStreams_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListPlaybackStreams_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PlaybackAPIServer).ListPlaybackStreams(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PlaybackAPI_ListPlaybackStreams_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PlaybackAPIServer).ListPlaybackStreams(ctx, req.(*ListPlaybackStreams_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PlaybackAPI_WatchPlayback_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(WatchPlayback_Request)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(PlaybackAPIServer).WatchPlayback(m, &grpc.GenericServerStream[WatchPlayback_Request, WatchPlayback_Response]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type PlaybackAPI_WatchPlaybackServer = grpc.ServerStreamingServer[WatchPlayback_Response]
+
+func _PlaybackAPI_SendPlaybackCommand_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SendPlaybackCommand_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PlaybackAPIServer).SendPlaybackCommand(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PlaybackAPI_SendPlaybackCommand_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PlaybackAPIServer).SendPlaybackCommand(ctx, req.(*SendPlaybackCommand_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PlaybackAPI_ClosePlaybackStream_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ClosePlaybackStream_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PlaybackAPIServer).ClosePlaybackStream(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PlaybackAPI_ClosePlaybackStream_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PlaybackAPIServer).ClosePlaybackStream(ctx, req.(*ClosePlaybackStream_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PlaybackAPI_GetPlaybackHistory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPlaybackHistory_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PlaybackAPIServer).GetPlaybackHistory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PlaybackAPI_GetPlaybackHistory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PlaybackAPIServer).GetPlaybackHistory(ctx, req.(*GetPlaybackHistory_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PlaybackAPI_ServiceDesc is the grpc.ServiceDesc for PlaybackAPI service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -115,7 +361,37 @@ var PlaybackAPI_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "ReportEvents",
 			Handler:    _PlaybackAPI_ReportEvents_Handler,
 		},
+		{
+			MethodName: "GetPlaybackCapabilities",
+			Handler:    _PlaybackAPI_GetPlaybackCapabilities_Handler,
+		},
+		{
+			MethodName: "ReportPlaybackState",
+			Handler:    _PlaybackAPI_ReportPlaybackState_Handler,
+		},
+		{
+			MethodName: "ListPlaybackStreams",
+			Handler:    _PlaybackAPI_ListPlaybackStreams_Handler,
+		},
+		{
+			MethodName: "SendPlaybackCommand",
+			Handler:    _PlaybackAPI_SendPlaybackCommand_Handler,
+		},
+		{
+			MethodName: "ClosePlaybackStream",
+			Handler:    _PlaybackAPI_ClosePlaybackStream_Handler,
+		},
+		{
+			MethodName: "GetPlaybackHistory",
+			Handler:    _PlaybackAPI_GetPlaybackHistory_Handler,
+		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "WatchPlayback",
+			Handler:       _PlaybackAPI_WatchPlayback_Handler,
+			ServerStreams: true,
+		},
+	},
 	Metadata: "zpotify_service_playback.proto",
 }

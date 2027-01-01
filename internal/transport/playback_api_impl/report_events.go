@@ -19,7 +19,7 @@ func (impl *Impl) ReportEvents(ctx context.Context, req *zpotify_api.ReportEvent
 		events = append(events, mapped)
 	}
 
-	results, err := impl.playbackService.ReportEvents(ctx, events)
+	results, err := impl.stats.ReportEvents(ctx, events)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error reporting playback events")
 	}

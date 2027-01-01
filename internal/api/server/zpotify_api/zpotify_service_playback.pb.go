@@ -24,6 +24,119 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type PlaybackClientType int32
+
+const (
+	PlaybackClientType_PLAYBACK_CLIENT_TYPE_UNSPECIFIED PlaybackClientType = 0
+	PlaybackClientType_PLAYBACK_CLIENT_TYPE_ANDROID     PlaybackClientType = 1
+	PlaybackClientType_PLAYBACK_CLIENT_TYPE_WEB         PlaybackClientType = 2
+	PlaybackClientType_PLAYBACK_CLIENT_TYPE_DESKTOP     PlaybackClientType = 3
+)
+
+// Enum value maps for PlaybackClientType.
+var (
+	PlaybackClientType_name = map[int32]string{
+		0: "PLAYBACK_CLIENT_TYPE_UNSPECIFIED",
+		1: "PLAYBACK_CLIENT_TYPE_ANDROID",
+		2: "PLAYBACK_CLIENT_TYPE_WEB",
+		3: "PLAYBACK_CLIENT_TYPE_DESKTOP",
+	}
+	PlaybackClientType_value = map[string]int32{
+		"PLAYBACK_CLIENT_TYPE_UNSPECIFIED": 0,
+		"PLAYBACK_CLIENT_TYPE_ANDROID":     1,
+		"PLAYBACK_CLIENT_TYPE_WEB":         2,
+		"PLAYBACK_CLIENT_TYPE_DESKTOP":     3,
+	}
+)
+
+func (x PlaybackClientType) Enum() *PlaybackClientType {
+	p := new(PlaybackClientType)
+	*p = x
+	return p
+}
+
+func (x PlaybackClientType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PlaybackClientType) Descriptor() protoreflect.EnumDescriptor {
+	return file_zpotify_service_playback_proto_enumTypes[0].Descriptor()
+}
+
+func (PlaybackClientType) Type() protoreflect.EnumType {
+	return &file_zpotify_service_playback_proto_enumTypes[0]
+}
+
+func (x PlaybackClientType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PlaybackClientType.Descriptor instead.
+func (PlaybackClientType) EnumDescriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{0}
+}
+
+type PlaybackCommandType int32
+
+const (
+	PlaybackCommandType_PLAYBACK_COMMAND_TYPE_UNSPECIFIED PlaybackCommandType = 0
+	PlaybackCommandType_PLAYBACK_COMMAND_TYPE_PLAY        PlaybackCommandType = 1
+	PlaybackCommandType_PLAYBACK_COMMAND_TYPE_PAUSE       PlaybackCommandType = 2
+	PlaybackCommandType_PLAYBACK_COMMAND_TYPE_NEXT        PlaybackCommandType = 3
+	PlaybackCommandType_PLAYBACK_COMMAND_TYPE_PREVIOUS    PlaybackCommandType = 4
+	PlaybackCommandType_PLAYBACK_COMMAND_TYPE_SEEK        PlaybackCommandType = 5
+	PlaybackCommandType_PLAYBACK_COMMAND_TYPE_PLAY_QUEUE  PlaybackCommandType = 6
+)
+
+// Enum value maps for PlaybackCommandType.
+var (
+	PlaybackCommandType_name = map[int32]string{
+		0: "PLAYBACK_COMMAND_TYPE_UNSPECIFIED",
+		1: "PLAYBACK_COMMAND_TYPE_PLAY",
+		2: "PLAYBACK_COMMAND_TYPE_PAUSE",
+		3: "PLAYBACK_COMMAND_TYPE_NEXT",
+		4: "PLAYBACK_COMMAND_TYPE_PREVIOUS",
+		5: "PLAYBACK_COMMAND_TYPE_SEEK",
+		6: "PLAYBACK_COMMAND_TYPE_PLAY_QUEUE",
+	}
+	PlaybackCommandType_value = map[string]int32{
+		"PLAYBACK_COMMAND_TYPE_UNSPECIFIED": 0,
+		"PLAYBACK_COMMAND_TYPE_PLAY":        1,
+		"PLAYBACK_COMMAND_TYPE_PAUSE":       2,
+		"PLAYBACK_COMMAND_TYPE_NEXT":        3,
+		"PLAYBACK_COMMAND_TYPE_PREVIOUS":    4,
+		"PLAYBACK_COMMAND_TYPE_SEEK":        5,
+		"PLAYBACK_COMMAND_TYPE_PLAY_QUEUE":  6,
+	}
+)
+
+func (x PlaybackCommandType) Enum() *PlaybackCommandType {
+	p := new(PlaybackCommandType)
+	*p = x
+	return p
+}
+
+func (x PlaybackCommandType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PlaybackCommandType) Descriptor() protoreflect.EnumDescriptor {
+	return file_zpotify_service_playback_proto_enumTypes[1].Descriptor()
+}
+
+func (PlaybackCommandType) Type() protoreflect.EnumType {
+	return &file_zpotify_service_playback_proto_enumTypes[1]
+}
+
+func (x PlaybackCommandType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PlaybackCommandType.Descriptor instead.
+func (PlaybackCommandType) EnumDescriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{1}
+}
+
 type PlaybackEventType int32
 
 const (
@@ -60,11 +173,11 @@ func (x PlaybackEventType) String() string {
 }
 
 func (PlaybackEventType) Descriptor() protoreflect.EnumDescriptor {
-	return file_zpotify_service_playback_proto_enumTypes[0].Descriptor()
+	return file_zpotify_service_playback_proto_enumTypes[2].Descriptor()
 }
 
 func (PlaybackEventType) Type() protoreflect.EnumType {
-	return &file_zpotify_service_playback_proto_enumTypes[0]
+	return &file_zpotify_service_playback_proto_enumTypes[2]
 }
 
 func (x PlaybackEventType) Number() protoreflect.EnumNumber {
@@ -73,7 +186,7 @@ func (x PlaybackEventType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PlaybackEventType.Descriptor instead.
 func (PlaybackEventType) EnumDescriptor() ([]byte, []int) {
-	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{0}
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{2}
 }
 
 type PlaybackEndReason int32
@@ -124,11 +237,11 @@ func (x PlaybackEndReason) String() string {
 }
 
 func (PlaybackEndReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_zpotify_service_playback_proto_enumTypes[1].Descriptor()
+	return file_zpotify_service_playback_proto_enumTypes[3].Descriptor()
 }
 
 func (PlaybackEndReason) Type() protoreflect.EnumType {
-	return &file_zpotify_service_playback_proto_enumTypes[1]
+	return &file_zpotify_service_playback_proto_enumTypes[3]
 }
 
 func (x PlaybackEndReason) Number() protoreflect.EnumNumber {
@@ -137,56 +250,7 @@ func (x PlaybackEndReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PlaybackEndReason.Descriptor instead.
 func (PlaybackEndReason) EnumDescriptor() ([]byte, []int) {
-	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{1}
-}
-
-type PlaybackClientType int32
-
-const (
-	PlaybackClientType_PLAYBACK_CLIENT_TYPE_UNSPECIFIED PlaybackClientType = 0
-	PlaybackClientType_PLAYBACK_CLIENT_TYPE_ANDROID     PlaybackClientType = 1
-	PlaybackClientType_PLAYBACK_CLIENT_TYPE_WEB         PlaybackClientType = 2
-)
-
-// Enum value maps for PlaybackClientType.
-var (
-	PlaybackClientType_name = map[int32]string{
-		0: "PLAYBACK_CLIENT_TYPE_UNSPECIFIED",
-		1: "PLAYBACK_CLIENT_TYPE_ANDROID",
-		2: "PLAYBACK_CLIENT_TYPE_WEB",
-	}
-	PlaybackClientType_value = map[string]int32{
-		"PLAYBACK_CLIENT_TYPE_UNSPECIFIED": 0,
-		"PLAYBACK_CLIENT_TYPE_ANDROID":     1,
-		"PLAYBACK_CLIENT_TYPE_WEB":         2,
-	}
-)
-
-func (x PlaybackClientType) Enum() *PlaybackClientType {
-	p := new(PlaybackClientType)
-	*p = x
-	return p
-}
-
-func (x PlaybackClientType) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (PlaybackClientType) Descriptor() protoreflect.EnumDescriptor {
-	return file_zpotify_service_playback_proto_enumTypes[2].Descriptor()
-}
-
-func (PlaybackClientType) Type() protoreflect.EnumType {
-	return &file_zpotify_service_playback_proto_enumTypes[2]
-}
-
-func (x PlaybackClientType) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use PlaybackClientType.Descriptor instead.
-func (PlaybackClientType) EnumDescriptor() ([]byte, []int) {
-	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{2}
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{3}
 }
 
 type PlaybackSourceType int32
@@ -240,11 +304,11 @@ func (x PlaybackSourceType) String() string {
 }
 
 func (PlaybackSourceType) Descriptor() protoreflect.EnumDescriptor {
-	return file_zpotify_service_playback_proto_enumTypes[3].Descriptor()
+	return file_zpotify_service_playback_proto_enumTypes[4].Descriptor()
 }
 
 func (PlaybackSourceType) Type() protoreflect.EnumType {
-	return &file_zpotify_service_playback_proto_enumTypes[3]
+	return &file_zpotify_service_playback_proto_enumTypes[4]
 }
 
 func (x PlaybackSourceType) Number() protoreflect.EnumNumber {
@@ -253,7 +317,7 @@ func (x PlaybackSourceType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PlaybackSourceType.Descriptor instead.
 func (PlaybackSourceType) EnumDescriptor() ([]byte, []int) {
-	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{3}
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{4}
 }
 
 type PlaybackResultStatus int32
@@ -292,11 +356,11 @@ func (x PlaybackResultStatus) String() string {
 }
 
 func (PlaybackResultStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_zpotify_service_playback_proto_enumTypes[4].Descriptor()
+	return file_zpotify_service_playback_proto_enumTypes[5].Descriptor()
 }
 
 func (PlaybackResultStatus) Type() protoreflect.EnumType {
-	return &file_zpotify_service_playback_proto_enumTypes[4]
+	return &file_zpotify_service_playback_proto_enumTypes[5]
 }
 
 func (x PlaybackResultStatus) Number() protoreflect.EnumNumber {
@@ -305,7 +369,751 @@ func (x PlaybackResultStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PlaybackResultStatus.Descriptor instead.
 func (PlaybackResultStatus) EnumDescriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{5}
+}
+
+type PlaybackQueueItem struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FileId        int64                  `protobuf:"varint,1,opt,name=file_id,json=fileId,proto3" json:"file_id,omitempty"`
+	SongId        *int64                 `protobuf:"varint,2,opt,name=song_id,json=songId,proto3,oneof" json:"song_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlaybackQueueItem) Reset() {
+	*x = PlaybackQueueItem{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlaybackQueueItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlaybackQueueItem) ProtoMessage() {}
+
+func (x *PlaybackQueueItem) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlaybackQueueItem.ProtoReflect.Descriptor instead.
+func (*PlaybackQueueItem) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *PlaybackQueueItem) GetFileId() int64 {
+	if x != nil {
+		return x.FileId
+	}
+	return 0
+}
+
+func (x *PlaybackQueueItem) GetSongId() int64 {
+	if x != nil && x.SongId != nil {
+		return *x.SongId
+	}
+	return 0
+}
+
+type PlaybackQueue struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Tracks        []*PlaybackQueueItem   `protobuf:"bytes,1,rep,name=tracks,proto3" json:"tracks,omitempty"`
+	CurrentIndex  uint32                 `protobuf:"varint,2,opt,name=current_index,json=currentIndex,proto3" json:"current_index,omitempty"`
+	ContextType   string                 `protobuf:"bytes,3,opt,name=context_type,json=contextType,proto3" json:"context_type,omitempty"`
+	ContextId     string                 `protobuf:"bytes,4,opt,name=context_id,json=contextId,proto3" json:"context_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlaybackQueue) Reset() {
+	*x = PlaybackQueue{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlaybackQueue) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlaybackQueue) ProtoMessage() {}
+
+func (x *PlaybackQueue) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlaybackQueue.ProtoReflect.Descriptor instead.
+func (*PlaybackQueue) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *PlaybackQueue) GetTracks() []*PlaybackQueueItem {
+	if x != nil {
+		return x.Tracks
+	}
+	return nil
+}
+
+func (x *PlaybackQueue) GetCurrentIndex() uint32 {
+	if x != nil {
+		return x.CurrentIndex
+	}
+	return 0
+}
+
+func (x *PlaybackQueue) GetContextType() string {
+	if x != nil {
+		return x.ContextType
+	}
+	return ""
+}
+
+func (x *PlaybackQueue) GetContextId() string {
+	if x != nil {
+		return x.ContextId
+	}
+	return ""
+}
+
+type PlaybackStream struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	StreamId      string                 `protobuf:"bytes,1,opt,name=stream_id,json=streamId,proto3" json:"stream_id,omitempty"`
+	DeviceId      string                 `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	DeviceName    string                 `protobuf:"bytes,3,opt,name=device_name,json=deviceName,proto3" json:"device_name,omitempty"`
+	ClientType    PlaybackClientType     `protobuf:"varint,4,opt,name=client_type,json=clientType,proto3,enum=zpotify_api.PlaybackClientType" json:"client_type,omitempty"`
+	FileId        int64                  `protobuf:"varint,5,opt,name=file_id,json=fileId,proto3" json:"file_id,omitempty"`
+	SongId        *int64                 `protobuf:"varint,6,opt,name=song_id,json=songId,proto3,oneof" json:"song_id,omitempty"`
+	PositionMs    int64                  `protobuf:"varint,7,opt,name=position_ms,json=positionMs,proto3" json:"position_ms,omitempty"`
+	IsPlaying     bool                   `protobuf:"varint,8,opt,name=is_playing,json=isPlaying,proto3" json:"is_playing,omitempty"`
+	Queue         *PlaybackQueue         `protobuf:"bytes,9,opt,name=queue,proto3,oneof" json:"queue,omitempty"`
+	Revision      uint64                 `protobuf:"varint,10,opt,name=revision,proto3" json:"revision,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	IsOnline      bool                   `protobuf:"varint,12,opt,name=is_online,json=isOnline,proto3" json:"is_online,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlaybackStream) Reset() {
+	*x = PlaybackStream{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlaybackStream) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlaybackStream) ProtoMessage() {}
+
+func (x *PlaybackStream) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlaybackStream.ProtoReflect.Descriptor instead.
+func (*PlaybackStream) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *PlaybackStream) GetStreamId() string {
+	if x != nil {
+		return x.StreamId
+	}
+	return ""
+}
+
+func (x *PlaybackStream) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *PlaybackStream) GetDeviceName() string {
+	if x != nil {
+		return x.DeviceName
+	}
+	return ""
+}
+
+func (x *PlaybackStream) GetClientType() PlaybackClientType {
+	if x != nil {
+		return x.ClientType
+	}
+	return PlaybackClientType_PLAYBACK_CLIENT_TYPE_UNSPECIFIED
+}
+
+func (x *PlaybackStream) GetFileId() int64 {
+	if x != nil {
+		return x.FileId
+	}
+	return 0
+}
+
+func (x *PlaybackStream) GetSongId() int64 {
+	if x != nil && x.SongId != nil {
+		return *x.SongId
+	}
+	return 0
+}
+
+func (x *PlaybackStream) GetPositionMs() int64 {
+	if x != nil {
+		return x.PositionMs
+	}
+	return 0
+}
+
+func (x *PlaybackStream) GetIsPlaying() bool {
+	if x != nil {
+		return x.IsPlaying
+	}
+	return false
+}
+
+func (x *PlaybackStream) GetQueue() *PlaybackQueue {
+	if x != nil {
+		return x.Queue
+	}
+	return nil
+}
+
+func (x *PlaybackStream) GetRevision() uint64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+func (x *PlaybackStream) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+func (x *PlaybackStream) GetIsOnline() bool {
+	if x != nil {
+		return x.IsOnline
+	}
+	return false
+}
+
+type PlaybackCommand struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	CommandId      string                 `protobuf:"bytes,1,opt,name=command_id,json=commandId,proto3" json:"command_id,omitempty"`
+	TargetStreamId string                 `protobuf:"bytes,2,opt,name=target_stream_id,json=targetStreamId,proto3" json:"target_stream_id,omitempty"`
+	TargetDeviceId string                 `protobuf:"bytes,3,opt,name=target_device_id,json=targetDeviceId,proto3" json:"target_device_id,omitempty"`
+	Type           PlaybackCommandType    `protobuf:"varint,4,opt,name=type,proto3,enum=zpotify_api.PlaybackCommandType" json:"type,omitempty"`
+	PositionMs     *int64                 `protobuf:"varint,5,opt,name=position_ms,json=positionMs,proto3,oneof" json:"position_ms,omitempty"`
+	Queue          *PlaybackQueue         `protobuf:"bytes,6,opt,name=queue,proto3,oneof" json:"queue,omitempty"`
+	IssuedAt       *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=issued_at,json=issuedAt,proto3" json:"issued_at,omitempty"`
+	ExpiresAt      *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *PlaybackCommand) Reset() {
+	*x = PlaybackCommand{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlaybackCommand) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlaybackCommand) ProtoMessage() {}
+
+func (x *PlaybackCommand) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlaybackCommand.ProtoReflect.Descriptor instead.
+func (*PlaybackCommand) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *PlaybackCommand) GetCommandId() string {
+	if x != nil {
+		return x.CommandId
+	}
+	return ""
+}
+
+func (x *PlaybackCommand) GetTargetStreamId() string {
+	if x != nil {
+		return x.TargetStreamId
+	}
+	return ""
+}
+
+func (x *PlaybackCommand) GetTargetDeviceId() string {
+	if x != nil {
+		return x.TargetDeviceId
+	}
+	return ""
+}
+
+func (x *PlaybackCommand) GetType() PlaybackCommandType {
+	if x != nil {
+		return x.Type
+	}
+	return PlaybackCommandType_PLAYBACK_COMMAND_TYPE_UNSPECIFIED
+}
+
+func (x *PlaybackCommand) GetPositionMs() int64 {
+	if x != nil && x.PositionMs != nil {
+		return *x.PositionMs
+	}
+	return 0
+}
+
+func (x *PlaybackCommand) GetQueue() *PlaybackQueue {
+	if x != nil {
+		return x.Queue
+	}
+	return nil
+}
+
+func (x *PlaybackCommand) GetIssuedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.IssuedAt
+	}
+	return nil
+}
+
+func (x *PlaybackCommand) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+type PlaybackWatchSnapshot struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Streams       []*PlaybackStream      `protobuf:"bytes,1,rep,name=streams,proto3" json:"streams,omitempty"`
+	ServerTime    *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=server_time,json=serverTime,proto3" json:"server_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlaybackWatchSnapshot) Reset() {
+	*x = PlaybackWatchSnapshot{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlaybackWatchSnapshot) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlaybackWatchSnapshot) ProtoMessage() {}
+
+func (x *PlaybackWatchSnapshot) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlaybackWatchSnapshot.ProtoReflect.Descriptor instead.
+func (*PlaybackWatchSnapshot) Descriptor() ([]byte, []int) {
 	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *PlaybackWatchSnapshot) GetStreams() []*PlaybackStream {
+	if x != nil {
+		return x.Streams
+	}
+	return nil
+}
+
+func (x *PlaybackWatchSnapshot) GetServerTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ServerTime
+	}
+	return nil
+}
+
+type PlaybackStreamUpsert struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Stream        *PlaybackStream        `protobuf:"bytes,1,opt,name=stream,proto3" json:"stream,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlaybackStreamUpsert) Reset() {
+	*x = PlaybackStreamUpsert{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlaybackStreamUpsert) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlaybackStreamUpsert) ProtoMessage() {}
+
+func (x *PlaybackStreamUpsert) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlaybackStreamUpsert.ProtoReflect.Descriptor instead.
+func (*PlaybackStreamUpsert) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *PlaybackStreamUpsert) GetStream() *PlaybackStream {
+	if x != nil {
+		return x.Stream
+	}
+	return nil
+}
+
+type PlaybackStreamRemoved struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	StreamId      string                 `protobuf:"bytes,1,opt,name=stream_id,json=streamId,proto3" json:"stream_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlaybackStreamRemoved) Reset() {
+	*x = PlaybackStreamRemoved{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlaybackStreamRemoved) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlaybackStreamRemoved) ProtoMessage() {}
+
+func (x *PlaybackStreamRemoved) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlaybackStreamRemoved.ProtoReflect.Descriptor instead.
+func (*PlaybackStreamRemoved) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *PlaybackStreamRemoved) GetStreamId() string {
+	if x != nil {
+		return x.StreamId
+	}
+	return ""
+}
+
+type PlaybackHeartbeat struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlaybackHeartbeat) Reset() {
+	*x = PlaybackHeartbeat{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlaybackHeartbeat) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlaybackHeartbeat) ProtoMessage() {}
+
+func (x *PlaybackHeartbeat) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlaybackHeartbeat.ProtoReflect.Descriptor instead.
+func (*PlaybackHeartbeat) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{7}
+}
+
+type GetPlaybackCapabilities struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPlaybackCapabilities) Reset() {
+	*x = GetPlaybackCapabilities{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlaybackCapabilities) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlaybackCapabilities) ProtoMessage() {}
+
+func (x *GetPlaybackCapabilities) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPlaybackCapabilities.ProtoReflect.Descriptor instead.
+func (*GetPlaybackCapabilities) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{8}
+}
+
+type ReportPlaybackState struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReportPlaybackState) Reset() {
+	*x = ReportPlaybackState{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReportPlaybackState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReportPlaybackState) ProtoMessage() {}
+
+func (x *ReportPlaybackState) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReportPlaybackState.ProtoReflect.Descriptor instead.
+func (*ReportPlaybackState) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{9}
+}
+
+type ListPlaybackStreams struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPlaybackStreams) Reset() {
+	*x = ListPlaybackStreams{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPlaybackStreams) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPlaybackStreams) ProtoMessage() {}
+
+func (x *ListPlaybackStreams) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPlaybackStreams.ProtoReflect.Descriptor instead.
+func (*ListPlaybackStreams) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{10}
+}
+
+type WatchPlayback struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WatchPlayback) Reset() {
+	*x = WatchPlayback{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WatchPlayback) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WatchPlayback) ProtoMessage() {}
+
+func (x *WatchPlayback) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WatchPlayback.ProtoReflect.Descriptor instead.
+func (*WatchPlayback) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{11}
+}
+
+type SendPlaybackCommand struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendPlaybackCommand) Reset() {
+	*x = SendPlaybackCommand{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendPlaybackCommand) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendPlaybackCommand) ProtoMessage() {}
+
+func (x *SendPlaybackCommand) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendPlaybackCommand.ProtoReflect.Descriptor instead.
+func (*SendPlaybackCommand) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{12}
+}
+
+type ClosePlaybackStream struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClosePlaybackStream) Reset() {
+	*x = ClosePlaybackStream{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClosePlaybackStream) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClosePlaybackStream) ProtoMessage() {}
+
+func (x *ClosePlaybackStream) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClosePlaybackStream.ProtoReflect.Descriptor instead.
+func (*ClosePlaybackStream) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{13}
 }
 
 type PlaybackEvent struct {
@@ -337,7 +1145,7 @@ type PlaybackEvent struct {
 
 func (x *PlaybackEvent) Reset() {
 	*x = PlaybackEvent{}
-	mi := &file_zpotify_service_playback_proto_msgTypes[0]
+	mi := &file_zpotify_service_playback_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -349,7 +1157,7 @@ func (x *PlaybackEvent) String() string {
 func (*PlaybackEvent) ProtoMessage() {}
 
 func (x *PlaybackEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_playback_proto_msgTypes[0]
+	mi := &file_zpotify_service_playback_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -362,7 +1170,7 @@ func (x *PlaybackEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlaybackEvent.ProtoReflect.Descriptor instead.
 func (*PlaybackEvent) Descriptor() ([]byte, []int) {
-	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{0}
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *PlaybackEvent) GetEventId() string {
@@ -522,7 +1330,7 @@ type PlaybackEventResult struct {
 
 func (x *PlaybackEventResult) Reset() {
 	*x = PlaybackEventResult{}
-	mi := &file_zpotify_service_playback_proto_msgTypes[1]
+	mi := &file_zpotify_service_playback_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -534,7 +1342,7 @@ func (x *PlaybackEventResult) String() string {
 func (*PlaybackEventResult) ProtoMessage() {}
 
 func (x *PlaybackEventResult) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_playback_proto_msgTypes[1]
+	mi := &file_zpotify_service_playback_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -547,7 +1355,7 @@ func (x *PlaybackEventResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlaybackEventResult.ProtoReflect.Descriptor instead.
 func (*PlaybackEventResult) Descriptor() ([]byte, []int) {
-	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{1}
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *PlaybackEventResult) GetEventId() string {
@@ -572,7 +1380,7 @@ type ReportEvents struct {
 
 func (x *ReportEvents) Reset() {
 	*x = ReportEvents{}
-	mi := &file_zpotify_service_playback_proto_msgTypes[2]
+	mi := &file_zpotify_service_playback_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -584,7 +1392,7 @@ func (x *ReportEvents) String() string {
 func (*ReportEvents) ProtoMessage() {}
 
 func (x *ReportEvents) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_playback_proto_msgTypes[2]
+	mi := &file_zpotify_service_playback_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -597,7 +1405,901 @@ func (x *ReportEvents) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportEvents.ProtoReflect.Descriptor instead.
 func (*ReportEvents) Descriptor() ([]byte, []int) {
-	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{2}
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{16}
+}
+
+type PlaybackHistoryItem struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	ReporterId    string                 `protobuf:"bytes,2,opt,name=reporter_id,json=reporterId,proto3" json:"reporter_id,omitempty"`
+	SongId        int64                  `protobuf:"varint,3,opt,name=song_id,json=songId,proto3" json:"song_id,omitempty"`
+	FileId        int64                  `protobuf:"varint,4,opt,name=file_id,json=fileId,proto3" json:"file_id,omitempty"`
+	SongTitle     string                 `protobuf:"bytes,5,opt,name=song_title,json=songTitle,proto3" json:"song_title,omitempty"`
+	ArtistNames   string                 `protobuf:"bytes,6,opt,name=artist_names,json=artistNames,proto3" json:"artist_names,omitempty"`
+	ClientType    PlaybackClientType     `protobuf:"varint,7,opt,name=client_type,json=clientType,proto3,enum=zpotify_api.PlaybackClientType" json:"client_type,omitempty"`
+	ListenedMs    uint64                 `protobuf:"varint,8,opt,name=listened_ms,json=listenedMs,proto3" json:"listened_ms,omitempty"`
+	PositionMs    uint64                 `protobuf:"varint,9,opt,name=position_ms,json=positionMs,proto3" json:"position_ms,omitempty"`
+	EndReason     PlaybackEndReason      `protobuf:"varint,10,opt,name=end_reason,json=endReason,proto3,enum=zpotify_api.PlaybackEndReason" json:"end_reason,omitempty"`
+	OccurredAt    *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PlaybackHistoryItem) Reset() {
+	*x = PlaybackHistoryItem{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PlaybackHistoryItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PlaybackHistoryItem) ProtoMessage() {}
+
+func (x *PlaybackHistoryItem) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PlaybackHistoryItem.ProtoReflect.Descriptor instead.
+func (*PlaybackHistoryItem) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *PlaybackHistoryItem) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *PlaybackHistoryItem) GetReporterId() string {
+	if x != nil {
+		return x.ReporterId
+	}
+	return ""
+}
+
+func (x *PlaybackHistoryItem) GetSongId() int64 {
+	if x != nil {
+		return x.SongId
+	}
+	return 0
+}
+
+func (x *PlaybackHistoryItem) GetFileId() int64 {
+	if x != nil {
+		return x.FileId
+	}
+	return 0
+}
+
+func (x *PlaybackHistoryItem) GetSongTitle() string {
+	if x != nil {
+		return x.SongTitle
+	}
+	return ""
+}
+
+func (x *PlaybackHistoryItem) GetArtistNames() string {
+	if x != nil {
+		return x.ArtistNames
+	}
+	return ""
+}
+
+func (x *PlaybackHistoryItem) GetClientType() PlaybackClientType {
+	if x != nil {
+		return x.ClientType
+	}
+	return PlaybackClientType_PLAYBACK_CLIENT_TYPE_UNSPECIFIED
+}
+
+func (x *PlaybackHistoryItem) GetListenedMs() uint64 {
+	if x != nil {
+		return x.ListenedMs
+	}
+	return 0
+}
+
+func (x *PlaybackHistoryItem) GetPositionMs() uint64 {
+	if x != nil {
+		return x.PositionMs
+	}
+	return 0
+}
+
+func (x *PlaybackHistoryItem) GetEndReason() PlaybackEndReason {
+	if x != nil {
+		return x.EndReason
+	}
+	return PlaybackEndReason_PLAYBACK_END_REASON_UNSPECIFIED
+}
+
+func (x *PlaybackHistoryItem) GetOccurredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.OccurredAt
+	}
+	return nil
+}
+
+type GetPlaybackHistory struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPlaybackHistory) Reset() {
+	*x = GetPlaybackHistory{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlaybackHistory) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlaybackHistory) ProtoMessage() {}
+
+func (x *GetPlaybackHistory) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPlaybackHistory.ProtoReflect.Descriptor instead.
+func (*GetPlaybackHistory) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{18}
+}
+
+type GetPlaybackCapabilities_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPlaybackCapabilities_Request) Reset() {
+	*x = GetPlaybackCapabilities_Request{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlaybackCapabilities_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlaybackCapabilities_Request) ProtoMessage() {}
+
+func (x *GetPlaybackCapabilities_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPlaybackCapabilities_Request.ProtoReflect.Descriptor instead.
+func (*GetPlaybackCapabilities_Request) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{8, 0}
+}
+
+type GetPlaybackCapabilities_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Enabled       bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPlaybackCapabilities_Response) Reset() {
+	*x = GetPlaybackCapabilities_Response{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlaybackCapabilities_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlaybackCapabilities_Response) ProtoMessage() {}
+
+func (x *GetPlaybackCapabilities_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPlaybackCapabilities_Response.ProtoReflect.Descriptor instead.
+func (*GetPlaybackCapabilities_Response) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{8, 1}
+}
+
+func (x *GetPlaybackCapabilities_Response) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+type ReportPlaybackState_Request struct {
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	StreamId             string                 `protobuf:"bytes,1,opt,name=stream_id,json=streamId,proto3" json:"stream_id,omitempty"`
+	DeviceId             string                 `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	DeviceName           string                 `protobuf:"bytes,3,opt,name=device_name,json=deviceName,proto3" json:"device_name,omitempty"`
+	ClientType           PlaybackClientType     `protobuf:"varint,4,opt,name=client_type,json=clientType,proto3,enum=zpotify_api.PlaybackClientType" json:"client_type,omitempty"`
+	FileId               int64                  `protobuf:"varint,5,opt,name=file_id,json=fileId,proto3" json:"file_id,omitempty"`
+	SongId               *int64                 `protobuf:"varint,6,opt,name=song_id,json=songId,proto3,oneof" json:"song_id,omitempty"`
+	PositionMs           int64                  `protobuf:"varint,7,opt,name=position_ms,json=positionMs,proto3" json:"position_ms,omitempty"`
+	IsPlaying            bool                   `protobuf:"varint,8,opt,name=is_playing,json=isPlaying,proto3" json:"is_playing,omitempty"`
+	Queue                *PlaybackQueue         `protobuf:"bytes,9,opt,name=queue,proto3,oneof" json:"queue,omitempty"`
+	ClientSeq            uint64                 `protobuf:"varint,10,opt,name=client_seq,json=clientSeq,proto3" json:"client_seq,omitempty"`
+	LastAppliedCommandId string                 `protobuf:"bytes,11,opt,name=last_applied_command_id,json=lastAppliedCommandId,proto3" json:"last_applied_command_id,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *ReportPlaybackState_Request) Reset() {
+	*x = ReportPlaybackState_Request{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReportPlaybackState_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReportPlaybackState_Request) ProtoMessage() {}
+
+func (x *ReportPlaybackState_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReportPlaybackState_Request.ProtoReflect.Descriptor instead.
+func (*ReportPlaybackState_Request) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{9, 0}
+}
+
+func (x *ReportPlaybackState_Request) GetStreamId() string {
+	if x != nil {
+		return x.StreamId
+	}
+	return ""
+}
+
+func (x *ReportPlaybackState_Request) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *ReportPlaybackState_Request) GetDeviceName() string {
+	if x != nil {
+		return x.DeviceName
+	}
+	return ""
+}
+
+func (x *ReportPlaybackState_Request) GetClientType() PlaybackClientType {
+	if x != nil {
+		return x.ClientType
+	}
+	return PlaybackClientType_PLAYBACK_CLIENT_TYPE_UNSPECIFIED
+}
+
+func (x *ReportPlaybackState_Request) GetFileId() int64 {
+	if x != nil {
+		return x.FileId
+	}
+	return 0
+}
+
+func (x *ReportPlaybackState_Request) GetSongId() int64 {
+	if x != nil && x.SongId != nil {
+		return *x.SongId
+	}
+	return 0
+}
+
+func (x *ReportPlaybackState_Request) GetPositionMs() int64 {
+	if x != nil {
+		return x.PositionMs
+	}
+	return 0
+}
+
+func (x *ReportPlaybackState_Request) GetIsPlaying() bool {
+	if x != nil {
+		return x.IsPlaying
+	}
+	return false
+}
+
+func (x *ReportPlaybackState_Request) GetQueue() *PlaybackQueue {
+	if x != nil {
+		return x.Queue
+	}
+	return nil
+}
+
+func (x *ReportPlaybackState_Request) GetClientSeq() uint64 {
+	if x != nil {
+		return x.ClientSeq
+	}
+	return 0
+}
+
+func (x *ReportPlaybackState_Request) GetLastAppliedCommandId() string {
+	if x != nil {
+		return x.LastAppliedCommandId
+	}
+	return ""
+}
+
+type ReportPlaybackState_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Stream        *PlaybackStream        `protobuf:"bytes,1,opt,name=stream,proto3" json:"stream,omitempty"`
+	Accepted      bool                   `protobuf:"varint,2,opt,name=accepted,proto3" json:"accepted,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReportPlaybackState_Response) Reset() {
+	*x = ReportPlaybackState_Response{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReportPlaybackState_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReportPlaybackState_Response) ProtoMessage() {}
+
+func (x *ReportPlaybackState_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReportPlaybackState_Response.ProtoReflect.Descriptor instead.
+func (*ReportPlaybackState_Response) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{9, 1}
+}
+
+func (x *ReportPlaybackState_Response) GetStream() *PlaybackStream {
+	if x != nil {
+		return x.Stream
+	}
+	return nil
+}
+
+func (x *ReportPlaybackState_Response) GetAccepted() bool {
+	if x != nil {
+		return x.Accepted
+	}
+	return false
+}
+
+type ListPlaybackStreams_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPlaybackStreams_Request) Reset() {
+	*x = ListPlaybackStreams_Request{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPlaybackStreams_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPlaybackStreams_Request) ProtoMessage() {}
+
+func (x *ListPlaybackStreams_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPlaybackStreams_Request.ProtoReflect.Descriptor instead.
+func (*ListPlaybackStreams_Request) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{10, 0}
+}
+
+type ListPlaybackStreams_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Streams       []*PlaybackStream      `protobuf:"bytes,1,rep,name=streams,proto3" json:"streams,omitempty"`
+	ServerTime    *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=server_time,json=serverTime,proto3" json:"server_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPlaybackStreams_Response) Reset() {
+	*x = ListPlaybackStreams_Response{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPlaybackStreams_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPlaybackStreams_Response) ProtoMessage() {}
+
+func (x *ListPlaybackStreams_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPlaybackStreams_Response.ProtoReflect.Descriptor instead.
+func (*ListPlaybackStreams_Response) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{10, 1}
+}
+
+func (x *ListPlaybackStreams_Response) GetStreams() []*PlaybackStream {
+	if x != nil {
+		return x.Streams
+	}
+	return nil
+}
+
+func (x *ListPlaybackStreams_Response) GetServerTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ServerTime
+	}
+	return nil
+}
+
+type WatchPlayback_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DeviceId      string                 `protobuf:"bytes,1,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WatchPlayback_Request) Reset() {
+	*x = WatchPlayback_Request{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WatchPlayback_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WatchPlayback_Request) ProtoMessage() {}
+
+func (x *WatchPlayback_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WatchPlayback_Request.ProtoReflect.Descriptor instead.
+func (*WatchPlayback_Request) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{11, 0}
+}
+
+func (x *WatchPlayback_Request) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+type WatchPlayback_Response struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Event:
+	//
+	//	*WatchPlayback_Response_Snapshot
+	//	*WatchPlayback_Response_StreamUpsert
+	//	*WatchPlayback_Response_StreamRemoved
+	//	*WatchPlayback_Response_Command
+	//	*WatchPlayback_Response_Heartbeat
+	Event         isWatchPlayback_Response_Event `protobuf_oneof:"event"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WatchPlayback_Response) Reset() {
+	*x = WatchPlayback_Response{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WatchPlayback_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WatchPlayback_Response) ProtoMessage() {}
+
+func (x *WatchPlayback_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WatchPlayback_Response.ProtoReflect.Descriptor instead.
+func (*WatchPlayback_Response) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{11, 1}
+}
+
+func (x *WatchPlayback_Response) GetEvent() isWatchPlayback_Response_Event {
+	if x != nil {
+		return x.Event
+	}
+	return nil
+}
+
+func (x *WatchPlayback_Response) GetSnapshot() *PlaybackWatchSnapshot {
+	if x != nil {
+		if x, ok := x.Event.(*WatchPlayback_Response_Snapshot); ok {
+			return x.Snapshot
+		}
+	}
+	return nil
+}
+
+func (x *WatchPlayback_Response) GetStreamUpsert() *PlaybackStreamUpsert {
+	if x != nil {
+		if x, ok := x.Event.(*WatchPlayback_Response_StreamUpsert); ok {
+			return x.StreamUpsert
+		}
+	}
+	return nil
+}
+
+func (x *WatchPlayback_Response) GetStreamRemoved() *PlaybackStreamRemoved {
+	if x != nil {
+		if x, ok := x.Event.(*WatchPlayback_Response_StreamRemoved); ok {
+			return x.StreamRemoved
+		}
+	}
+	return nil
+}
+
+func (x *WatchPlayback_Response) GetCommand() *PlaybackCommand {
+	if x != nil {
+		if x, ok := x.Event.(*WatchPlayback_Response_Command); ok {
+			return x.Command
+		}
+	}
+	return nil
+}
+
+func (x *WatchPlayback_Response) GetHeartbeat() *PlaybackHeartbeat {
+	if x != nil {
+		if x, ok := x.Event.(*WatchPlayback_Response_Heartbeat); ok {
+			return x.Heartbeat
+		}
+	}
+	return nil
+}
+
+type isWatchPlayback_Response_Event interface {
+	isWatchPlayback_Response_Event()
+}
+
+type WatchPlayback_Response_Snapshot struct {
+	Snapshot *PlaybackWatchSnapshot `protobuf:"bytes,1,opt,name=snapshot,proto3,oneof"`
+}
+
+type WatchPlayback_Response_StreamUpsert struct {
+	StreamUpsert *PlaybackStreamUpsert `protobuf:"bytes,2,opt,name=stream_upsert,json=streamUpsert,proto3,oneof"`
+}
+
+type WatchPlayback_Response_StreamRemoved struct {
+	StreamRemoved *PlaybackStreamRemoved `protobuf:"bytes,3,opt,name=stream_removed,json=streamRemoved,proto3,oneof"`
+}
+
+type WatchPlayback_Response_Command struct {
+	Command *PlaybackCommand `protobuf:"bytes,4,opt,name=command,proto3,oneof"`
+}
+
+type WatchPlayback_Response_Heartbeat struct {
+	Heartbeat *PlaybackHeartbeat `protobuf:"bytes,5,opt,name=heartbeat,proto3,oneof"`
+}
+
+func (*WatchPlayback_Response_Snapshot) isWatchPlayback_Response_Event() {}
+
+func (*WatchPlayback_Response_StreamUpsert) isWatchPlayback_Response_Event() {}
+
+func (*WatchPlayback_Response_StreamRemoved) isWatchPlayback_Response_Event() {}
+
+func (*WatchPlayback_Response_Command) isWatchPlayback_Response_Event() {}
+
+func (*WatchPlayback_Response_Heartbeat) isWatchPlayback_Response_Event() {}
+
+type SendPlaybackCommand_Request struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	CommandId      string                 `protobuf:"bytes,1,opt,name=command_id,json=commandId,proto3" json:"command_id,omitempty"`
+	TargetStreamId string                 `protobuf:"bytes,2,opt,name=target_stream_id,json=targetStreamId,proto3" json:"target_stream_id,omitempty"`
+	Type           PlaybackCommandType    `protobuf:"varint,3,opt,name=type,proto3,enum=zpotify_api.PlaybackCommandType" json:"type,omitempty"`
+	PositionMs     *int64                 `protobuf:"varint,4,opt,name=position_ms,json=positionMs,proto3,oneof" json:"position_ms,omitempty"`
+	Queue          *PlaybackQueue         `protobuf:"bytes,5,opt,name=queue,proto3,oneof" json:"queue,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SendPlaybackCommand_Request) Reset() {
+	*x = SendPlaybackCommand_Request{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendPlaybackCommand_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendPlaybackCommand_Request) ProtoMessage() {}
+
+func (x *SendPlaybackCommand_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendPlaybackCommand_Request.ProtoReflect.Descriptor instead.
+func (*SendPlaybackCommand_Request) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{12, 0}
+}
+
+func (x *SendPlaybackCommand_Request) GetCommandId() string {
+	if x != nil {
+		return x.CommandId
+	}
+	return ""
+}
+
+func (x *SendPlaybackCommand_Request) GetTargetStreamId() string {
+	if x != nil {
+		return x.TargetStreamId
+	}
+	return ""
+}
+
+func (x *SendPlaybackCommand_Request) GetType() PlaybackCommandType {
+	if x != nil {
+		return x.Type
+	}
+	return PlaybackCommandType_PLAYBACK_COMMAND_TYPE_UNSPECIFIED
+}
+
+func (x *SendPlaybackCommand_Request) GetPositionMs() int64 {
+	if x != nil && x.PositionMs != nil {
+		return *x.PositionMs
+	}
+	return 0
+}
+
+func (x *SendPlaybackCommand_Request) GetQueue() *PlaybackQueue {
+	if x != nil {
+		return x.Queue
+	}
+	return nil
+}
+
+type SendPlaybackCommand_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Command       *PlaybackCommand       `protobuf:"bytes,1,opt,name=command,proto3" json:"command,omitempty"`
+	Delivered     bool                   `protobuf:"varint,2,opt,name=delivered,proto3" json:"delivered,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendPlaybackCommand_Response) Reset() {
+	*x = SendPlaybackCommand_Response{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendPlaybackCommand_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendPlaybackCommand_Response) ProtoMessage() {}
+
+func (x *SendPlaybackCommand_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendPlaybackCommand_Response.ProtoReflect.Descriptor instead.
+func (*SendPlaybackCommand_Response) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{12, 1}
+}
+
+func (x *SendPlaybackCommand_Response) GetCommand() *PlaybackCommand {
+	if x != nil {
+		return x.Command
+	}
+	return nil
+}
+
+func (x *SendPlaybackCommand_Response) GetDelivered() bool {
+	if x != nil {
+		return x.Delivered
+	}
+	return false
+}
+
+type ClosePlaybackStream_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	StreamId      string                 `protobuf:"bytes,1,opt,name=stream_id,json=streamId,proto3" json:"stream_id,omitempty"`
+	DeviceId      string                 `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClosePlaybackStream_Request) Reset() {
+	*x = ClosePlaybackStream_Request{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClosePlaybackStream_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClosePlaybackStream_Request) ProtoMessage() {}
+
+func (x *ClosePlaybackStream_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClosePlaybackStream_Request.ProtoReflect.Descriptor instead.
+func (*ClosePlaybackStream_Request) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{13, 0}
+}
+
+func (x *ClosePlaybackStream_Request) GetStreamId() string {
+	if x != nil {
+		return x.StreamId
+	}
+	return ""
+}
+
+func (x *ClosePlaybackStream_Request) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
+type ClosePlaybackStream_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClosePlaybackStream_Response) Reset() {
+	*x = ClosePlaybackStream_Response{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClosePlaybackStream_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClosePlaybackStream_Response) ProtoMessage() {}
+
+func (x *ClosePlaybackStream_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClosePlaybackStream_Response.ProtoReflect.Descriptor instead.
+func (*ClosePlaybackStream_Response) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{13, 1}
 }
 
 type ReportEvents_Request struct {
@@ -609,7 +2311,7 @@ type ReportEvents_Request struct {
 
 func (x *ReportEvents_Request) Reset() {
 	*x = ReportEvents_Request{}
-	mi := &file_zpotify_service_playback_proto_msgTypes[3]
+	mi := &file_zpotify_service_playback_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -621,7 +2323,7 @@ func (x *ReportEvents_Request) String() string {
 func (*ReportEvents_Request) ProtoMessage() {}
 
 func (x *ReportEvents_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_playback_proto_msgTypes[3]
+	mi := &file_zpotify_service_playback_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -634,7 +2336,7 @@ func (x *ReportEvents_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportEvents_Request.ProtoReflect.Descriptor instead.
 func (*ReportEvents_Request) Descriptor() ([]byte, []int) {
-	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{2, 0}
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{16, 0}
 }
 
 func (x *ReportEvents_Request) GetEvents() []*PlaybackEvent {
@@ -653,7 +2355,7 @@ type ReportEvents_Response struct {
 
 func (x *ReportEvents_Response) Reset() {
 	*x = ReportEvents_Response{}
-	mi := &file_zpotify_service_playback_proto_msgTypes[4]
+	mi := &file_zpotify_service_playback_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -665,7 +2367,7 @@ func (x *ReportEvents_Response) String() string {
 func (*ReportEvents_Response) ProtoMessage() {}
 
 func (x *ReportEvents_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_zpotify_service_playback_proto_msgTypes[4]
+	mi := &file_zpotify_service_playback_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -678,7 +2380,7 @@ func (x *ReportEvents_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportEvents_Response.ProtoReflect.Descriptor instead.
 func (*ReportEvents_Response) Descriptor() ([]byte, []int) {
-	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{2, 1}
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{16, 1}
 }
 
 func (x *ReportEvents_Response) GetResults() []*PlaybackEventResult {
@@ -688,11 +2390,236 @@ func (x *ReportEvents_Response) GetResults() []*PlaybackEventResult {
 	return nil
 }
 
+type GetPlaybackHistory_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Limit         int32                  `protobuf:"varint,1,opt,name=limit,proto3" json:"limit,omitempty"`
+	PageToken     string                 `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPlaybackHistory_Request) Reset() {
+	*x = GetPlaybackHistory_Request{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlaybackHistory_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlaybackHistory_Request) ProtoMessage() {}
+
+func (x *GetPlaybackHistory_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPlaybackHistory_Request.ProtoReflect.Descriptor instead.
+func (*GetPlaybackHistory_Request) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{18, 0}
+}
+
+func (x *GetPlaybackHistory_Request) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *GetPlaybackHistory_Request) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type GetPlaybackHistory_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*PlaybackHistoryItem `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPlaybackHistory_Response) Reset() {
+	*x = GetPlaybackHistory_Response{}
+	mi := &file_zpotify_service_playback_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPlaybackHistory_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPlaybackHistory_Response) ProtoMessage() {}
+
+func (x *GetPlaybackHistory_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_zpotify_service_playback_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPlaybackHistory_Response.ProtoReflect.Descriptor instead.
+func (*GetPlaybackHistory_Response) Descriptor() ([]byte, []int) {
+	return file_zpotify_service_playback_proto_rawDescGZIP(), []int{18, 1}
+}
+
+func (x *GetPlaybackHistory_Response) GetItems() []*PlaybackHistoryItem {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *GetPlaybackHistory_Response) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
 var File_zpotify_service_playback_proto protoreflect.FileDescriptor
 
 const file_zpotify_service_playback_proto_rawDesc = "" +
 	"\n" +
-	"\x1ezpotify_service_playback.proto\x12\vzpotify_api\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\tnpm.proto\"\xd7\x06\n" +
+	"\x1ezpotify_service_playback.proto\x12\vzpotify_api\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\tnpm.proto\"V\n" +
+	"\x11PlaybackQueueItem\x12\x17\n" +
+	"\afile_id\x18\x01 \x01(\x03R\x06fileId\x12\x1c\n" +
+	"\asong_id\x18\x02 \x01(\x03H\x00R\x06songId\x88\x01\x01B\n" +
+	"\n" +
+	"\b_song_id\"\xae\x01\n" +
+	"\rPlaybackQueue\x126\n" +
+	"\x06tracks\x18\x01 \x03(\v2\x1e.zpotify_api.PlaybackQueueItemR\x06tracks\x12#\n" +
+	"\rcurrent_index\x18\x02 \x01(\rR\fcurrentIndex\x12!\n" +
+	"\fcontext_type\x18\x03 \x01(\tR\vcontextType\x12\x1d\n" +
+	"\n" +
+	"context_id\x18\x04 \x01(\tR\tcontextId\"\xe5\x03\n" +
+	"\x0ePlaybackStream\x12\x1b\n" +
+	"\tstream_id\x18\x01 \x01(\tR\bstreamId\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\x1f\n" +
+	"\vdevice_name\x18\x03 \x01(\tR\n" +
+	"deviceName\x12@\n" +
+	"\vclient_type\x18\x04 \x01(\x0e2\x1f.zpotify_api.PlaybackClientTypeR\n" +
+	"clientType\x12\x17\n" +
+	"\afile_id\x18\x05 \x01(\x03R\x06fileId\x12\x1c\n" +
+	"\asong_id\x18\x06 \x01(\x03H\x00R\x06songId\x88\x01\x01\x12\x1f\n" +
+	"\vposition_ms\x18\a \x01(\x03R\n" +
+	"positionMs\x12\x1d\n" +
+	"\n" +
+	"is_playing\x18\b \x01(\bR\tisPlaying\x125\n" +
+	"\x05queue\x18\t \x01(\v2\x1a.zpotify_api.PlaybackQueueH\x01R\x05queue\x88\x01\x01\x12\x1a\n" +
+	"\brevision\x18\n" +
+	" \x01(\x04R\brevision\x129\n" +
+	"\n" +
+	"updated_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1b\n" +
+	"\tis_online\x18\f \x01(\bR\bisOnlineB\n" +
+	"\n" +
+	"\b_song_idB\b\n" +
+	"\x06_queue\"\xa5\x03\n" +
+	"\x0fPlaybackCommand\x12\x1d\n" +
+	"\n" +
+	"command_id\x18\x01 \x01(\tR\tcommandId\x12(\n" +
+	"\x10target_stream_id\x18\x02 \x01(\tR\x0etargetStreamId\x12(\n" +
+	"\x10target_device_id\x18\x03 \x01(\tR\x0etargetDeviceId\x124\n" +
+	"\x04type\x18\x04 \x01(\x0e2 .zpotify_api.PlaybackCommandTypeR\x04type\x12$\n" +
+	"\vposition_ms\x18\x05 \x01(\x03H\x00R\n" +
+	"positionMs\x88\x01\x01\x125\n" +
+	"\x05queue\x18\x06 \x01(\v2\x1a.zpotify_api.PlaybackQueueH\x01R\x05queue\x88\x01\x01\x127\n" +
+	"\tissued_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\bissuedAt\x129\n" +
+	"\n" +
+	"expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAtB\x0e\n" +
+	"\f_position_msB\b\n" +
+	"\x06_queue\"\x8b\x01\n" +
+	"\x15PlaybackWatchSnapshot\x125\n" +
+	"\astreams\x18\x01 \x03(\v2\x1b.zpotify_api.PlaybackStreamR\astreams\x12;\n" +
+	"\vserver_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"serverTime\"K\n" +
+	"\x14PlaybackStreamUpsert\x123\n" +
+	"\x06stream\x18\x01 \x01(\v2\x1b.zpotify_api.PlaybackStreamR\x06stream\"4\n" +
+	"\x15PlaybackStreamRemoved\x12\x1b\n" +
+	"\tstream_id\x18\x01 \x01(\tR\bstreamId\"\x13\n" +
+	"\x11PlaybackHeartbeat\"J\n" +
+	"\x17GetPlaybackCapabilities\x1a\t\n" +
+	"\aRequest\x1a$\n" +
+	"\bResponse\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\"\xb5\x04\n" +
+	"\x13ReportPlaybackState\x1a\xc0\x03\n" +
+	"\aRequest\x12\x1b\n" +
+	"\tstream_id\x18\x01 \x01(\tR\bstreamId\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\x1f\n" +
+	"\vdevice_name\x18\x03 \x01(\tR\n" +
+	"deviceName\x12@\n" +
+	"\vclient_type\x18\x04 \x01(\x0e2\x1f.zpotify_api.PlaybackClientTypeR\n" +
+	"clientType\x12\x17\n" +
+	"\afile_id\x18\x05 \x01(\x03R\x06fileId\x12\x1c\n" +
+	"\asong_id\x18\x06 \x01(\x03H\x00R\x06songId\x88\x01\x01\x12\x1f\n" +
+	"\vposition_ms\x18\a \x01(\x03R\n" +
+	"positionMs\x12\x1d\n" +
+	"\n" +
+	"is_playing\x18\b \x01(\bR\tisPlaying\x125\n" +
+	"\x05queue\x18\t \x01(\v2\x1a.zpotify_api.PlaybackQueueH\x01R\x05queue\x88\x01\x01\x12\x1d\n" +
+	"\n" +
+	"client_seq\x18\n" +
+	" \x01(\x04R\tclientSeq\x125\n" +
+	"\x17last_applied_command_id\x18\v \x01(\tR\x14lastAppliedCommandIdB\n" +
+	"\n" +
+	"\b_song_idB\b\n" +
+	"\x06_queue\x1a[\n" +
+	"\bResponse\x123\n" +
+	"\x06stream\x18\x01 \x01(\v2\x1b.zpotify_api.PlaybackStreamR\x06stream\x12\x1a\n" +
+	"\baccepted\x18\x02 \x01(\bR\baccepted\"\xa0\x01\n" +
+	"\x13ListPlaybackStreams\x1a\t\n" +
+	"\aRequest\x1a~\n" +
+	"\bResponse\x125\n" +
+	"\astreams\x18\x01 \x03(\v2\x1b.zpotify_api.PlaybackStreamR\astreams\x12;\n" +
+	"\vserver_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"serverTime\"\xa0\x03\n" +
+	"\rWatchPlayback\x1a&\n" +
+	"\aRequest\x12\x1b\n" +
+	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\x1a\xe6\x02\n" +
+	"\bResponse\x12@\n" +
+	"\bsnapshot\x18\x01 \x01(\v2\".zpotify_api.PlaybackWatchSnapshotH\x00R\bsnapshot\x12H\n" +
+	"\rstream_upsert\x18\x02 \x01(\v2!.zpotify_api.PlaybackStreamUpsertH\x00R\fstreamUpsert\x12K\n" +
+	"\x0estream_removed\x18\x03 \x01(\v2\".zpotify_api.PlaybackStreamRemovedH\x00R\rstreamRemoved\x128\n" +
+	"\acommand\x18\x04 \x01(\v2\x1c.zpotify_api.PlaybackCommandH\x00R\acommand\x12>\n" +
+	"\theartbeat\x18\x05 \x01(\v2\x1e.zpotify_api.PlaybackHeartbeatH\x00R\theartbeatB\a\n" +
+	"\x05event\"\xf9\x02\n" +
+	"\x13SendPlaybackCommand\x1a\xff\x01\n" +
+	"\aRequest\x12\x1d\n" +
+	"\n" +
+	"command_id\x18\x01 \x01(\tR\tcommandId\x12(\n" +
+	"\x10target_stream_id\x18\x02 \x01(\tR\x0etargetStreamId\x124\n" +
+	"\x04type\x18\x03 \x01(\x0e2 .zpotify_api.PlaybackCommandTypeR\x04type\x12$\n" +
+	"\vposition_ms\x18\x04 \x01(\x03H\x00R\n" +
+	"positionMs\x88\x01\x01\x125\n" +
+	"\x05queue\x18\x05 \x01(\v2\x1a.zpotify_api.PlaybackQueueH\x01R\x05queue\x88\x01\x01B\x0e\n" +
+	"\f_position_msB\b\n" +
+	"\x06_queue\x1a`\n" +
+	"\bResponse\x126\n" +
+	"\acommand\x18\x01 \x01(\v2\x1c.zpotify_api.PlaybackCommandR\acommand\x12\x1c\n" +
+	"\tdelivered\x18\x02 \x01(\bR\tdelivered\"f\n" +
+	"\x13ClosePlaybackStream\x1aC\n" +
+	"\aRequest\x12\x1b\n" +
+	"\tstream_id\x18\x01 \x01(\tR\bstreamId\x12\x1b\n" +
+	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x1a\n" +
+	"\n" +
+	"\bResponse\"\xd7\x06\n" +
 	"\rPlaybackEvent\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12\x1f\n" +
 	"\vreporter_id\x18\x02 \x01(\tR\n" +
@@ -733,7 +2660,49 @@ const file_zpotify_service_playback_proto_rawDesc = "" +
 	"\aRequest\x122\n" +
 	"\x06events\x18\x01 \x03(\v2\x1a.zpotify_api.PlaybackEventR\x06events\x1aF\n" +
 	"\bResponse\x12:\n" +
-	"\aresults\x18\x01 \x03(\v2 .zpotify_api.PlaybackEventResultR\aresults*\x9d\x01\n" +
+	"\aresults\x18\x01 \x03(\v2 .zpotify_api.PlaybackEventResultR\aresults\"\xc9\x03\n" +
+	"\x13PlaybackHistoryItem\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\x12\x1f\n" +
+	"\vreporter_id\x18\x02 \x01(\tR\n" +
+	"reporterId\x12\x17\n" +
+	"\asong_id\x18\x03 \x01(\x03R\x06songId\x12\x17\n" +
+	"\afile_id\x18\x04 \x01(\x03R\x06fileId\x12\x1d\n" +
+	"\n" +
+	"song_title\x18\x05 \x01(\tR\tsongTitle\x12!\n" +
+	"\fartist_names\x18\x06 \x01(\tR\vartistNames\x12@\n" +
+	"\vclient_type\x18\a \x01(\x0e2\x1f.zpotify_api.PlaybackClientTypeR\n" +
+	"clientType\x12\x1f\n" +
+	"\vlistened_ms\x18\b \x01(\x04R\n" +
+	"listenedMs\x12\x1f\n" +
+	"\vposition_ms\x18\t \x01(\x04R\n" +
+	"positionMs\x12=\n" +
+	"\n" +
+	"end_reason\x18\n" +
+	" \x01(\x0e2\x1e.zpotify_api.PlaybackEndReasonR\tendReason\x12;\n" +
+	"\voccurred_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"occurredAt\"\xc0\x01\n" +
+	"\x12GetPlaybackHistory\x1a>\n" +
+	"\aRequest\x12\x14\n" +
+	"\x05limit\x18\x01 \x01(\x05R\x05limit\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x02 \x01(\tR\tpageToken\x1aj\n" +
+	"\bResponse\x126\n" +
+	"\x05items\x18\x01 \x03(\v2 .zpotify_api.PlaybackHistoryItemR\x05items\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken*\x9c\x01\n" +
+	"\x12PlaybackClientType\x12$\n" +
+	" PLAYBACK_CLIENT_TYPE_UNSPECIFIED\x10\x00\x12 \n" +
+	"\x1cPLAYBACK_CLIENT_TYPE_ANDROID\x10\x01\x12\x1c\n" +
+	"\x18PLAYBACK_CLIENT_TYPE_WEB\x10\x02\x12 \n" +
+	"\x1cPLAYBACK_CLIENT_TYPE_DESKTOP\x10\x03*\x87\x02\n" +
+	"\x13PlaybackCommandType\x12%\n" +
+	"!PLAYBACK_COMMAND_TYPE_UNSPECIFIED\x10\x00\x12\x1e\n" +
+	"\x1aPLAYBACK_COMMAND_TYPE_PLAY\x10\x01\x12\x1f\n" +
+	"\x1bPLAYBACK_COMMAND_TYPE_PAUSE\x10\x02\x12\x1e\n" +
+	"\x1aPLAYBACK_COMMAND_TYPE_NEXT\x10\x03\x12\"\n" +
+	"\x1ePLAYBACK_COMMAND_TYPE_PREVIOUS\x10\x04\x12\x1e\n" +
+	"\x1aPLAYBACK_COMMAND_TYPE_SEEK\x10\x05\x12$\n" +
+	" PLAYBACK_COMMAND_TYPE_PLAY_QUEUE\x10\x06*\x9d\x01\n" +
 	"\x11PlaybackEventType\x12#\n" +
 	"\x1fPLAYBACK_EVENT_TYPE_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bPLAYBACK_EVENT_TYPE_STARTED\x10\x01\x12 \n" +
@@ -747,11 +2716,7 @@ const file_zpotify_service_playback_proto_rawDesc = "" +
 	"\x1ePLAYBACK_END_REASON_APP_CLOSED\x10\x04\x12\x1d\n" +
 	"\x19PLAYBACK_END_REASON_ERROR\x10\x05\x12\x1e\n" +
 	"\x1aPLAYBACK_END_REASON_LOGOUT\x10\x06\x12'\n" +
-	"#PLAYBACK_END_REASON_SESSION_EXPIRED\x10\a*z\n" +
-	"\x12PlaybackClientType\x12$\n" +
-	" PLAYBACK_CLIENT_TYPE_UNSPECIFIED\x10\x00\x12 \n" +
-	"\x1cPLAYBACK_CLIENT_TYPE_ANDROID\x10\x01\x12\x1c\n" +
-	"\x18PLAYBACK_CLIENT_TYPE_WEB\x10\x02*\xc9\x02\n" +
+	"#PLAYBACK_END_REASON_SESSION_EXPIRED\x10\a*\xc9\x02\n" +
 	"\x12PlaybackSourceType\x12$\n" +
 	" PLAYBACK_SOURCE_TYPE_UNSPECIFIED\x10\x00\x12\"\n" +
 	"\x1ePLAYBACK_SOURCE_TYPE_FAVORITES\x10\x01\x12!\n" +
@@ -766,9 +2731,16 @@ const file_zpotify_service_playback_proto_rawDesc = "" +
 	"\"PLAYBACK_RESULT_STATUS_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fPLAYBACK_RESULT_STATUS_ACCEPTED\x10\x01\x12&\n" +
 	"\"PLAYBACK_RESULT_STATUS_RETRY_LATER\x10\x02\x12#\n" +
-	"\x1fPLAYBACK_RESULT_STATUS_REJECTED\x10\x032\x85\x01\n" +
+	"\x1fPLAYBACK_RESULT_STATUS_REJECTED\x10\x032\xed\b\n" +
 	"\vPlaybackAPI\x12v\n" +
-	"\fReportEvents\x12!.zpotify_api.ReportEvents.Request\x1a\".zpotify_api.ReportEvents.Response\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/playback/eventsBA\x92\x82\x19\f@zpotify/api\n" +
+	"\fReportEvents\x12!.zpotify_api.ReportEvents.Request\x1a\".zpotify_api.ReportEvents.Response\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/playback/events\x12\x9a\x01\n" +
+	"\x17GetPlaybackCapabilities\x12,.zpotify_api.GetPlaybackCapabilities.Request\x1a-.zpotify_api.GetPlaybackCapabilities.Response\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/playback/capabilities\x12\x91\x01\n" +
+	"\x13ReportPlaybackState\x12(.zpotify_api.ReportPlaybackState.Request\x1a).zpotify_api.ReportPlaybackState.Response\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/playback/state/report\x12\x89\x01\n" +
+	"\x13ListPlaybackStreams\x12(.zpotify_api.ListPlaybackStreams.Request\x1a).zpotify_api.ListPlaybackStreams.Response\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/playback/streams\x12z\n" +
+	"\rWatchPlayback\x12\".zpotify_api.WatchPlayback.Request\x1a#.zpotify_api.WatchPlayback.Response\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/playback/watch0\x01\x12\x8c\x01\n" +
+	"\x13SendPlaybackCommand\x12(.zpotify_api.SendPlaybackCommand.Request\x1a).zpotify_api.SendPlaybackCommand.Response\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/playback/command\x12\x91\x01\n" +
+	"\x13ClosePlaybackStream\x12(.zpotify_api.ClosePlaybackStream.Request\x1a).zpotify_api.ClosePlaybackStream.Response\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/playback/stream/close\x12\x89\x01\n" +
+	"\x12GetPlaybackHistory\x12'.zpotify_api.GetPlaybackHistory.Request\x1a(.zpotify_api.GetPlaybackHistory.Response\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/playback/historyBA\x92\x82\x19\f@zpotify/api\n" +
 	"\x13ru.zpotify.api.grpcP\x01Z\x18/zpotify_api;zpotify_apib\x06proto3"
 
 var (
@@ -783,37 +2755,110 @@ func file_zpotify_service_playback_proto_rawDescGZIP() []byte {
 	return file_zpotify_service_playback_proto_rawDescData
 }
 
-var file_zpotify_service_playback_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_zpotify_service_playback_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_zpotify_service_playback_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_zpotify_service_playback_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_zpotify_service_playback_proto_goTypes = []any{
-	(PlaybackEventType)(0),        // 0: zpotify_api.PlaybackEventType
-	(PlaybackEndReason)(0),        // 1: zpotify_api.PlaybackEndReason
-	(PlaybackClientType)(0),       // 2: zpotify_api.PlaybackClientType
-	(PlaybackSourceType)(0),       // 3: zpotify_api.PlaybackSourceType
-	(PlaybackResultStatus)(0),     // 4: zpotify_api.PlaybackResultStatus
-	(*PlaybackEvent)(nil),         // 5: zpotify_api.PlaybackEvent
-	(*PlaybackEventResult)(nil),   // 6: zpotify_api.PlaybackEventResult
-	(*ReportEvents)(nil),          // 7: zpotify_api.ReportEvents
-	(*ReportEvents_Request)(nil),  // 8: zpotify_api.ReportEvents.Request
-	(*ReportEvents_Response)(nil), // 9: zpotify_api.ReportEvents.Response
-	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
+	(PlaybackClientType)(0),                  // 0: zpotify_api.PlaybackClientType
+	(PlaybackCommandType)(0),                 // 1: zpotify_api.PlaybackCommandType
+	(PlaybackEventType)(0),                   // 2: zpotify_api.PlaybackEventType
+	(PlaybackEndReason)(0),                   // 3: zpotify_api.PlaybackEndReason
+	(PlaybackSourceType)(0),                  // 4: zpotify_api.PlaybackSourceType
+	(PlaybackResultStatus)(0),                // 5: zpotify_api.PlaybackResultStatus
+	(*PlaybackQueueItem)(nil),                // 6: zpotify_api.PlaybackQueueItem
+	(*PlaybackQueue)(nil),                    // 7: zpotify_api.PlaybackQueue
+	(*PlaybackStream)(nil),                   // 8: zpotify_api.PlaybackStream
+	(*PlaybackCommand)(nil),                  // 9: zpotify_api.PlaybackCommand
+	(*PlaybackWatchSnapshot)(nil),            // 10: zpotify_api.PlaybackWatchSnapshot
+	(*PlaybackStreamUpsert)(nil),             // 11: zpotify_api.PlaybackStreamUpsert
+	(*PlaybackStreamRemoved)(nil),            // 12: zpotify_api.PlaybackStreamRemoved
+	(*PlaybackHeartbeat)(nil),                // 13: zpotify_api.PlaybackHeartbeat
+	(*GetPlaybackCapabilities)(nil),          // 14: zpotify_api.GetPlaybackCapabilities
+	(*ReportPlaybackState)(nil),              // 15: zpotify_api.ReportPlaybackState
+	(*ListPlaybackStreams)(nil),              // 16: zpotify_api.ListPlaybackStreams
+	(*WatchPlayback)(nil),                    // 17: zpotify_api.WatchPlayback
+	(*SendPlaybackCommand)(nil),              // 18: zpotify_api.SendPlaybackCommand
+	(*ClosePlaybackStream)(nil),              // 19: zpotify_api.ClosePlaybackStream
+	(*PlaybackEvent)(nil),                    // 20: zpotify_api.PlaybackEvent
+	(*PlaybackEventResult)(nil),              // 21: zpotify_api.PlaybackEventResult
+	(*ReportEvents)(nil),                     // 22: zpotify_api.ReportEvents
+	(*PlaybackHistoryItem)(nil),              // 23: zpotify_api.PlaybackHistoryItem
+	(*GetPlaybackHistory)(nil),               // 24: zpotify_api.GetPlaybackHistory
+	(*GetPlaybackCapabilities_Request)(nil),  // 25: zpotify_api.GetPlaybackCapabilities.Request
+	(*GetPlaybackCapabilities_Response)(nil), // 26: zpotify_api.GetPlaybackCapabilities.Response
+	(*ReportPlaybackState_Request)(nil),      // 27: zpotify_api.ReportPlaybackState.Request
+	(*ReportPlaybackState_Response)(nil),     // 28: zpotify_api.ReportPlaybackState.Response
+	(*ListPlaybackStreams_Request)(nil),      // 29: zpotify_api.ListPlaybackStreams.Request
+	(*ListPlaybackStreams_Response)(nil),     // 30: zpotify_api.ListPlaybackStreams.Response
+	(*WatchPlayback_Request)(nil),            // 31: zpotify_api.WatchPlayback.Request
+	(*WatchPlayback_Response)(nil),           // 32: zpotify_api.WatchPlayback.Response
+	(*SendPlaybackCommand_Request)(nil),      // 33: zpotify_api.SendPlaybackCommand.Request
+	(*SendPlaybackCommand_Response)(nil),     // 34: zpotify_api.SendPlaybackCommand.Response
+	(*ClosePlaybackStream_Request)(nil),      // 35: zpotify_api.ClosePlaybackStream.Request
+	(*ClosePlaybackStream_Response)(nil),     // 36: zpotify_api.ClosePlaybackStream.Response
+	(*ReportEvents_Request)(nil),             // 37: zpotify_api.ReportEvents.Request
+	(*ReportEvents_Response)(nil),            // 38: zpotify_api.ReportEvents.Response
+	(*GetPlaybackHistory_Request)(nil),       // 39: zpotify_api.GetPlaybackHistory.Request
+	(*GetPlaybackHistory_Response)(nil),      // 40: zpotify_api.GetPlaybackHistory.Response
+	(*timestamppb.Timestamp)(nil),            // 41: google.protobuf.Timestamp
 }
 var file_zpotify_service_playback_proto_depIdxs = []int32{
-	0,  // 0: zpotify_api.PlaybackEvent.type:type_name -> zpotify_api.PlaybackEventType
-	3,  // 1: zpotify_api.PlaybackEvent.source_type:type_name -> zpotify_api.PlaybackSourceType
-	1,  // 2: zpotify_api.PlaybackEvent.end_reason:type_name -> zpotify_api.PlaybackEndReason
-	2,  // 3: zpotify_api.PlaybackEvent.client_type:type_name -> zpotify_api.PlaybackClientType
-	10, // 4: zpotify_api.PlaybackEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	4,  // 5: zpotify_api.PlaybackEventResult.status:type_name -> zpotify_api.PlaybackResultStatus
-	5,  // 6: zpotify_api.ReportEvents.Request.events:type_name -> zpotify_api.PlaybackEvent
-	6,  // 7: zpotify_api.ReportEvents.Response.results:type_name -> zpotify_api.PlaybackEventResult
-	8,  // 8: zpotify_api.PlaybackAPI.ReportEvents:input_type -> zpotify_api.ReportEvents.Request
-	9,  // 9: zpotify_api.PlaybackAPI.ReportEvents:output_type -> zpotify_api.ReportEvents.Response
-	9,  // [9:10] is the sub-list for method output_type
-	8,  // [8:9] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	6,  // 0: zpotify_api.PlaybackQueue.tracks:type_name -> zpotify_api.PlaybackQueueItem
+	0,  // 1: zpotify_api.PlaybackStream.client_type:type_name -> zpotify_api.PlaybackClientType
+	7,  // 2: zpotify_api.PlaybackStream.queue:type_name -> zpotify_api.PlaybackQueue
+	41, // 3: zpotify_api.PlaybackStream.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 4: zpotify_api.PlaybackCommand.type:type_name -> zpotify_api.PlaybackCommandType
+	7,  // 5: zpotify_api.PlaybackCommand.queue:type_name -> zpotify_api.PlaybackQueue
+	41, // 6: zpotify_api.PlaybackCommand.issued_at:type_name -> google.protobuf.Timestamp
+	41, // 7: zpotify_api.PlaybackCommand.expires_at:type_name -> google.protobuf.Timestamp
+	8,  // 8: zpotify_api.PlaybackWatchSnapshot.streams:type_name -> zpotify_api.PlaybackStream
+	41, // 9: zpotify_api.PlaybackWatchSnapshot.server_time:type_name -> google.protobuf.Timestamp
+	8,  // 10: zpotify_api.PlaybackStreamUpsert.stream:type_name -> zpotify_api.PlaybackStream
+	2,  // 11: zpotify_api.PlaybackEvent.type:type_name -> zpotify_api.PlaybackEventType
+	4,  // 12: zpotify_api.PlaybackEvent.source_type:type_name -> zpotify_api.PlaybackSourceType
+	3,  // 13: zpotify_api.PlaybackEvent.end_reason:type_name -> zpotify_api.PlaybackEndReason
+	0,  // 14: zpotify_api.PlaybackEvent.client_type:type_name -> zpotify_api.PlaybackClientType
+	41, // 15: zpotify_api.PlaybackEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	5,  // 16: zpotify_api.PlaybackEventResult.status:type_name -> zpotify_api.PlaybackResultStatus
+	0,  // 17: zpotify_api.PlaybackHistoryItem.client_type:type_name -> zpotify_api.PlaybackClientType
+	3,  // 18: zpotify_api.PlaybackHistoryItem.end_reason:type_name -> zpotify_api.PlaybackEndReason
+	41, // 19: zpotify_api.PlaybackHistoryItem.occurred_at:type_name -> google.protobuf.Timestamp
+	0,  // 20: zpotify_api.ReportPlaybackState.Request.client_type:type_name -> zpotify_api.PlaybackClientType
+	7,  // 21: zpotify_api.ReportPlaybackState.Request.queue:type_name -> zpotify_api.PlaybackQueue
+	8,  // 22: zpotify_api.ReportPlaybackState.Response.stream:type_name -> zpotify_api.PlaybackStream
+	8,  // 23: zpotify_api.ListPlaybackStreams.Response.streams:type_name -> zpotify_api.PlaybackStream
+	41, // 24: zpotify_api.ListPlaybackStreams.Response.server_time:type_name -> google.protobuf.Timestamp
+	10, // 25: zpotify_api.WatchPlayback.Response.snapshot:type_name -> zpotify_api.PlaybackWatchSnapshot
+	11, // 26: zpotify_api.WatchPlayback.Response.stream_upsert:type_name -> zpotify_api.PlaybackStreamUpsert
+	12, // 27: zpotify_api.WatchPlayback.Response.stream_removed:type_name -> zpotify_api.PlaybackStreamRemoved
+	9,  // 28: zpotify_api.WatchPlayback.Response.command:type_name -> zpotify_api.PlaybackCommand
+	13, // 29: zpotify_api.WatchPlayback.Response.heartbeat:type_name -> zpotify_api.PlaybackHeartbeat
+	1,  // 30: zpotify_api.SendPlaybackCommand.Request.type:type_name -> zpotify_api.PlaybackCommandType
+	7,  // 31: zpotify_api.SendPlaybackCommand.Request.queue:type_name -> zpotify_api.PlaybackQueue
+	9,  // 32: zpotify_api.SendPlaybackCommand.Response.command:type_name -> zpotify_api.PlaybackCommand
+	20, // 33: zpotify_api.ReportEvents.Request.events:type_name -> zpotify_api.PlaybackEvent
+	21, // 34: zpotify_api.ReportEvents.Response.results:type_name -> zpotify_api.PlaybackEventResult
+	23, // 35: zpotify_api.GetPlaybackHistory.Response.items:type_name -> zpotify_api.PlaybackHistoryItem
+	37, // 36: zpotify_api.PlaybackAPI.ReportEvents:input_type -> zpotify_api.ReportEvents.Request
+	25, // 37: zpotify_api.PlaybackAPI.GetPlaybackCapabilities:input_type -> zpotify_api.GetPlaybackCapabilities.Request
+	27, // 38: zpotify_api.PlaybackAPI.ReportPlaybackState:input_type -> zpotify_api.ReportPlaybackState.Request
+	29, // 39: zpotify_api.PlaybackAPI.ListPlaybackStreams:input_type -> zpotify_api.ListPlaybackStreams.Request
+	31, // 40: zpotify_api.PlaybackAPI.WatchPlayback:input_type -> zpotify_api.WatchPlayback.Request
+	33, // 41: zpotify_api.PlaybackAPI.SendPlaybackCommand:input_type -> zpotify_api.SendPlaybackCommand.Request
+	35, // 42: zpotify_api.PlaybackAPI.ClosePlaybackStream:input_type -> zpotify_api.ClosePlaybackStream.Request
+	39, // 43: zpotify_api.PlaybackAPI.GetPlaybackHistory:input_type -> zpotify_api.GetPlaybackHistory.Request
+	38, // 44: zpotify_api.PlaybackAPI.ReportEvents:output_type -> zpotify_api.ReportEvents.Response
+	26, // 45: zpotify_api.PlaybackAPI.GetPlaybackCapabilities:output_type -> zpotify_api.GetPlaybackCapabilities.Response
+	28, // 46: zpotify_api.PlaybackAPI.ReportPlaybackState:output_type -> zpotify_api.ReportPlaybackState.Response
+	30, // 47: zpotify_api.PlaybackAPI.ListPlaybackStreams:output_type -> zpotify_api.ListPlaybackStreams.Response
+	32, // 48: zpotify_api.PlaybackAPI.WatchPlayback:output_type -> zpotify_api.WatchPlayback.Response
+	34, // 49: zpotify_api.PlaybackAPI.SendPlaybackCommand:output_type -> zpotify_api.SendPlaybackCommand.Response
+	36, // 50: zpotify_api.PlaybackAPI.ClosePlaybackStream:output_type -> zpotify_api.ClosePlaybackStream.Response
+	40, // 51: zpotify_api.PlaybackAPI.GetPlaybackHistory:output_type -> zpotify_api.GetPlaybackHistory.Response
+	44, // [44:52] is the sub-list for method output_type
+	36, // [36:44] is the sub-list for method input_type
+	36, // [36:36] is the sub-list for extension type_name
+	36, // [36:36] is the sub-list for extension extendee
+	0,  // [0:36] is the sub-list for field type_name
 }
 
 func init() { file_zpotify_service_playback_proto_init() }
@@ -821,13 +2866,25 @@ func file_zpotify_service_playback_proto_init() {
 	if File_zpotify_service_playback_proto != nil {
 		return
 	}
+	file_zpotify_service_playback_proto_msgTypes[0].OneofWrappers = []any{}
+	file_zpotify_service_playback_proto_msgTypes[2].OneofWrappers = []any{}
+	file_zpotify_service_playback_proto_msgTypes[3].OneofWrappers = []any{}
+	file_zpotify_service_playback_proto_msgTypes[21].OneofWrappers = []any{}
+	file_zpotify_service_playback_proto_msgTypes[26].OneofWrappers = []any{
+		(*WatchPlayback_Response_Snapshot)(nil),
+		(*WatchPlayback_Response_StreamUpsert)(nil),
+		(*WatchPlayback_Response_StreamRemoved)(nil),
+		(*WatchPlayback_Response_Command)(nil),
+		(*WatchPlayback_Response_Heartbeat)(nil),
+	}
+	file_zpotify_service_playback_proto_msgTypes[27].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_zpotify_service_playback_proto_rawDesc), len(file_zpotify_service_playback_proto_rawDesc)),
-			NumEnums:      5,
-			NumMessages:   5,
+			NumEnums:      6,
+			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

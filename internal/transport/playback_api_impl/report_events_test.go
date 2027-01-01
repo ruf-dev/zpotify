@@ -29,7 +29,7 @@ func (f *fakePlaybackService) ReportEvents(_ context.Context, events []domain.Pl
 
 func Test_ReportEventsMapsContract(t *testing.T) {
 	playbackService := &fakePlaybackService{}
-	impl := &Impl{playbackService: playbackService}
+	impl := &Impl{stats: playbackService}
 	req := newReportEventsRequest()
 	response, err := impl.ReportEvents(context.Background(), req)
 	require.NoError(t, err)

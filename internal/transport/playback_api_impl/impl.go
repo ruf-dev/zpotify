@@ -14,13 +14,15 @@ import (
 
 type Impl struct {
 	zpotify_api.UnimplementedPlaybackAPIServer
-	playbackService service.PlaybackService
+	stats       service.PlaybackService
+	syncService service.PlaybackSyncService
 }
 
-func New(srv service.Service) *Impl {
+func New(stats service.PlaybackService, syncService service.PlaybackSyncService) *Impl {
 	impl := &Impl{
 		UnimplementedPlaybackAPIServer: zpotify_api.UnimplementedPlaybackAPIServer{},
-		playbackService:                srv.PlaybackService(),
+		stats:                          stats,
+		syncService:                    syncService,
 	}
 	return impl
 }
@@ -35,5 +37,9 @@ func (impl *Impl) Gateway(ctx context.Context, endpoint string, opts ...grpc.Dia
 	if err != nil {
 		log.Error().Err(err).Msg("error registering grpc2http handler")
 	}
-	return "/api/playback/", gwHttpMux
+	handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Accel-Buffering", "no")
+		gwHttpMux.ServeHTTP(w, r)
+	})
+	return "/api/playback/", handler
 }

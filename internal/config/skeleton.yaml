@@ -3,6 +3,12 @@ app_info:
     version: v1.2.8
     startup_duration: 10s
 data_sources:
+    - resource_name: redis
+      host: localhost
+      port: 6379
+      user: ""
+      pwd: ""
+      db: 0
     - resource_name: postgres
       migrations_folder: ./migrations
       host: localhost
@@ -20,6 +26,9 @@ servers:
             module: go.zpotify.ru/zpotify
             gateway: /api
 environment:
+    - name: cross_play_enabled
+      type: bool
+      value: false
     - name: clickhouse_database
       type: string
       value: zpotify_analytics

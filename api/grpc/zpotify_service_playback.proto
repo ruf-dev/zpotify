@@ -18,6 +18,205 @@ service PlaybackAPI {
       body: "*"
     };
   };
+
+  rpc GetPlaybackCapabilities(GetPlaybackCapabilities.Request) returns (GetPlaybackCapabilities.Response) {
+    option (google.api.http) = {
+      get: "/api/playback/capabilities"
+    };
+  };
+
+  rpc ReportPlaybackState(ReportPlaybackState.Request) returns (ReportPlaybackState.Response) {
+    option (google.api.http) = {
+      post: "/api/playback/state/report"
+      body: "*"
+    };
+  };
+
+  rpc ListPlaybackStreams(ListPlaybackStreams.Request) returns (ListPlaybackStreams.Response) {
+    option (google.api.http) = {
+      get: "/api/playback/streams"
+    };
+  };
+
+  // Streams snapshots, state changes for all user streams, and commands addressed to req.device_id.
+  // Clients must deduplicate commands by command_id and must not auto-apply stream upserts to local audio.
+  rpc WatchPlayback(WatchPlayback.Request) returns (stream WatchPlayback.Response) {
+    option (google.api.http) = {
+      post: "/api/playback/watch"
+      body: "*"
+    };
+  };
+
+  // Relays a command to the target stream's owner device. Fails with FailedPrecondition if that device is offline.
+  rpc SendPlaybackCommand(SendPlaybackCommand.Request) returns (SendPlaybackCommand.Response) {
+    option (google.api.http) = {
+      post: "/api/playback/command"
+      body: "*"
+    };
+  };
+
+  rpc ClosePlaybackStream(ClosePlaybackStream.Request) returns (ClosePlaybackStream.Response) {
+    option (google.api.http) = {
+      post: "/api/playback/stream/close"
+      body: "*"
+    };
+  };
+
+  rpc GetPlaybackHistory(GetPlaybackHistory.Request) returns (GetPlaybackHistory.Response) {
+    option (google.api.http) = {
+      post: "/api/playback/history"
+      body: "*"
+    };
+  };
+}
+
+enum PlaybackClientType {
+  PLAYBACK_CLIENT_TYPE_UNSPECIFIED = 0;
+  PLAYBACK_CLIENT_TYPE_ANDROID = 1;
+  PLAYBACK_CLIENT_TYPE_WEB = 2;
+  PLAYBACK_CLIENT_TYPE_DESKTOP = 3;
+}
+
+
+enum PlaybackCommandType {
+  PLAYBACK_COMMAND_TYPE_UNSPECIFIED = 0;
+  PLAYBACK_COMMAND_TYPE_PLAY = 1;
+  PLAYBACK_COMMAND_TYPE_PAUSE = 2;
+  PLAYBACK_COMMAND_TYPE_NEXT = 3;
+  PLAYBACK_COMMAND_TYPE_PREVIOUS = 4;
+  PLAYBACK_COMMAND_TYPE_SEEK = 5;
+  PLAYBACK_COMMAND_TYPE_PLAY_QUEUE = 6;
+}
+
+message PlaybackQueueItem {
+  int64 file_id = 1;
+  optional int64 song_id = 2;
+}
+
+message PlaybackQueue {
+  repeated PlaybackQueueItem tracks = 1;
+  uint32 current_index = 2;
+  string context_type = 3;
+  string context_id = 4;
+}
+
+message PlaybackStream {
+  string stream_id = 1;
+  string device_id = 2;
+  string device_name = 3;
+  PlaybackClientType client_type = 4;
+  int64 file_id = 5;
+  optional int64 song_id = 6;
+  int64 position_ms = 7;
+  bool is_playing = 8;
+  optional PlaybackQueue queue = 9;
+  uint64 revision = 10;
+  google.protobuf.Timestamp updated_at = 11;
+  bool is_online = 12;
+}
+
+message PlaybackCommand {
+  string command_id = 1;
+  string target_stream_id = 2;
+  string target_device_id = 3;
+  PlaybackCommandType type = 4;
+  optional int64 position_ms = 5;
+  optional PlaybackQueue queue = 6;
+  google.protobuf.Timestamp issued_at = 7;
+  google.protobuf.Timestamp expires_at = 8;
+}
+
+message PlaybackWatchSnapshot {
+  repeated PlaybackStream streams = 1;
+  google.protobuf.Timestamp server_time = 2;
+}
+
+message PlaybackStreamUpsert {
+  PlaybackStream stream = 1;
+}
+
+message PlaybackStreamRemoved {
+  string stream_id = 1;
+}
+
+message PlaybackHeartbeat {}
+
+message GetPlaybackCapabilities {
+  message Request {}
+
+  message Response {
+    bool enabled = 1;
+  }
+}
+
+message ReportPlaybackState {
+  message Request {
+    string stream_id = 1;
+    string device_id = 2;
+    string device_name = 3;
+    PlaybackClientType client_type = 4;
+    int64 file_id = 5;
+    optional int64 song_id = 6;
+    int64 position_ms = 7;
+    bool is_playing = 8;
+    optional PlaybackQueue queue = 9;
+    uint64 client_seq = 10;
+    string last_applied_command_id = 11;
+  }
+
+  message Response {
+    PlaybackStream stream = 1;
+    bool accepted = 2;
+  }
+}
+
+message ListPlaybackStreams {
+  message Request {}
+
+  message Response {
+    repeated PlaybackStream streams = 1;
+    google.protobuf.Timestamp server_time = 2;
+  }
+}
+
+message WatchPlayback {
+  message Request {
+    string device_id = 1;
+  }
+
+  message Response {
+    oneof event {
+      PlaybackWatchSnapshot snapshot = 1;
+      PlaybackStreamUpsert stream_upsert = 2;
+      PlaybackStreamRemoved stream_removed = 3;
+      PlaybackCommand command = 4;
+      PlaybackHeartbeat heartbeat = 5;
+    }
+  }
+}
+
+message SendPlaybackCommand {
+  message Request {
+    string command_id = 1;
+    string target_stream_id = 2;
+    PlaybackCommandType type = 3;
+    optional int64 position_ms = 4;
+    optional PlaybackQueue queue = 5;
+  }
+
+  message Response {
+    PlaybackCommand command = 1;
+    bool delivered = 2;
+  }
+}
+
+message ClosePlaybackStream {
+  message Request {
+    string stream_id = 1;
+    string device_id = 2;
+  }
+
+  message Response {}
 }
 
 enum PlaybackEventType {
@@ -38,11 +237,6 @@ enum PlaybackEndReason {
   PLAYBACK_END_REASON_SESSION_EXPIRED = 7;
 }
 
-enum PlaybackClientType {
-  PLAYBACK_CLIENT_TYPE_UNSPECIFIED = 0;
-  PLAYBACK_CLIENT_TYPE_ANDROID = 1;
-  PLAYBACK_CLIENT_TYPE_WEB = 2;
-}
 
 enum PlaybackSourceType {
   PLAYBACK_SOURCE_TYPE_UNSPECIFIED = 0;
@@ -101,3 +295,30 @@ message ReportEvents {
     repeated PlaybackEventResult results = 1;
   }
 }
+
+message PlaybackHistoryItem {
+  string session_id = 1;
+  string reporter_id = 2;
+  int64 song_id = 3;
+  int64 file_id = 4;
+  string song_title = 5;
+  string artist_names = 6;
+  PlaybackClientType client_type = 7;
+  uint64 listened_ms = 8;
+  uint64 position_ms = 9;
+  PlaybackEndReason end_reason = 10;
+  google.protobuf.Timestamp occurred_at = 11;
+}
+
+message GetPlaybackHistory {
+  message Request {
+    int32 limit = 1;
+    string page_token = 2;
+  }
+
+  message Response {
+    repeated PlaybackHistoryItem items = 1;
+    string next_page_token = 2;
+  }
+}
+

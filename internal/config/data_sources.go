@@ -9,4 +9,5 @@ import (
 // DataSourcesConfig holds parsed configuration values for this section.
 type DataSourcesConfig struct {
 	Postgres *resources.Postgres
+	Redis    *resources.Redis
 }

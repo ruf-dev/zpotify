@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS zpotify_analytics.playback_events
     position_ms            UInt64,
     duration_ms            UInt64,
     end_reason             LowCardinality(String),
-    client_type            Enum8('android' = 1, 'web' = 2),
+    client_type            Enum8('android' = 1, 'web' = 2, 'desktop' = 3),
     client_version         LowCardinality(String),
     timezone_offset_minutes Int16,
     occurred_at            DateTime64(3, 'UTC'),

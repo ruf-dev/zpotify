@@ -272,7 +272,12 @@ func (c *Custom) Init(app *App) (err error) {
 	c.StorageApiImpl = storage_api_impl.New(c.Service)
 	c.UserApiImpl = user_api_impl.New(c.Service)
 	c.PlaylistApiImpl = playlist_api_impl.New(c.Service)
-	c.PlaybackApiImpl = playback_api_impl.New(c.Service)
+	var playbackSyncService service.PlaybackSyncService = v1.NewDisabledPlaybackSyncService()
+	if app.Cfg.Environment.CrossPlayEnabled {
+		playbackStore := v1.NewPlaybackStreamStore()
+		playbackSyncService = v1.NewPlaybackSyncService(playbackStore)
+	}
+	c.PlaybackApiImpl = playback_api_impl.New(c.Service.PlaybackService(), playbackSyncService)
 	c.SongApiImpl = song_api_impl.New(c.Service)
 	c.HomeApiImpl = home_api_impl.New(c.Service)
 	c.NotificationImpl = notification_api_impl.New(c.Service)
@@ -301,6 +306,7 @@ func (c *Custom) Init(app *App) (err error) {
 		middleware.PanicInterceptor(),
 		middleware.TraceInterceptor(),
 		middleware.LogInterceptor(),
+		middleware.GrpcPlaybackStreamAuthInterceptor(c.Service, app.Cfg.Environment.DebugAuth),
 		grpc.StatsHandler(otelServerHandler),
 		middleware.GrpcAuthInterceptor(
 			c.Service,
