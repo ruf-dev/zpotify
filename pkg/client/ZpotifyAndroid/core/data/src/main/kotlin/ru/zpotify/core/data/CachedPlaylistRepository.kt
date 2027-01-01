@@ -365,15 +365,21 @@ class CachedPlaylistRepository(
         const val FIELD_SEP = "\u001E"
 
         fun encodeArtists(list: List<FavoriteArtist>): String =
-            list.joinToString(ITEM_SEP) { "${it.uuid}$FIELD_SEP${it.name}" }
+            list.joinToString(ITEM_SEP) { "${it.uuid}$FIELD_SEP${it.name}$FIELD_SEP${it.avatarPath.orEmpty()}" }
 
         fun decodeArtists(raw: String): List<FavoriteArtist> =
             raw
                 .split(ITEM_SEP)
                 .filter { it.isNotBlank() }
                 .map { item ->
-                    val parts = item.split(FIELD_SEP, limit = 2)
-                    FavoriteArtist(parts.getOrElse(0) { "" }, parts.getOrElse(1) { parts.getOrElse(0) { "" } })
+                    val parts = item.split(FIELD_SEP, limit = 3)
+                    FavoriteArtist(
+                        parts.getOrElse(0) {
+                            ""
+                        },
+                        parts.getOrElse(1) { parts.getOrElse(0) { "" } },
+                        parts.getOrNull(2)?.takeIf(String::isNotBlank),
+                    )
                 }
     }
 }

@@ -26,6 +26,7 @@ fun PlaylistRoute(
     onAlbumRoute: (uuid: String, trackId: Long?) -> Unit,
     onSearch: () -> Unit = {},
     onDownloads: () -> Unit = {},
+    onArtist: (String) -> Unit = {},
     bottomAccessory: @Composable () -> Unit = {},
     viewModel: PlaylistViewModel = hiltViewModel(),
 ) {
@@ -83,6 +84,7 @@ fun PlaylistRoute(
         artworkUrl = viewModel::artworkUrl,
         bottomAccessory = bottomAccessory,
         collectionUuid = uuid,
+        onArtistClick = onArtist,
     )
 }
 
@@ -98,6 +100,7 @@ fun AlbumRoute(
     onPlaylistRoute: (uuid: String, trackId: Long?) -> Unit,
     onSearch: () -> Unit = {},
     onDownloads: () -> Unit = {},
+    onArtist: (String) -> Unit = {},
     bottomAccessory: @Composable () -> Unit = {},
     viewModel: PlaylistViewModel = hiltViewModel(),
 ) {
@@ -156,5 +159,6 @@ fun AlbumRoute(
         isAlbum = true,
         bottomAccessory = bottomAccessory,
         collectionUuid = uuid,
+        onArtistClick = onArtist,
     )
 }

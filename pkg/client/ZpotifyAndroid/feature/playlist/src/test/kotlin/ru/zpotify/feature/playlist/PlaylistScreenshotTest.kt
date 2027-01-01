@@ -83,6 +83,35 @@ class PlaylistScreenshotTest {
     }
 
     @Test
+    fun lockMovedOutOfHeroAndOverflowMenuHasIcons() {
+        show(contentState().copy(metadata = metadata.copy(canEdit = true, isPublic = false, isSaved = true)))
+        assert(composeRule.onAllNodesWithTag("playlistPublicToggle").fetchSemanticsNodes().isEmpty())
+        composeRule.onNodeWithTag("playlistOverflow").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("menuEditPlaylist").assertIsDisplayed()
+        composeRule.onNodeWithTag("menuAddTracks").assertIsDisplayed()
+        composeRule.onNodeWithTag("menuToggleSave").assertIsDisplayed()
+        composeRule.onNodeWithTag("menuShare").assertIsDisplayed()
+        capture("playlist_overflow_menu")
+    }
+
+    @Test
+    fun albumArtistAvatarStack() {
+        val artists =
+            listOf(
+                FavoriteArtist("a1", "Aurora Waves", null),
+                FavoriteArtist("a2", "Velvet Wire", null),
+                FavoriteArtist("a3", "Unshown Third", null),
+            )
+        show(
+            contentState().copy(metadata = metadata.copy(name = "Neon Harbor", artists = artists, isPublic = false)),
+            isAlbum = true,
+        )
+        composeRule.onNodeWithTag("playlistArtistBadge").assertIsDisplayed()
+        capture("playlist_album_artist_badge")
+    }
+
+    @Test
     fun collapsedHero() {
         show(contentState())
         scrollTo("track-3")
@@ -316,6 +345,7 @@ class PlaylistScreenshotTest {
         state: PlaylistUiState,
         deepLinkTrackId: Long? = null,
         reducedMotion: Boolean = true,
+        isAlbum: Boolean = false,
     ) {
         composeRule.setContent {
             ZpotifyTheme(reducedMotion = reducedMotion) {
@@ -326,6 +356,7 @@ class PlaylistScreenshotTest {
                     loggingOut = false,
                     artworkUrl = { null },
                     listState = listState,
+                    isAlbum = isAlbum,
                 )
             }
         }

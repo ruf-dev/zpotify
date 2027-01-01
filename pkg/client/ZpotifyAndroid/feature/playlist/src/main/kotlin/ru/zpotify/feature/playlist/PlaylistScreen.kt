@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -53,6 +54,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import ru.zpotify.core.data.FavoriteSong
 import ru.zpotify.designsystem.LocalBackGestureProgress
+import ru.zpotify.designsystem.LocalInteractiveBackController
 import ru.zpotify.designsystem.LocalOpenCoverProgress
 import ru.zpotify.designsystem.LocalReducedMotion
 import ru.zpotify.designsystem.SessionBottomBar
@@ -96,18 +98,31 @@ internal fun PlaylistScreen(
     listState: LazyListState = rememberLazyListState(),
     isAlbum: Boolean = false,
     bottomAccessory: @Composable () -> Unit = {},
+    onArtistClick: (String) -> Unit = {},
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val phaseRange = with(density) { 170.dp.toPx() }
     val phaseHolder = remember { PhaseStateHolder() }
+    val backController = LocalInteractiveBackController.current
+    val closeProgress = LocalBackGestureProgress.current
+    DisposableEffect(listState, backController) {
+        backController?.canSwipeDownProvider =
+            {
+                listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 &&
+                    phaseHolder.floatState.floatValue == 0f
+            }
+        onDispose { backController?.canSwipeDownProvider = null }
+    }
+    LaunchedEffect(backController?.isDragging) { if (backController?.isDragging == true) phaseHolder.cancelSettle() }
     val phaseNestedScroll =
-        remember(phaseHolder, phaseRange) {
+        remember(phaseHolder, phaseRange, listState, backController, closeProgress) {
             object : NestedScrollConnection {
                 override fun onPreScroll(
                     available: Offset,
                     source: NestedScrollSource,
                 ): Offset {
+                    if (backController?.isDragging == true || closeProgress.value > 0f) return Offset.Zero
                     if (available.y == 0f) return Offset.Zero
                     if (available.y > 0f) {
                         val atTop = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
@@ -130,12 +145,11 @@ internal fun PlaylistScreen(
                 wasScrolling = true
             } else if (wasScrolling) {
                 wasScrolling = false
-                phaseHolder.settle(scope)
+                if (backController?.isDragging != true && closeProgress.value == 0f) phaseHolder.settle(scope)
             }
         }
     }
     val phaseProgress = phaseHolder.floatState.floatValue
-    val closeProgress = LocalBackGestureProgress.current
     val openCoverProgress = LocalOpenCoverProgress.current
     var selectedSong by remember { mutableStateOf<FavoriteSong?>(null) }
     var editingTrack by remember { mutableStateOf<FavoriteSong?>(null) }
@@ -150,7 +164,7 @@ internal fun PlaylistScreen(
                 .drawBehind {
                     drawRect(
                         color = BrandColors.ColorBgBase,
-                        alpha = (1f - closeProgress.value * 2.4f).coerceIn(0f, 1f) * openCoverProgress.value,
+                        alpha = (1f - closeProgress.value).coerceIn(0f, 1f) * openCoverProgress.value,
                     )
                 }.semantics { testTagsAsResourceId = true }
                 .testTag("playlistScreen"),
@@ -162,7 +176,7 @@ internal fun PlaylistScreen(
                 Modifier
                     .fillMaxWidth()
                     .height(PlaylistSizes.AmbientHeight)
-                    .graphicsLayer { alpha = (1f - closeProgress.value * 2f).coerceIn(0f, 1f) }
+                    .graphicsLayer { alpha = (1f - closeProgress.value).coerceIn(0f, 1f) }
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(BrandColors.ColorAccentSurface, Color.Transparent),
@@ -188,10 +202,24 @@ internal fun PlaylistScreen(
                     Modifier.pointerInput(phaseRange) {
                         detectVerticalDragGestures(
                             onDragStart = { phaseHolder.cancelSettle() },
-                            onDragCancel = { phaseHolder.settle(scope) },
-                            onDragEnd = { phaseHolder.settle(scope) },
+                            onDragCancel = {
+                                if (backController?.isDragging != true &&
+                                    closeProgress.value == 0f
+                                ) {
+                                    phaseHolder.settle(scope)
+                                }
+                            },
+                            onDragEnd = {
+                                if (backController?.isDragging != true &&
+                                    closeProgress.value == 0f
+                                ) {
+                                    phaseHolder.settle(scope)
+                                }
+                            },
                             onVerticalDrag = { change, amount ->
-                                if (kotlin.math.abs(amount) > 1f) {
+                                if (backController?.isDragging != true && closeProgress.value == 0f &&
+                                    kotlin.math.abs(amount) > 1f
+                                ) {
                                     change.consume()
                                     phaseHolder.dragBy(-amount / phaseRange)
                                 }
@@ -211,6 +239,7 @@ internal fun PlaylistScreen(
                     onRetryMetadata = actions.onRetryMetadata,
                     onToggleSave = actions.onToggleSave,
                     collectionUuid = collectionUuid,
+                    onArtistClick = onArtistClick,
                 )
             }
             LazyColumn(
@@ -222,7 +251,7 @@ internal fun PlaylistScreen(
                         .graphicsLayer {
                             val cp = closeProgress.value.coerceIn(0f, 1f)
                             translationY = (1f - tracksEnter.value) * 36.dp.toPx() + cp * 64.dp.toPx()
-                            alpha = (tracksEnter.value * (1f - cp * 4f)).coerceIn(0f, 1f)
+                            alpha = (tracksEnter.value * (1f - cp)).coerceIn(0f, 1f)
                         },
                 contentPadding = PaddingValues(bottom = BrandSpacing.Space4),
             ) {

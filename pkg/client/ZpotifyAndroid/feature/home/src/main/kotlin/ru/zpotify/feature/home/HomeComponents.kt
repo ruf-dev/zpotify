@@ -132,6 +132,7 @@ internal fun AlbumCard(
             coverUrl = artworkUrl,
             seed = uuidToSeed(item.uuid),
             name = item.name,
+            collectionUuid = item.uuid,
             modifier =
                 Modifier.fillMaxSize().sharedPlaylistCover(
                     item.uuid,
@@ -211,6 +212,7 @@ internal fun PlaylistCardWide(
             coverUrl = artworkUrl,
             seed = uuidToSeed(item.uuid),
             name = item.name,
+            collectionUuid = item.uuid,
             modifier =
                 Modifier
                     .fillMaxHeight()

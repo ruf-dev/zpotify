@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import ru.zpotify.core.data.FavoriteSong
 import ru.zpotify.core.data.FavoritesUser
@@ -133,6 +134,7 @@ fun HomeScreen(
     val heights = remember { mutableStateMapOf<String, Int>() }
     var draggingKey by remember { mutableStateOf<String?>(null) }
     val dragOffset = remember { mutableFloatStateOf(0f) }
+    var settleJob by remember { mutableStateOf<Job?>(null) }
     val haptics = LocalHapticFeedback.current
     val actions =
         HomeActions(
@@ -197,26 +199,38 @@ fun HomeScreen(
                             ).pointerInput(key) {
                                 detectDragGesturesAfterLongPress(
                                     onDragStart = {
+                                        settleJob?.cancel()
                                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                         dragOffset.floatValue = 0f
                                         draggingKey = key
                                     },
                                     onDragCancel = {
+                                        settleJob?.cancel()
                                         val start = dragOffset.floatValue
-                                        scope.launch {
-                                            Animatable(start).animateTo(0f, spring()) { dragOffset.floatValue = value }
-                                            draggingKey = null
-                                        }
+                                        settleJob =
+                                            scope.launch {
+                                                Animatable(start).animateTo(0f, spring()) {
+                                                    dragOffset.floatValue =
+                                                        value
+                                                }
+                                                draggingKey = null
+                                            }
                                     },
                                     onDragEnd = {
                                         HomeSectionOrder.write(prefs, sectionOrder.toList())
+                                        settleJob?.cancel()
                                         val start = dragOffset.floatValue
-                                        scope.launch {
-                                            Animatable(start).animateTo(0f, spring()) { dragOffset.floatValue = value }
-                                            draggingKey = null
-                                        }
+                                        settleJob =
+                                            scope.launch {
+                                                Animatable(start).animateTo(0f, spring()) {
+                                                    dragOffset.floatValue =
+                                                        value
+                                                }
+                                                draggingKey = null
+                                            }
                                     },
                                     onDrag = { change, dragAmount ->
+                                        settleJob?.cancel()
                                         change.consume()
                                         val currentKey = draggingKey ?: return@detectDragGesturesAfterLongPress
                                         val idxNow = sectionOrder.indexOf(currentKey)
@@ -228,14 +242,14 @@ fun HomeScreen(
                                             val nextKey = sectionOrder[idx + 1]
                                             val nextHeight =
                                                 (heights[nextKey] ?: ownHeight.toInt()).coerceAtLeast(1).toFloat()
-                                            if (newOffset > nextHeight * 0.55f) {
+                                            if (HomeReorderMath.shouldSwapDown(newOffset, ownHeight, nextHeight)) {
                                                 val mutable = sectionOrder.toMutableList()
                                                 val tmp = mutable[idx]
                                                 mutable[idx] = mutable[idx + 1]
                                                 mutable[idx + 1] = tmp
                                                 sectionOrder.clear()
                                                 sectionOrder.addAll(mutable)
-                                                newOffset -= ownHeight
+                                                newOffset = HomeReorderMath.offsetAfterSwapDown(newOffset, nextHeight)
                                                 idx++
                                             } else {
                                                 break
@@ -245,14 +259,14 @@ fun HomeScreen(
                                             val prevKey = sectionOrder[idx - 1]
                                             val prevHeight =
                                                 (heights[prevKey] ?: ownHeight.toInt()).coerceAtLeast(1).toFloat()
-                                            if (newOffset < -prevHeight * 0.55f) {
+                                            if (HomeReorderMath.shouldSwapUp(newOffset, ownHeight, prevHeight)) {
                                                 val mutable = sectionOrder.toMutableList()
                                                 val tmp = mutable[idx]
                                                 mutable[idx] = mutable[idx - 1]
                                                 mutable[idx - 1] = tmp
                                                 sectionOrder.clear()
                                                 sectionOrder.addAll(mutable)
-                                                newOffset += ownHeight
+                                                newOffset = HomeReorderMath.offsetAfterSwapUp(newOffset, prevHeight)
                                                 idx--
                                             } else {
                                                 break

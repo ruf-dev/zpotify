@@ -102,6 +102,8 @@ private fun LikedPlaylistCategory(
                         coverUrl = artworkUrl(playlist?.coverPath ?: songs.firstOrNull()?.coverPath),
                         avatarUrl = user.pictureUrl,
                         avatarLabel = user.username,
+                        preferAvatar = true,
+                        collectionUuid = user.likedPlaylistId,
                         seed = uuidToSeed(user.likedPlaylistId),
                         name = stringResource(R.string.liked_playlist_title),
                         modifier =
@@ -112,7 +114,9 @@ private fun LikedPlaylistCategory(
                                     user.likedPlaylistId,
                                     actions.onCoverRectReported,
                                     false,
-                                    artworkUrl(playlist?.coverPath ?: songs.firstOrNull()?.coverPath),
+                                    user.pictureUrl ?: artworkUrl(
+                                        playlist?.coverPath ?: songs.firstOrNull()?.coverPath,
+                                    ),
                                 ).sharedPlaylistCover(
                                     user.likedPlaylistId,
                                     actions.sharedTransitionScope,

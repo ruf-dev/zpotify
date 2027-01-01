@@ -61,6 +61,29 @@ class CachedPlaylistRepositoryTest {
             assertEquals(0, cache.cachedCount.value)
         }
 
+    @Test
+    fun artistAvatarsRoundTripAndLegacyArtistsDecode() =
+        runTest {
+            val dir = temp.newFolder("artists")
+            val settings = InMemoryCacheSettingsStore(10)
+            val delegate = FakeDelegate()
+            val cache = CachedPlaylistRepository(delegate, dir, settings)
+            cache.playlist("a")
+            val restored = CachedPlaylistRepository(delegate, dir, settings)
+            assertEquals(
+                listOf(FavoriteArtist("artist", "Artist", "avatars/a.jpg")),
+                restored.cachedPlaylist("a")?.artists,
+            )
+
+            val file = java.io.File(dir, "a.properties")
+            val properties = java.util.Properties()
+            file.inputStream().use { properties.load(it) }
+            properties.setProperty("artists", "legacy\u001ELegacy")
+            file.outputStream().use { properties.store(it, null) }
+            val legacy = CachedPlaylistRepository(delegate, dir, settings)
+            assertEquals(listOf(FavoriteArtist("legacy", "Legacy")), legacy.cachedPlaylist("a")?.artists)
+        }
+
     private class FakeDelegate : PlaylistRepository {
         private val songsById =
             listOf(
@@ -109,6 +132,15 @@ class CachedPlaylistRepositoryTest {
         override fun artworkUrl(path: String?): String? = path?.let { "https://example.com/$it" }
 
         private fun makePlaylist(uuid: String) =
-            FavoritePlaylist(uuid, "Playlist $uuid", emptyList(), null, 2, null, null, 1)
+            FavoritePlaylist(
+                uuid,
+                "Playlist $uuid",
+                listOf(FavoriteArtist("artist", "Artist", "avatars/a.jpg")),
+                null,
+                2,
+                null,
+                null,
+                1,
+            )
     }
 }

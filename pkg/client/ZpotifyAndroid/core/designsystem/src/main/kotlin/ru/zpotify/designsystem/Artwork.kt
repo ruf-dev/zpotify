@@ -2,7 +2,9 @@
 
 package ru.zpotify.designsystem
 
+import android.util.LruCache
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,15 +28,66 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.toBitmap
 import ru.zpotify.designsystem.tokens.BrandColors
 import ru.zpotify.designsystem.tokens.BrandSpacing
 import kotlin.math.abs
+
+private val sharedCoverBitmaps =
+    object : LruCache<String, ImageBitmap>(SHARED_COVER_CACHE_MAX_BYTES) {
+        override fun sizeOf(
+            key: String,
+            value: ImageBitmap,
+        ): Int = (value.width * value.height * 4).coerceAtLeast(1)
+    }
+
+private const val SHARED_COVER_CACHE_MAX_BYTES = 48 * 1024 * 1024
+
+private fun registerCollectionCover(
+    collectionUuid: String?,
+    effectiveUrl: String?,
+) {
+    if (!collectionUuid.isNullOrBlank() && !effectiveUrl.isNullOrBlank()) {
+        CoverFlightRegistry.cardArtUrls[collectionUuid] = effectiveUrl
+    }
+}
+
+@Composable
+private fun CoverUnderlay(
+    effectiveUrl: String?,
+    cachedBitmap: ImageBitmap?,
+    loadFailed: Boolean,
+    seed: Int,
+    centerSquare: Boolean,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val artworkSize = minOf(maxWidth, maxHeight)
+        val generativeModifier =
+            if (centerSquare) {
+                Modifier.align(Alignment.Center).size(artworkSize)
+            } else {
+                Modifier.fillMaxSize()
+            }
+        if (effectiveUrl.isNullOrBlank() || (loadFailed && cachedBitmap == null)) {
+            GenerativeArtwork(seed = seed, modifier = generativeModifier)
+        } else if (cachedBitmap != null && !loadFailed) {
+            Image(
+                bitmap = cachedBitmap,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+        }
+    }
+}
 
 @Composable
 fun CoverWithFallback(
@@ -44,28 +98,37 @@ fun CoverWithFallback(
     avatarUrl: String? = null,
     avatarLabel: String? = null,
     centerSquare: Boolean = false,
+    collectionUuid: String? = null,
+    preferAvatar: Boolean = false,
 ) {
-    var loadFailed by remember(coverUrl) { mutableStateOf(false) }
+    val useAvatarCover = preferAvatar && !avatarUrl.isNullOrBlank()
+    val effectiveUrl = if (useAvatarCover) avatarUrl else coverUrl
+    var loadFailed by remember(effectiveUrl) { mutableStateOf(false) }
+    var loadedBitmap by remember(effectiveUrl) { mutableStateOf<ImageBitmap?>(null) }
+    val cachedBitmap = loadedBitmap ?: effectiveUrl?.let { sharedCoverBitmaps.get(it) }
+    SideEffect { registerCollectionCover(collectionUuid, effectiveUrl) }
     BoxWithConstraints(modifier) {
-        val artworkSize = minOf(maxWidth, maxHeight)
-        val generativeModifier =
-            if (centerSquare) {
-                Modifier.align(Alignment.Center).size(artworkSize)
-            } else {
-                Modifier.fillMaxSize()
-            }
-        if (coverUrl.isNullOrBlank() || loadFailed) {
-            GenerativeArtwork(seed = seed, modifier = generativeModifier)
-        }
+        CoverUnderlay(effectiveUrl, cachedBitmap, loadFailed, seed, centerSquare)
         when {
-            !coverUrl.isNullOrBlank() && !loadFailed -> {
+            !effectiveUrl.isNullOrBlank() && !loadFailed -> {
                 AsyncImage(
-                    model = coverUrl,
+                    model = effectiveUrl,
                     contentDescription = name,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
+                    onSuccess = { state ->
+                        val bitmap =
+                            state.result.image
+                                .toBitmap()
+                                .asImageBitmap()
+                        sharedCoverBitmaps.put(effectiveUrl, bitmap)
+                        loadedBitmap = bitmap
+                    },
                     onError = { loadFailed = true },
                 )
+                if (useAvatarCover) {
+                    AvatarLabelOverlay(avatarLabel)
+                }
             }
 
             !avatarUrl.isNullOrBlank() && loadFailed -> {
@@ -76,6 +139,32 @@ fun CoverWithFallback(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun BoxScope.AvatarLabelOverlay(label: String?) {
+    if (label.isNullOrBlank()) return
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, ArtworkAvatarLabelScrim),
+                    ),
+                ).padding(horizontal = BrandSpacing.SpaceMd, vertical = BrandSpacing.SpaceSm),
+    ) {
+        Text(
+            text = label.uppercase(),
+            color = BrandColors.ColorFgWhite,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = ArtworkAvatarLabelLetterSpacing,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

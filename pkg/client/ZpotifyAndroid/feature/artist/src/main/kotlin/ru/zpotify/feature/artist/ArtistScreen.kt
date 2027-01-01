@@ -368,6 +368,7 @@ private fun ReleaseCard(
         CoverWithFallback(
             coverUrl = coverUrl,
             seed = uuidToSeed(item.uuid),
+            collectionUuid = item.uuid,
             name = item.name,
             modifier =
                 Modifier

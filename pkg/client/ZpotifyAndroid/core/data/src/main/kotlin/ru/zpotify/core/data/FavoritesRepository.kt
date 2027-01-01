@@ -9,6 +9,7 @@ data class FavoritesUser(
 data class FavoriteArtist(
     val uuid: String,
     val name: String,
+    val avatarPath: String? = null,
 )
 
 data class FavoriteSong(

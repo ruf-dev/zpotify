@@ -321,7 +321,14 @@ internal fun SongBase.toFavoriteSong(): FavoriteSong =
     FavoriteSong(
         id = id,
         title = title,
-        artists = artistsList.map { FavoriteArtist(it.uuid, it.name) },
+        artists =
+            artistsList.map {
+                FavoriteArtist(
+                    it.uuid,
+                    it.name,
+                    if (it.hasAvatarFilePath()) it.avatarFilePath.takeIf(String::isNotBlank) else null,
+                )
+            },
         durationSec = durationSec,
         filePath = filePath,
         fileId = fileId,
@@ -332,7 +339,14 @@ internal fun Playlist.toFavoritePlaylist(): FavoritePlaylist =
     FavoritePlaylist(
         uuid = uuid,
         name = name,
-        artists = artistsList.map { FavoriteArtist(it.uuid, it.name) },
+        artists =
+            artistsList.map {
+                FavoriteArtist(
+                    it.uuid,
+                    it.name,
+                    if (it.hasAvatarFilePath()) it.avatarFilePath.takeIf(String::isNotBlank) else null,
+                )
+            },
         description = if (hasDescription()) description else null,
         songCount = if (hasSongCount()) songCount else null,
         coverPath = if (hasCoverFilePath()) coverFilePath.takeIf(String::isNotBlank) else null,

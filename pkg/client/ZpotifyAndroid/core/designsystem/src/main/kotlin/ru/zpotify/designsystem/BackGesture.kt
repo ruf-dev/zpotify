@@ -43,6 +43,8 @@ import kotlin.math.abs
 val LocalBackGestureProgress: ProvidableCompositionLocal<State<Float>> =
     staticCompositionLocalOf { mutableFloatStateOf(0f) }
 
+val LocalInteractiveBackController = staticCompositionLocalOf<InteractiveBackController?> { null }
+
 val LocalOpenCoverProgress: ProvidableCompositionLocal<State<Float>> =
     staticCompositionLocalOf { mutableFloatStateOf(1f) }
 
@@ -68,6 +70,7 @@ class InteractiveBackController(
     private var openJob: Job? = null
     val searchBounds = mutableStateOf(Rect.Zero)
     val sharedCoverEnabled = mutableStateOf(true)
+    var canSwipeDownProvider: (() -> Boolean)? = null
     var isDragging by mutableStateOf(false)
         private set
     var isPreviewActive by mutableStateOf(false)
@@ -231,7 +234,7 @@ fun Modifier.scrubbableSwipeBack(
         val touchSlop = viewConfiguration.touchSlop
         awaitEachGesture {
             val down = awaitFirstDown(pass = PointerEventPass.Initial, requireUnconsumed = false)
-            val tracker = BackDragTracker(touchSlop, controller, size.width)
+            val tracker = BackDragTracker(touchSlop, controller, size.width, size.height)
             tracker.start(down.uptimeMillis)
             var tracking = true
             while (tracking) {
@@ -242,6 +245,7 @@ fun Modifier.scrubbableSwipeBack(
                         val cancelled = event.type != PointerEventType.Release || event.changes.size > 1
                         tracker.onRelease(change.uptimeMillis, onCommitPop, cancelled)
                     }
+                    if (change == null) controller.cancel()
                     tracking = false
                 } else {
                     tracking =
@@ -260,7 +264,9 @@ private class BackDragTracker(
     private val touchSlop: Float,
     private val controller: InteractiveBackController,
     private val widthPx: Int,
+    private val heightPx: Int,
 ) {
+    private var vertical = false
     private var totalDx = 0f
     private var totalDy = 0f
     private var lastTime = 0L
@@ -297,15 +303,17 @@ private class BackDragTracker(
         totalDy += dy
         if (!started) return tryStart(now, consume)
         val dt = (now - lastTime).coerceAtLeast(1L)
-        if (abs(dx) > 0.1f) {
+        val delta = if (vertical) dy else dx
+        if (abs(delta) > 0.1f) {
             lastMoveTime = now
-            val sampleV = (dx * 1000f / dt).coerceIn(-4000f, 6000f)
+            val sampleV = (delta * 1000f / dt).coerceIn(-4000f, 6000f)
             velocity = velocity * 0.55f + sampleV * 0.45f
         }
         lastTime = now
-        if (controller.progress.value > 0f || totalDx > 0f) {
+        val distance = if (vertical) totalDy else totalDx
+        if (vertical || controller.progress.value > 0f || distance > 0f) {
             consume()
-            controller.updateTo(totalDx, widthPx)
+            controller.updateTo(distance, if (vertical) heightPx else widthPx)
         }
         return true
     }
@@ -319,6 +327,18 @@ private class BackDragTracker(
                 started = true
                 controller.begin()
                 controller.updateTo(totalDx, widthPx)
+                lastTime = now
+                lastMoveTime = now
+                consume()
+                true
+            }
+
+            totalDy > touchSlop && totalDy > abs(totalDx) * HORIZONTAL_BIAS &&
+                controller.canSwipeDownProvider?.invoke() == true -> {
+                vertical = true
+                started = true
+                controller.begin()
+                controller.updateTo(totalDy, heightPx)
                 lastTime = now
                 lastMoveTime = now
                 consume()

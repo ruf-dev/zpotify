@@ -75,6 +75,7 @@ import ru.zpotify.core.data.PlaybackController
 import ru.zpotify.core.data.PlaybackUiState
 import ru.zpotify.designsystem.CoverFlightRegistry
 import ru.zpotify.designsystem.LocalBackGestureProgress
+import ru.zpotify.designsystem.LocalInteractiveBackController
 import ru.zpotify.designsystem.LocalOpenCoverProgress
 import ru.zpotify.designsystem.LocalReducedMotion
 import ru.zpotify.designsystem.LocalSearchButtonBounds
@@ -201,6 +202,7 @@ fun AuthenticatedNavigation(
                 },
             ),
         LocalBackGestureProgress provides backController.progress,
+        LocalInteractiveBackController provides backController,
         LocalOpenCoverProgress provides backController.openProgress,
         LocalSearchButtonBounds provides backController.searchBounds,
         LocalSharedCoverEnabled provides backController.sharedCoverEnabled,
@@ -458,6 +460,7 @@ fun AuthenticatedNavigation(
                                 },
                                 onSearch = { navController.navigateToTab(AuthenticatedRoutes.SEARCH) },
                                 onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
+                                onArtist = { navController.navigate(AuthenticatedRoutes.artist(it)) },
                                 bottomAccessory = miniPlayerSlot,
                                 viewModel = playlistViewModelFactory(uuid, trackId),
                             )
@@ -501,6 +504,7 @@ fun AuthenticatedNavigation(
                                     },
                                     onSearch = { navController.navigateToTab(AuthenticatedRoutes.SEARCH) },
                                     onDownloads = { navController.navigateToTab(AuthenticatedRoutes.DOWNLOADS) },
+                                    onArtist = { navController.navigate(AuthenticatedRoutes.artist(it)) },
                                     bottomAccessory = miniPlayerSlot,
                                     viewModel = playlistViewModelFactory(uuid, trackId),
                                 )

@@ -12,6 +12,8 @@ internal fun CoverWithFallback(
     modifier: Modifier = Modifier,
     avatarUrl: String? = null,
     avatarLabel: String? = null,
+    collectionUuid: String? = null,
+    preferAvatar: Boolean = false,
 ) {
     ru.zpotify.designsystem.CoverWithFallback(
         coverUrl = coverUrl,
@@ -20,6 +22,8 @@ internal fun CoverWithFallback(
         modifier = modifier,
         avatarUrl = avatarUrl,
         avatarLabel = avatarLabel,
+        collectionUuid = collectionUuid,
+        preferAvatar = preferAvatar,
     )
 }
 

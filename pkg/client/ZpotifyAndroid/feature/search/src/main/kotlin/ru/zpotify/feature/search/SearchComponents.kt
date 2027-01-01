@@ -579,6 +579,7 @@ private fun SearchCollectionCard(
         CoverWithFallback(
             coverUrl = artworkUrl(item.coverPath),
             seed = uuidToSeed(item.uuid),
+            collectionUuid = item.uuid,
             name = item.name,
             modifier =
                 Modifier

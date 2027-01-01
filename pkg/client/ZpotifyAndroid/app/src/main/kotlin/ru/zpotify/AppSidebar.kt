@@ -279,6 +279,7 @@ fun AppSidebarContent(
                                 CoverWithFallback(
                                     coverUrl = viewModel.artworkUrl(playlist.coverPath),
                                     seed = uuidToSeed(playlist.uuid),
+                                    collectionUuid = playlist.uuid,
                                     name = playlist.name,
                                     modifier = Modifier.size(40.dp),
                                 )

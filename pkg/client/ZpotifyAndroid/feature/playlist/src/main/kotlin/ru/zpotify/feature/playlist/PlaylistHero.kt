@@ -15,6 +15,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,21 +28,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -84,6 +90,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import kotlinx.coroutines.launch
+import ru.zpotify.core.data.FavoriteArtist
 import ru.zpotify.core.data.FavoritePlaylist
 import ru.zpotify.designsystem.CoverFlightRegistry
 import ru.zpotify.designsystem.CoverWithFallback
@@ -115,6 +124,7 @@ internal fun PlaylistHero(
     onRetryMetadata: () -> Unit,
     onToggleSave: () -> Unit,
     collectionUuid: String = "",
+    onArtistClick: (String) -> Unit = {},
 ) {
     var editOpen by rememberSaveable { mutableStateOf(false) }
     var addOpen by rememberSaveable { mutableStateOf(false) }
@@ -128,8 +138,10 @@ internal fun PlaylistHero(
     LaunchedEffect(collectionUuid, reducedMotion) {
         textEnter.snapTo(if (reducedMotion) 1f else 0f)
         controlsEnter.snapTo(if (reducedMotion) 1f else 0f)
-        textEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS, delayMillis = 210))
-        controlsEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS, delayMillis = 260))
+        if (!reducedMotion) {
+            launch { controlsEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS)) }
+            textEnter.animateTo(1f, tween(PlaylistMotion.COVER_TRANSITION_MS, delayMillis = 210))
+        }
     }
     if (editOpen && state.metadata != null) EditPlaylistDialog(state, actions, onDismiss = { editOpen = false })
     if (addOpen) AddTracksDialog(state, actions, onDismiss = { addOpen = false })
@@ -146,77 +158,91 @@ internal fun PlaylistHero(
                     val playlist = state.metadata
                     when {
                         playlist != null -> {
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
                                 modifier =
-                                    Modifier.graphicsLayer {
-                                        alpha = (textEnter.value * (1f - closeProgress.value * 4f)).coerceIn(0f, 1f)
+                                    Modifier.fillMaxWidth().graphicsLayer {
+                                        alpha = (textEnter.value * (1f - closeProgress.value)).coerceIn(0f, 1f)
                                         translationY =
-                                            (1f - textEnter.value) * 26.dp.toPx() + closeProgress.value * 36.dp.toPx()
+                                            (1f - textEnter.value) * 26.dp.toPx() + closeProgress.value * 24.dp.toPx()
                                     },
                             ) {
-                                Text(
-                                    text =
-                                        stringResource(
-                                            if (isAlbum) {
-                                                if (playlist.kind == 2) R.string.single_type else R.string.album_type
-                                            } else {
-                                                R.string.playlist_type
-                                            },
-                                        ),
-                                    color = BrandColors.ColorFgTertiary,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    letterSpacing = PlaylistTypography.TypeLetterSpacing,
-                                )
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
+                                    modifier = Modifier.weight(1f),
+                                ) {
                                     Text(
-                                        text = playlist.name,
-                                        color = BrandColors.ColorFgPrimary,
-                                        style = MaterialTheme.typography.titleLarge,
+                                        text =
+                                            stringResource(
+                                                if (isAlbum) {
+                                                    if (playlist.kind ==
+                                                        2
+                                                    ) {
+                                                        R.string.single_type
+                                                    } else {
+                                                        R.string.album_type
+                                                    }
+                                                } else {
+                                                    R.string.playlist_type
+                                                },
+                                            ),
+                                        color = BrandColors.ColorFgTertiary,
+                                        style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        maxLines = 2,
+                                        letterSpacing = PlaylistTypography.TypeLetterSpacing,
+                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = playlist.name,
+                                            color = BrandColors.ColorFgPrimary,
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        if (!playlist.isPublic) {
+                                            Icon(
+                                                imageVector = Icons.Filled.Lock,
+                                                contentDescription = stringResource(R.string.private_playlist),
+                                                tint = BrandColors.ColorFgTertiary,
+                                                modifier =
+                                                    Modifier
+                                                        .padding(start = BrandSpacing.Space2)
+                                                        .size(PlaylistSizes.SmallIcon),
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text =
+                                            if (isAlbum) {
+                                                playlist.artists
+                                                    .firstOrNull()
+                                                    ?.name
+                                                    .orEmpty()
+                                            } else {
+                                                stringResource(
+                                                    R.string.playlist_author,
+                                                    playlist.ownerUsername ?: stringResource(R.string.unknown),
+                                                )
+                                            },
+                                        color = BrandColors.ColorFgAccent,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
-                                    if (!playlist.isPublic) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Lock,
-                                            contentDescription = stringResource(R.string.private_playlist),
-                                            tint = BrandColors.ColorFgTertiary,
-                                            modifier =
-                                                Modifier
-                                                    .padding(start = BrandSpacing.Space2)
-                                                    .size(PlaylistSizes.SmallIcon),
-                                        )
-                                    }
+                                    PlaylistMeta(state, isAlbum)
                                 }
-                                Text(
-                                    text =
-                                        if (isAlbum) {
-                                            playlist.artists
-                                                .firstOrNull()
-                                                ?.name
-                                                .orEmpty()
-                                        } else {
-                                            stringResource(
-                                                R.string.playlist_author,
-                                                playlist.ownerUsername ?: stringResource(R.string.unknown),
-                                            )
-                                        },
-                                    color = BrandColors.ColorFgAccent,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                PlaylistMeta(state, isAlbum)
+                                if (playlist.artists.isNotEmpty()) {
+                                    ArtistBadge(playlist.artists, artworkUrl, onArtistClick)
+                                }
                             }
                             FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
                                 verticalArrangement = Arrangement.spacedBy(BrandSpacing.Space1),
                                 modifier =
                                     Modifier.graphicsLayer {
-                                        alpha = (controlsEnter.value * (1f - closeProgress.value * 4f)).coerceIn(0f, 1f)
+                                        alpha = (controlsEnter.value * (1f - closeProgress.value)).coerceIn(0f, 1f)
                                         translationY =
                                             (1f - controlsEnter.value) * 28.dp.toPx() +
                                             closeProgress.value * 44.dp.toPx()
@@ -280,35 +306,6 @@ internal fun PlaylistHero(
                                         )
                                     }
                                 }
-                                if (state.canManagePlaylist) {
-                                    IconButton(
-                                        onClick = actions.onTogglePublic,
-                                        enabled = !state.managementPending,
-                                        modifier =
-                                            Modifier
-                                                .size(
-                                                    PlaylistSizes.TouchTarget,
-                                                ).testTag("playlistPublicToggle"),
-                                    ) {
-                                        Icon(
-                                            imageVector =
-                                                if (playlist.isPublic) {
-                                                    Icons.Filled.LockOpen
-                                                } else {
-                                                    Icons.Filled.Lock
-                                                },
-                                            contentDescription =
-                                                stringResource(
-                                                    if (playlist.isPublic) {
-                                                        R.string.make_private
-                                                    } else {
-                                                        R.string.make_public
-                                                    },
-                                                ),
-                                            tint = BrandColors.ColorFgPrimary,
-                                        )
-                                    }
-                                }
                                 Box {
                                     var menuOpen by remember { mutableStateOf(false) }
                                     IconButton(
@@ -333,41 +330,57 @@ internal fun PlaylistHero(
                                     ) {
                                         androidx.activity.compose.BackHandler(onBack = { menuOpen = false })
                                         if (state.canManagePlaylist) {
-                                            DropdownMenuItem(text = {
-                                                Text(
-                                                    stringResource(R.string.edit_playlist),
-                                                )
-                                            }, onClick = {
-                                                menuOpen = false
-                                                onEdit()
-                                            }, modifier = Modifier.testTag("menuEditPlaylist"))
-                                            DropdownMenuItem(text = {
-                                                Text(
-                                                    stringResource(R.string.add_tracks),
-                                                )
-                                            }, onClick = {
-                                                menuOpen = false
-                                                onAdd()
-                                            }, modifier = Modifier.testTag("menuAddTracks"))
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(R.string.edit_playlist)) },
+                                                leadingIcon = { MenuIcon(Icons.Filled.Edit) },
+                                                onClick = {
+                                                    menuOpen = false
+                                                    onEdit()
+                                                },
+                                                modifier = Modifier.testTag("menuEditPlaylist"),
+                                            )
+                                            DropdownMenuItem(
+                                                text = { Text(stringResource(R.string.add_tracks)) },
+                                                leadingIcon = { MenuIcon(Icons.Filled.Add) },
+                                                onClick = {
+                                                    menuOpen = false
+                                                    onAdd()
+                                                },
+                                                modifier = Modifier.testTag("menuAddTracks"),
+                                            )
                                         }
                                         if (state.saveVisible) {
-                                            DropdownMenuItem(text = {
-                                                Text(
-                                                    stringResource(
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        stringResource(
+                                                            if (state.isSaved) {
+                                                                R.string.unsave_playlist
+                                                            } else {
+                                                                R.string.save_playlist
+                                                            },
+                                                        ),
+                                                    )
+                                                },
+                                                leadingIcon = {
+                                                    MenuIcon(
                                                         if (state.isSaved) {
-                                                            R.string.unsave_playlist
+                                                            Icons.Filled.Favorite
                                                         } else {
-                                                            R.string.save_playlist
+                                                            Icons.Filled.FavoriteBorder
                                                         },
-                                                    ),
-                                                )
-                                            }, onClick = {
-                                                menuOpen = false
-                                                actions.onToggleSave()
-                                            })
+                                                    )
+                                                },
+                                                onClick = {
+                                                    menuOpen = false
+                                                    actions.onToggleSave()
+                                                },
+                                                modifier = Modifier.testTag("menuToggleSave"),
+                                            )
                                         }
                                         DropdownMenuItem(
                                             text = { Text(stringResource(R.string.share_link)) },
+                                            leadingIcon = { MenuIcon(Icons.Filled.Share) },
                                             onClick = {
                                                 menuOpen = false
                                                 val url = actions.onShareUrl()
@@ -425,7 +438,7 @@ internal fun PlaylistHero(
                         .align(Alignment.TopStart)
                         .statusBarsPadding()
                         .padding(start = 12.dp, top = 8.dp)
-                        .graphicsLayer { alpha = (1f - closeProgress.value * 5f).coerceIn(0f, 1f) },
+                        .graphicsLayer { alpha = (1f - closeProgress.value).coerceIn(0f, 1f) },
             ) {
                 PlaylistBackButton(onBack)
             }
@@ -455,7 +468,7 @@ internal fun PlaylistHero(
                             .padding(horizontal = PlaylistSizes.HeroHorizontal)
                             .padding(top = PlaylistSizes.HeroGap)
                             .graphicsLayer {
-                                alpha = (1f - closeProgress.value * 3.5f).coerceIn(0f, 1f)
+                                alpha = (1f - closeProgress.value).coerceIn(0f, 1f)
                                 translationY = closeProgress.value * 40.dp.toPx()
                             },
                     verticalArrangement = Arrangement.spacedBy(PlaylistSizes.HeroGap),
@@ -544,6 +557,8 @@ private fun PlaylistHeroStage(
                     },
                 avatarLabel = playlist?.name,
                 centerSquare = false,
+                collectionUuid = coverUuid,
+                preferAvatar = true,
             )
             if (p > 0.002f) {
                 Box(
@@ -777,3 +792,65 @@ private fun PlaylistMetadataError(
 }
 
 private const val DESCRIPTION_COLLAPSED_LINES = 4
+
+@Composable
+private fun MenuIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    Icon(icon, contentDescription = null, tint = BrandColors.ColorFgPrimary, modifier = Modifier.size(20.dp))
+}
+
+@Composable
+private fun ArtistBadge(
+    artists: List<FavoriteArtist>,
+    artworkUrl: (String?) -> String?,
+    onClick: (String) -> Unit,
+) {
+    val shown = artists.take(2)
+    Row(
+        modifier =
+            Modifier
+                .padding(start = BrandSpacing.Space2)
+                .widthIn(max = 164.dp)
+                .testTag("playlistArtistBadge")
+                .clickable { onClick(shown.first().uuid) },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.width(if (shown.size > 1) 68.dp else 42.dp).height(42.dp)) {
+            shown.forEachIndexed { index, artist ->
+                Box(
+                    modifier =
+                        Modifier
+                            .offset(x = (index * 26).dp)
+                            .size(42.dp)
+                            .zIndex(if (index == 0) 1f else 0f)
+                            .border(2.dp, BrandColors.ColorBgBase, CircleShape)
+                            .padding(2.dp),
+                ) {
+                    CoverWithFallback(
+                        coverUrl = artworkUrl(artist.avatarPath),
+                        seed = uuidToSeed(artist.uuid),
+                        name = artist.name,
+                        modifier = Modifier.fillMaxSize().clip(CircleShape),
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text =
+                shown.joinToString(", ") {
+                    it.name
+                },
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.SemiBold,
+            color = BrandColors.ColorFgPrimary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier =
+                Modifier
+                    .weight(
+                        1f,
+                        fill = false,
+                    ),
+        )
+    }
+}

@@ -93,6 +93,8 @@ internal fun LazyListScope.likedPlaylistSection(
                         coverUrl = artworkUrl(playlist?.coverPath ?: songs.firstOrNull()?.coverPath),
                         avatarUrl = user.pictureUrl,
                         avatarLabel = user.username,
+                        preferAvatar = true,
+                        collectionUuid = user.likedPlaylistId,
                         seed = uuidToSeed(user.likedPlaylistId),
                         name = stringResource(R.string.liked_playlist_title),
                         modifier = Modifier.size(64.dp).clip(RoundedCornerShape(BrandShape.BorderRadiusSm)),
@@ -285,6 +287,10 @@ fun MyPlaylistsRoute(
                                 CoverWithFallback(
                                     coverUrl = viewModel.artworkUrl(playlist.coverPath),
                                     avatarUrl = likedPlaylistAvatarUrl(state.user, playlist),
+                                    preferAvatar =
+                                        likedPlaylistAvatarUrl(state.user, playlist) != null &&
+                                            playlist.uuid == state.user?.likedPlaylistId,
+                                    collectionUuid = playlist.uuid,
                                     seed = uuidToSeed(playlist.uuid),
                                     name = playlist.name,
                                     modifier =
