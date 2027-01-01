@@ -67,6 +67,7 @@ func New(dataStorage storage.Storage, cache files_cache.FilesCache,
 	torrentSearchService *v1.TorrentSearchService,
 	cfg config.Config,
 	playbackWriter PlaybackEventWriter,
+	playbackHistoryReader PlaybackHistoryReader,
 ) (Service, error) {
 	var jwksHttpClient *http.Client
 	if cfg.Environment.TelegramProxyURL != "" {
@@ -113,7 +114,7 @@ func New(dataStorage storage.Storage, cache files_cache.FilesCache,
 		notificationService:  v1.NewNotificationService(dataStorage),
 		searchService:        v1.NewSearchService(audioService, artistsService, playlistService),
 		searchHistoryService: v1.NewSearchHistoryService(dataStorage),
-		playbackService:      v1.NewPlaybackService(playbackWriter),
+		playbackService:      v1.NewPlaybackService(playbackWriter, playbackHistoryReader),
 		torrentService:       torrentService,
 		torrentSearchService: torrentSearchService,
 	}, nil
@@ -187,8 +188,11 @@ type PlaybackEventSink = v1.PlaybackEventSink
 
 type PlaybackEventWriter = v1.PlaybackEventWriter
 
+type PlaybackHistoryReader = v1.PlaybackHistoryReader
+
 type PlaybackService interface {
 	ReportEvents(ctx context.Context, events []domain.PlaybackEvent) ([]domain.PlaybackEventResult, error)
+	GetHistory(ctx context.Context, limit int32, pageToken string) ([]domain.PlaybackHistoryItem, string, error)
 }
 
 type AudioService interface {

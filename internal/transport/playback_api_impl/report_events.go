@@ -123,6 +123,8 @@ func toPlaybackClientType(value zpotify_api.PlaybackClientType) domain.PlaybackC
 		return domain.PlaybackClientTypeAndroid
 	case zpotify_api.PlaybackClientType_PLAYBACK_CLIENT_TYPE_WEB:
 		return domain.PlaybackClientTypeWeb
+	case zpotify_api.PlaybackClientType_PLAYBACK_CLIENT_TYPE_DESKTOP:
+		return domain.PlaybackClientTypeDesktop
 	default:
 		return domain.PlaybackClientTypeUnspecified
 	}

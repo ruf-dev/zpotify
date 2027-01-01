@@ -5,7 +5,9 @@ package app
 
 import (
 	"context"
+	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -13,6 +15,7 @@ import (
 	"github.com/Red-Sock/go_tg"
 	"github.com/Red-Sock/go_tg/model/response"
 	"github.com/anacrolix/torrent"
+	"github.com/redis/go-redis/v9"
 	"github.com/rs/zerolog/log"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
@@ -82,6 +85,7 @@ type Custom struct {
 
 	BackgroundWorker *background.Worker
 	PlaybackWriter   *playback_writer.Task
+	PlaybackRedisL2  *v1.PlaybackRedisStore
 	AsyncPool        *async.Pool
 
 	ArtistsApiImpl   *artists_api_impl.Impl
@@ -218,9 +222,22 @@ func (c *Custom) Init(app *App) (err error) {
 	if err != nil {
 		return rerrors.Wrap(err, "error creating clickhouse sink")
 	}
+	if schemaSink, ok := clickhouseSink.(interface{ EnsureSchema(context.Context) error }); ok {
+		ctx, cancel := context.WithTimeout(app.Ctx, 10*time.Second)
+		schemaErr := schemaSink.EnsureSchema(ctx)
+		cancel()
+		if schemaErr != nil {
+			log.Warn().Err(schemaErr).Msg("error ensuring clickhouse schema")
+		}
+	}
 	c.PlaybackWriter = playback_writer.New(clickhouseSink, playbackWriterQueueSize)
 
-	c.Service, err = service.New(c.dataStorage, fc, c.binaryStorage, c.storageRegistry, adminNotifier, trackSender, torrentService, torrentSearchService, app.Cfg, c.PlaybackWriter)
+	var playbackHistoryReader service.PlaybackHistoryReader
+	if reader, ok := clickhouseSink.(service.PlaybackHistoryReader); ok {
+		playbackHistoryReader = reader
+	}
+
+	c.Service, err = service.New(c.dataStorage, fc, c.binaryStorage, c.storageRegistry, adminNotifier, trackSender, torrentService, torrentSearchService, app.Cfg, c.PlaybackWriter, playbackHistoryReader)
 	if err != nil {
 		return rerrors.Wrap(err, "error creating service")
 	}
@@ -274,7 +291,28 @@ func (c *Custom) Init(app *App) (err error) {
 	c.PlaylistApiImpl = playlist_api_impl.New(c.Service)
 	var playbackSyncService service.PlaybackSyncService = v1.NewDisabledPlaybackSyncService()
 	if app.Cfg.Environment.CrossPlayEnabled {
-		playbackStore := v1.NewPlaybackStreamStore()
+		var playbackStore v1.PlaybackStreamStore = v1.NewPlaybackStreamStore()
+		redisCfg := app.Cfg.DataSources.Redis
+		if redisCfg != nil && redisCfg.Host != "" {
+			redisOptions := &redis.Options{
+				Addr:          net.JoinHostPort(redisCfg.Host, strconv.FormatUint(uint64(redisCfg.Port), 10)),
+				Username:      redisCfg.User,
+				Password:      redisCfg.Pwd,
+				DB:            redisCfg.Db,
+				MaxRetries:    -1,
+				DialerRetries: 1,
+				DialTimeout:   300 * time.Millisecond,
+				ReadTimeout:   250 * time.Millisecond,
+				WriteTimeout:  250 * time.Millisecond,
+			}
+			redisClient := redis.NewClient(redisOptions)
+			l2Store := v1.NewPlaybackRedisStore(playbackStore, redisClient)
+			c.PlaybackRedisL2 = l2Store
+			playbackStore = l2Store
+			go pingCrossPlayRedis(app.Ctx, redisClient)
+		} else {
+			log.Warn().Msg("cross-play redis l2 is not configured; using in-memory l1 store only")
+		}
 		playbackSyncService = v1.NewPlaybackSyncService(playbackStore)
 	}
 	c.PlaybackApiImpl = playback_api_impl.New(c.Service.PlaybackService(), playbackSyncService)
@@ -454,5 +492,22 @@ func (c *Custom) Stop() error {
 	if err != nil {
 		return rerrors.Wrap(err)
 	}
+	if c.PlaybackRedisL2 != nil {
+		closeErr := c.PlaybackRedisL2.Close()
+		if closeErr != nil {
+			return rerrors.Wrap(closeErr, "error closing cross-play redis l2")
+		}
+	}
 	return nil
+}
+
+func pingCrossPlayRedis(ctx context.Context, client *redis.Client) {
+	pingCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	err := client.Ping(pingCtx).Err()
+	if err != nil {
+		log.Warn().Err(err).Msg("cross-play redis l2 ping failed; l2 writes will retry in background")
+		return
+	}
+	log.Info().Msg("cross-play redis l2 connected")
 }
