@@ -3,21 +3,12 @@
 :root { font-size: clamp(12px, 10.2px + 1.02vmin, 24px); }
 
 :root {
-    /* Font sizes */
-    --font-size-xs:   0.625rem;    /* 10px */
-    --font-size-sm:   0.6875rem;   /* 11px */
-    --font-size-md:   0.75rem;     /* 12px */
-    --font-size-base: 0.8125rem;   /* 13px */
-    --font-size-lg:   0.875rem;    /* 14px */
-    --font-size-xl:   0.9375rem;   /* 15px */
-    --font-size-2xl:  1rem;        /* 16px */
-    --font-size-3xl:  1.125rem;    /* 18px */
-
     /* Carousel / segment layout */
     --carousel-card-width:      40vw;
     --segment-card-button-size: 10vw;
 
     /* Component sizes */
+    --action-button-size:     2em;
     --player-pill-size:       3.25rem;   /* 52px */
     --player-pill-open-width: 23.75rem;  /* 380px */
     --player-bottom:          1.75rem;   /* 28px */
@@ -37,6 +28,7 @@
 
     /* Sidebar */
     --sidebar-width: 13.625rem;
+    --sidebar-collapsed-width: 4.25rem;
 
     /* Cached songs accordion */
     --cached-songs-list-max-height: 16rem;
@@ -50,6 +42,7 @@
     --dialog-max-width-mobile:   95vw;
 
     /* Header */
+    --header-height:     6vh;
     --header-logo-size:  1.875rem;   /* 30px */
     --header-padding-x:  1.5rem;     /* 24px */
     --header-logo-gap:   0.625rem;   /* 10px */
@@ -69,10 +62,6 @@
     /* Album card */
     --album-card-footer-height: 4rem;
 
-    /* Border radius (additional) */
-    --border-radius-sm: 0.5rem;
-    --border-radius-md: 0.875rem;
-
     /* Icon circles */
     --icon-circle-sm: 1.25rem;   /* 20px — small icon button circle */
     --icon-circle-md: 2.75rem;   /* 44px — card icon circles */
@@ -87,21 +76,6 @@
 
     /* Inputs */
     --input-height: 2.6875rem; /* 43px — default chures Input height */
-
-    /* Spacing scale (rem-based) */
-    --space-xs:  0.25rem;   /* 4px  */
-    --space-sm:  0.5rem;    /* 8px  */
-    --space-md:  0.75rem;   /* 12px */
-    --space-10:  0.625rem;  /* 10px */
-    --space-lg:  1rem;      /* 16px */
-    --space-xl:  1.25rem;   /* 20px */
-    --space-2xl: 1.5rem;    /* 24px */
-    --space-3xl: 1.75rem;   /* 28px */
-    --space-4xl: 2rem;      /* 32px */
-
-    /* Font sizes (extended) */
-    --font-size-4xl:     1.25rem;   /* 20px */
-    --font-size-dismiss: 1.25rem;   /* dismiss/close × icon */
 }
 
 /*

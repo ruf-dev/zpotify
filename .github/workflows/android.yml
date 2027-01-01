@@ -1,0 +1,97 @@
+name: Android
+
+on:
+  pull_request:
+    paths:
+      - "pkg/client/ZpotifyAndroid/**"
+      - "pkg/client/design-tokens/tokens.json"
+      - "pkg/client/design-tokens/generate.mjs"
+      - "api/grpc/zpotify_service_auth.proto"
+      - "api/grpc/zpotify_user.proto"
+      - "proto_modules/mod/go.redsock.ru/protoc-gen-npm/v0.0.17/npm.proto"
+      - "proto_modules/mod/github.com/googleapis/googleapis/d3e4b45d316b4fb8ad120d04882cd7b1065fc333/google/api/*.proto"
+      - ".github/workflows/android.yml"
+  push:
+    branches: [master]
+    paths:
+      - "pkg/client/ZpotifyAndroid/**"
+      - "pkg/client/design-tokens/tokens.json"
+      - "pkg/client/design-tokens/generate.mjs"
+      - "api/grpc/zpotify_service_auth.proto"
+      - "api/grpc/zpotify_user.proto"
+      - "proto_modules/mod/go.redsock.ru/protoc-gen-npm/v0.0.17/npm.proto"
+      - "proto_modules/mod/github.com/googleapis/googleapis/d3e4b45d316b4fb8ad120d04882cd7b1065fc333/google/api/*.proto"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Install Android SDK
+        run: |
+          android sdk install "platforms;android-36"
+          android sdk install "build-tools;36.0.0"
+      - name: Check shared design tokens
+        run: npm run check --prefix pkg/client/design-tokens
+      - name: Build environment variants
+        working-directory: pkg/client/ZpotifyAndroid
+        env:
+          GITHUB_USERNAME: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew :app:assembleDevDebug :app:assembleDevRelease :app:assembleProdRelease
+      - name: Format, static analysis, and Android lint
+        working-directory: pkg/client/ZpotifyAndroid
+        env:
+          GITHUB_USERNAME: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew spotlessCheck detekt :app:lintDevDebug
+      - name: JVM unit tests
+        working-directory: pkg/client/ZpotifyAndroid
+        env:
+          GITHUB_USERNAME: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew testDevDebugUnitTest
+      - name: Verify golden screenshots
+        working-directory: pkg/client/ZpotifyAndroid
+        env:
+          GITHUB_USERNAME: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew verifyRoborazziDevDebug
+      - name: Compile instrumented UI tests
+        working-directory: pkg/client/ZpotifyAndroid
+        env:
+          GITHUB_USERNAME: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./gradlew :feature:auth:assembleDevDebugAndroidTest
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Run instrumented and Maestro UI tests
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GITHUB_USERNAME: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            cd pkg/client/ZpotifyAndroid
+            ./gradlew connectedDevDebugAndroidTest
+            adb install -r app/build/outputs/apk/dev/debug/app-dev-debug.apk
+            maestro test .maestro/

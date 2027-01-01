@@ -1,0 +1,24 @@
+name: design-tokens
+on:
+  pull_request:
+    paths:
+      - 'pkg/client/design-tokens/**'
+      - 'pkg/client/ZpotifyUI/src/generated/**'
+      - 'pkg/client/ZpotifyAndroid/core/designsystem/src/main/kotlin/ru/zpotify/designsystem/tokens/**'
+      - '.github/workflows/design-tokens.yaml'
+  push:
+    paths:
+      - 'pkg/client/design-tokens/**'
+      - 'pkg/client/ZpotifyUI/src/generated/**'
+      - 'pkg/client/ZpotifyAndroid/core/designsystem/src/main/kotlin/ru/zpotify/designsystem/tokens/**'
+      - '.github/workflows/design-tokens.yaml'
+
+jobs:
+  freshness:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run check --prefix pkg/client/design-tokens

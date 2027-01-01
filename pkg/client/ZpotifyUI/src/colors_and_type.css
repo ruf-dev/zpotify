@@ -1,36 +1,11 @@
+@import "./generated/brand-colors.css";
+
 /* ============================================================
    ZPOTIFY — COLOR TOKENS (Red Coral Palette)
    Generated from Design System · April 2026
    ============================================================ */
 
 :root {
-    /* Backgrounds */
-    --color-bg-base: #0a0a0a; /* App background */
-    --color-bg-secondary: #141414; /* Cards, inputs, overlays */
-    --color-bg-accent: #242424; /* Elevated surfaces */
-    --color-bg-auth: #1a1a1a; /* Auth button bg */
-
-    /* Foregrounds */
-    --color-fg-primary: #f0f0f0; /* Near-white — primary text */
-    --color-fg-secondary: #a0a0a0; /* Mid-gray — secondary text */
-    --color-fg-tertiary: #686868; /* Dim gray — tertiary text */
-    --color-fg-accent: #d9007f; /* Pink — accent/highlight only */
-    --color-fg-disabled: #555; /* Disabled / muted state */
-
-    /* Borders */
-    --color-border: rgb(255 255 255 / 6%);
-    --color-border-light: rgb(255 255 255 / 11%);
-    --color-border-bright: rgb(255 255 255 / 22%);
-
-    /* Status */
-    --color-error: #c1253d;
-    --color-warning: #ffa500;
-    --color-info: #e5f4d5;
-    --color-success: #1db954;
-
-    /* Brand */
-    --color-telegram: #2AABEE;
-
     /* ── Semantic Aliases ───────────────────────────────────── */
     --main-bg-color: var(--color-bg-base);
     --secondary-bg-color: var(--color-bg-secondary);
@@ -49,55 +24,9 @@
     /* ── Playlists and albums ──────────────────────────────────────── */
     --album-footer-bg: rgb(0 0 0 / 76%);
 
-    /* ── Layout Tokens ──────────────────────────────────────── */
-    --header-height: 6vh;
-    --border-radius: 1em;
-    --border-radius-pill: 15em;
-    --border-radius-circle: 16em;
-    --action-button-size: 2em;
-
-    /* ── Spacing Scale ──────────────────────────────────────── */
-    --space-1: 0.25em;
-    --space-2: 0.5em;
-    --space-3: 0.75em;
-    --space-4: 1em;
-    --space-5: 1.5em;
-    --space-6: 2em;
-    --space-8: 3em;
-
     /* ── Elevation / Shadow ─────────────────────────────────── */
     --shadow-glow-pink: 0 0 0 15px rgb(217 0 127 / 0%);
     --shadow-glow-ring: 0 0 0 0 rgb(217 0 127 / 70%);
-
-    /* ── Accent / Glow Variants ─────────────────────────────── */
-    --color-accent-glow: rgb(217 0 127 / 35%);
-    --color-accent-dim: rgb(217 0 127 / 12%);
-    --color-accent-dim-hover: rgb(217 0 127 / 18%);
-    --color-accent-surface: rgb(217 0 127 / 7%);
-    --color-accent-border: rgb(217 0 127 / 30%);
-    --color-accent-shadow: rgb(217 0 127 / 20%);
-
-    /* ── Surface Variants ───────────────────────────────────── */
-    --color-bg-card: #0d0d0d;
-    --color-bg-hover: rgb(255 255 255 / 4%);
-    --color-bg-hover-mid: rgb(255 255 255 / 7%);
-    --color-bg-submitted: rgb(255 255 255 / 8%);
-    --color-shadow-deep: rgb(0 0 0 / 80%);
-    --color-shadow-drop: rgb(0 0 0 / 70%);
-
-    /* ── Misc ───────────────────────────────────────────────── */
-    --color-fg-white: #fff;
-
-    /* ── Auth / Feature-specific ─────────────────────────────── */
-    --color-bg-logpass: #2f1542; /* Log-in-with-password button background */
-    --color-border-logpass: #3d1a5a; /* Log-in-with-password button border */
-    --color-bg-player: #1a001a; /* Music player pill dark-purple tint */
-
-    /* ── Animation Timing ───────────────────────────────────── */
-    --ease-quick-half: 0.0625s ease-in-out;
-    --ease-quick: 0.125s ease-in-out;
-    --ease-default: 0.2s ease;
-    --ease-slow: 0.3s ease-in-out;
 }
 
 /* ── Typography ──────────────────────────────────────────── */
@@ -193,7 +122,6 @@ p, .t-body {
     }
 }
 
-
 /* Chures overrides */
 :root {
     --chures-accent: var(--color-fg-accent);
@@ -204,10 +132,4 @@ p, .t-body {
     --chures-fg: var(--color-fg-primary);
     --chures-fg-muted: var(--color-fg-secondary);
     --chures-input-height: var(--input-height);
-}
-
-
-/* Sidebar */
-:root {
-    --sidebar-collapsed-width: 4.25rem
 }

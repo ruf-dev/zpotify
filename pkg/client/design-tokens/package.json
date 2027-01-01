@@ -1,0 +1,9 @@
+{
+  "name": "zpotify-design-tokens",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.mjs",
+    "check": "node generate.mjs --check"
+  }
+}
