@@ -18,4 +18,9 @@ var (
 	errUnexpectedTelegramUploadGroupResultType = rerrors.New("unexpected telegram upload group result type")
 )
 
+var (
+	errPlaybackL2EmptyPayload = rerrors.New("empty cross-play l2 payload")
+	errPlaybackL2UnknownOp    = rerrors.New("unknown cross-play l2 op kind")
+)
+
 var errNoUserIdInContext = rerrors.New("no user id in context", codes.Unauthenticated)

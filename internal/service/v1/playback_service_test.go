@@ -30,7 +30,7 @@ func (f *fakePlaybackWriter) Enqueue(_ context.Context, events []domain.Playback
 
 func Test_ReportEventsAccepted(t *testing.T) {
 	writer := &fakePlaybackWriter{}
-	playbackService := v1.NewPlaybackService(writer)
+	playbackService := v1.NewPlaybackService(writer, nil)
 	ctx := playbackUserContext()
 	events := []domain.PlaybackEvent{newValidPlaybackEvent()}
 	results, err := playbackService.ReportEvents(ctx, events)
@@ -44,7 +44,7 @@ func Test_ReportEventsAccepted(t *testing.T) {
 
 func Test_ReportEventsQueueFull(t *testing.T) {
 	writer := &fakePlaybackWriter{err: rerrors.Wrap(v1.ErrPlaybackQueueFull, "writer wrapped queue full")}
-	playbackService := v1.NewPlaybackService(writer)
+	playbackService := v1.NewPlaybackService(writer, nil)
 	events := []domain.PlaybackEvent{newValidPlaybackEvent()}
 	results, err := playbackService.ReportEvents(playbackUserContext(), events)
 	require.NoError(t, err)
@@ -57,7 +57,7 @@ func Test_ReportEventsRealWriterQueueFull(t *testing.T) {
 	task := playback_writer.New(discardSink, 1)
 	defer task.Stop()
 
-	playbackService := v1.NewPlaybackService(task)
+	playbackService := v1.NewPlaybackService(task, nil)
 	ctx := playbackUserContext()
 
 	first := newValidPlaybackEvent()
@@ -99,7 +99,7 @@ func Test_ReportEventsRejectsInvalid(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			writer := &fakePlaybackWriter{}
-			playbackService := v1.NewPlaybackService(writer)
+			playbackService := v1.NewPlaybackService(writer, nil)
 			event := newValidPlaybackEvent()
 			tc.mutate(&event)
 			events := []domain.PlaybackEvent{event}
@@ -114,7 +114,7 @@ func Test_ReportEventsRejectsInvalid(t *testing.T) {
 
 func Test_ReportEventsRejectsOversizedBatch(t *testing.T) {
 	writer := &fakePlaybackWriter{}
-	playbackService := v1.NewPlaybackService(writer)
+	playbackService := v1.NewPlaybackService(writer, nil)
 	events := make([]domain.PlaybackEvent, 101)
 	for index := range events {
 		events[index] = newValidPlaybackEvent()
@@ -130,7 +130,7 @@ func Test_ReportEventsRejectsOversizedBatch(t *testing.T) {
 
 func Test_ReportEventsRequiresAuthentication(t *testing.T) {
 	writer := &fakePlaybackWriter{}
-	playbackService := v1.NewPlaybackService(writer)
+	playbackService := v1.NewPlaybackService(writer, nil)
 	events := []domain.PlaybackEvent{newValidPlaybackEvent()}
 	_, err := playbackService.ReportEvents(context.Background(), events)
 	require.ErrorIs(t, err, service_errors.ErrUnauthenticated)

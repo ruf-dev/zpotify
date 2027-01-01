@@ -14,7 +14,12 @@ import (
 )
 
 type fakePlaybackService struct {
-	events []domain.PlaybackEvent
+	events       []domain.PlaybackEvent
+	historyItems []domain.PlaybackHistoryItem
+	historyNext  string
+	historyErr   error
+	historyLimit int32
+	historyToken string
 }
 
 func (f *fakePlaybackService) ReportEvents(_ context.Context, events []domain.PlaybackEvent) ([]domain.PlaybackEventResult, error) {

@@ -27,11 +27,15 @@ const (
 )
 
 type PlaybackService struct {
-	writer PlaybackEventWriter
+	writer        PlaybackEventWriter
+	historyReader PlaybackHistoryReader
 }
 
-func NewPlaybackService(writer PlaybackEventWriter) *PlaybackService {
-	service := &PlaybackService{writer: writer}
+func NewPlaybackService(writer PlaybackEventWriter, historyReader PlaybackHistoryReader) *PlaybackService {
+	if historyReader == nil {
+		historyReader = unavailablePlaybackHistoryReader{}
+	}
+	service := &PlaybackService{writer: writer, historyReader: historyReader}
 	return service
 }
 
