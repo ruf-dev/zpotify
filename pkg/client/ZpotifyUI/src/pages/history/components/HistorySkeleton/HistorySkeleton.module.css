@@ -1,0 +1,66 @@
+@keyframes historyShimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.HistorySkeletonContainer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.SkeletonRow {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 4.5rem;
+    padding: var(--space-md) var(--space-lg);
+    border-radius: var(--border-radius-sm);
+    background: var(--color-bg-secondary);
+    border: 0.0625rem solid var(--color-border);
+}
+
+.SkeletonDivider,
+.SkeletonTitleLine,
+.SkeletonMetaLine {
+    background: linear-gradient(
+        90deg,
+        var(--color-bg-accent) 25%,
+        var(--color-bg-hover-mid) 50%,
+        var(--color-bg-accent) 75%
+    );
+    background-size: 200% 100%;
+    animation: historyShimmer 1.4s infinite linear;
+    border-radius: var(--border-radius-sm);
+}
+
+.SkeletonDivider {
+    width: 8rem;
+    height: 0.75rem;
+}
+
+.SkeletonTitleLine {
+    width: 16rem;
+    max-width: 80%;
+    height: 1rem;
+}
+
+.SkeletonMetaLine {
+    width: 22rem;
+    max-width: 90%;
+    height: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .SkeletonDivider,
+    .SkeletonTitleLine,
+    .SkeletonMetaLine {
+        animation: none;
+    }
+}

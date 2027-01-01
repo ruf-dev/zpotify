@@ -38,6 +38,9 @@ export interface AudioPlayer {
     preload: (id: string) => Promise<void>;
     unload: () => void;
     play: (id: string) => Promise<void>;
+    resume: () => void;
+    pause: () => void;
+    seekMs: (positionMs: number) => void;
 
     setVolume: (volume: number) => void;
     volume: number;
@@ -66,8 +69,18 @@ export interface AudioPlayer {
     playNext: (endReason?: PlaybackEndReason) => void;
     playPrev: () => void;
 
+    queue: QueueTrack[];
+    queueIndex: number;
     queueSourceId: string | null;
+    queueSourceType: PlaybackSourceType;
     setQueue: (tracks: QueueTrack[], startIndex: number, sourceId: string, sourceType?: PlaybackSourceType) => void;
+    playQueueAt: (
+        tracks: QueueTrack[],
+        startIndex: number,
+        offsetMs?: number,
+        sourceId?: string,
+        sourceType?: PlaybackSourceType,
+    ) => void;
 
     shuffleHash: number | null;
     setShuffleHash: (hash: number | null) => void;
@@ -98,7 +111,7 @@ interface AudioStoreState {
     shuffleHash: number | null;
 }
 
-const useAudioStore = create<AudioStoreState>()(
+export const useAudioStore = create<AudioStoreState>()(
     persist(
         (): AudioStoreState => ({
             isPlaying: false,
@@ -142,6 +155,7 @@ const useAudioStore = create<AudioStoreState>()(
 class AudioPlayerImpl implements AudioPlayer {
     private audio: HTMLAudioElement;
     private pendingRestoreProgress: number | null = null;
+    private pendingSeekMs: number | null = null;
     private currentObjectUrl: string | null = null;
     private loadedTrackPath: string | null = null;
     private preloadedNextForTrack: string | null = null;
@@ -212,7 +226,14 @@ class AudioPlayerImpl implements AudioPlayer {
         });
 
         this.audio.addEventListener('loadedmetadata', () => {
-            if (this.pendingRestoreProgress !== null && this.audio.duration) {
+            if (this.pendingSeekMs !== null) {
+                const targetSec = this.pendingSeekMs / 1000;
+                this.audio.currentTime =
+                    this.audio.duration && isFinite(this.audio.duration)
+                        ? Math.min(targetSec, this.audio.duration)
+                        : targetSec;
+                this.pendingSeekMs = null;
+            } else if (this.pendingRestoreProgress !== null && this.audio.duration) {
                 this.audio.currentTime = this.audio.duration * (this.pendingRestoreProgress / 100);
                 this.pendingRestoreProgress = null;
             }
@@ -346,8 +367,20 @@ class AudioPlayerImpl implements AudioPlayer {
         return useAudioStore.getState().shuffleHash;
     }
 
+    get queue() {
+        return useAudioStore.getState().queue;
+    }
+
+    get queueIndex() {
+        return useAudioStore.getState().queueIndex;
+    }
+
     get queueSourceId() {
         return useAudioStore.getState().queueSourceId;
+    }
+
+    get queueSourceType() {
+        return useAudioStore.getState().queueSourceType;
     }
 
     private startPlay() {
@@ -565,6 +598,7 @@ class AudioPlayerImpl implements AudioPlayer {
 
     unload(): void {
         playbackReporter.finish(PlaybackEndReason.PLAYBACK_END_REASON_APP_CLOSED);
+        this.pendingSeekMs = null;
         this.revokeCurrentObjectUrl();
         if (this.preloadedNextBlobUrl) {
             URL.revokeObjectURL(this.preloadedNextBlobUrl);
@@ -584,9 +618,34 @@ class AudioPlayerImpl implements AudioPlayer {
 
     play(trackPath: string): Promise<void> {
         this.pendingRestoreProgress = null;
+        this.pendingSeekMs = null;
         this.loadTrackImmediate(trackPath);
         this.startPlay();
         return Promise.resolve();
+    }
+
+    resume(): void {
+        const { trackPath, isPlaying } = useAudioStore.getState();
+        if (!trackPath || isPlaying) return;
+        this.startPlay();
+    }
+
+    pause(): void {
+        this.audio.pause();
+        useAudioStore.setState({ isPlaying: false, isLoading: false });
+    }
+
+    seekMs(positionMs: number): void {
+        const targetSec = Math.max(0, positionMs) / 1000;
+        const duration = this.audio.duration;
+        const hasDuration = !!duration && isFinite(duration);
+        this.audio.currentTime = hasDuration ? Math.min(targetSec, duration) : targetSec;
+        if (hasDuration) {
+            useAudioStore.setState({
+                currentTime: this.audio.currentTime,
+                progress: (this.audio.currentTime / duration) * 100,
+            });
+        }
     }
 
     setVolume(volume: number): void {
@@ -601,6 +660,7 @@ class AudioPlayerImpl implements AudioPlayer {
     }
 
     setProgress(percent: number): void {
+        this.pendingSeekMs = null;
         if (this.audio.duration) {
             this.audio.currentTime = this.audio.duration * (percent / 100);
         }
@@ -642,12 +702,30 @@ class AudioPlayerImpl implements AudioPlayer {
         });
     }
 
+    playQueueAt(
+        tracks: QueueTrack[],
+        startIndex: number,
+        offsetMs = 0,
+        sourceId = 'cross-play',
+        sourceType = PlaybackSourceType.PLAYBACK_SOURCE_TYPE_PLAYLIST,
+    ): void {
+        if (tracks.length === 0) return;
+        const safeIndex = Math.max(0, Math.min(Math.trunc(startIndex), tracks.length - 1));
+        this.setQueue(tracks, safeIndex, sourceId, sourceType);
+        this.pendingSeekMs = Math.max(0, Math.round(offsetMs));
+        this.playQueueIndex(safeIndex);
+    }
+
     setShuffleHash(hash: number | null): void {
         useAudioStore.setState({ shuffleHash: hash });
     }
 }
 
 const playerInstance = new AudioPlayerImpl();
+
+export function getAudioPlayer(): AudioPlayer {
+    return playerInstance;
+}
 
 export default function useAudioPlayer(): AudioPlayer {
     useAudioStore(); // subscribe to store updates
