@@ -5,7 +5,7 @@ appId: ru.zpotify.dev
     arguments:
       playlist_fixture: "content"
 - tapOn:
-    id: "playlist-p0"
+    id: "playlist-p1"
 - assertVisible:
     id: "playlistScreen"
 - tapOn:
@@ -32,110 +32,168 @@ appId: ru.zpotify.dev
     arguments:
       playlist_fixture: "pagination_error"
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
 - swipe:
-    start: "50%,76%"
-    end: "50%,28%"
-    duration: 160
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
+- swipe:
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
+- swipe:
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
+- swipe:
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
+- swipe:
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
+- swipe:
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
+- swipe:
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
+- swipe:
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
+- swipe:
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
+- swipe:
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
+- swipe:
+    start: "50%,85%"
+    end: "50%,45%"
+    duration: 180
+- scrollUntilVisible:
+    element:
+      id: "playlistLoadMore"
+    direction: DOWN
+    speed: 40
+    visibilityPercentage: 50
+    centerElement: true
+    timeout: 20000
 - tapOn:
     id: "playlistLoadMore"
-- assertVisible:
-    id: "playlistAppendError"
+- scrollUntilVisible:
+    element:
+      id: "playlistAppendError"
+    direction: DOWN
+    speed: 40
+    visibilityPercentage: 80
+    centerElement: true
+    timeout: 15000
 - tapOn:
     id: "playlistAppendError-Retry"
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
       id: "track-101"
+    direction: DOWN
+    speed: 40
+    visibilityPercentage: 80
+    centerElement: true
     timeout: 15000
 - assertVisible:
     id: "track-101"
@@ -145,16 +203,30 @@ appId: ru.zpotify.dev
     arguments:
       playlist_fixture: "content"
 - tapOn:
-    id: "playlist-p0"
+    id: "playlist-p1"
 - tapOn:
     id: "playlistSave"
 - assertVisible: "Remove playlist from library"
 - tapOn:
     id: "playlistSave"
 - assertVisible: "Save playlist to library"
+- scrollUntilVisible:
+    element:
+      id: "likeTrack-0"
+    direction: DOWN
+    visibilityPercentage: 80
+    centerElement: true
+    timeout: 15000
 - tapOn:
     id: "likeTrack-0"
 - assertVisible: "Unlike Playlist track 0"
+- scrollUntilVisible:
+    element:
+      id: "likeTrack-0"
+    direction: DOWN
+    visibilityPercentage: 80
+    centerElement: true
+    timeout: 15000
 - tapOn:
     id: "likeTrack-0"
 - assertVisible: "Like Playlist track 0"
@@ -176,6 +248,13 @@ appId: ru.zpotify.dev
     clearState: true
     arguments:
       playlist_fixture: "like_rollback"
+- scrollUntilVisible:
+    element:
+      id: "likeTrack-0"
+    direction: DOWN
+    visibilityPercentage: 80
+    centerElement: true
+    timeout: 15000
 - tapOn:
     id: "likeTrack-0"
 - assertVisible:

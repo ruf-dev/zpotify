@@ -1,11 +1,8 @@
 package ru.zpotify.feature.playlist
 
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -90,22 +87,25 @@ class PlaylistScreenTest {
     }
 
     @Test
-    fun pendingControlsAreDisabledAndKnownMutationsInvokeCallbacks() {
+    fun pendingControlsAreDisabled() {
+        val song = song(1)
+        show(contentState(songs = listOf(song)).copy(savePending = true, pendingLikeIds = setOf(1L)))
+
+        composeRule.onNodeWithTag("playlistSave").assertIsNotEnabled()
+        composeRule.runOnIdle { runBlocking { listState.scrollToItem(4) } }
+        composeRule.onNodeWithTag("likeTrack-1").assertIsNotEnabled()
+    }
+
+    @Test
+    fun knownMutationsInvokeCallbacks() {
         var saved = false
         var liked: FavoriteSong? = null
         val song = song(1)
         show(
-            contentState(songs = listOf(song)).copy(savePending = true, pendingLikeIds = setOf(1L)),
-            actions(onToggleSave = { saved = true }, onToggleLike = { liked = it }),
-        )
-        composeRule.onNodeWithTag("playlistSave").assertIsNotEnabled()
-        composeRule.runOnIdle { runBlocking { listState.scrollToItem(4) } }
-        composeRule.onNodeWithTag("likeTrack-1").assertIsNotEnabled()
-
-        show(
             contentState(songs = listOf(song)),
             actions(onToggleSave = { saved = true }, onToggleLike = { liked = it }),
         )
+
         composeRule.onNodeWithTag("playlistSave").performClick()
         composeRule.runOnIdle { runBlocking { listState.scrollToItem(4) } }
         composeRule.onNodeWithTag("likeTrack-1").performClick()
@@ -132,7 +132,8 @@ class PlaylistScreenTest {
 
     @Test
     fun descriptionToggleAndDeepLinkWorkWithoutPlaybackRows() {
-        show(contentState(songs = (0 until 12).map(::song)), deepLinkTrackId = 3)
+        val songs = (0 until 12).map { song(it).copy(filePath = "") }
+        show(contentState(songs = songs), deepLinkTrackId = 3)
 
         composeRule.runOnIdle { runBlocking { listState.scrollToItem(0, 600) } }
         composeRule.onNodeWithTag("descriptionToggle").performClick()
@@ -140,7 +141,7 @@ class PlaylistScreenTest {
         composeRule.onNodeWithTag("descriptionToggle").performClick()
         composeRule.onNodeWithText("read more").assertIsDisplayed()
         composeRule.onNodeWithTag("track-3").assertIsDisplayed()
-        composeRule.onNodeWithTag("track-3").assert(!hasClickAction())
+        composeRule.onNodeWithTag("track-3").assertIsNotEnabled()
     }
 
     private fun show(

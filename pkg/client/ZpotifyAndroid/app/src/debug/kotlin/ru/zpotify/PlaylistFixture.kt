@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import io.grpc.Status
 import io.grpc.StatusException
@@ -120,6 +121,7 @@ fun PlaylistFixture(intent: Intent): Boolean {
     return true
 }
 
+@Suppress("MagicNumber")
 @Composable
 private fun BoxScope.FixtureButton(
     text: String,
@@ -131,7 +133,7 @@ private fun BoxScope.FixtureButton(
         modifier =
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = BrandSpacing.Space8)
+                .padding(bottom = 120.dp)
                 .testTag(tag),
     ) {
         Text(text)

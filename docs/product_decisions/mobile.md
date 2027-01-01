@@ -83,6 +83,7 @@
 ## Verification and device workflow
 
 - Use JVM unit tests, Compose UI tests, Roborazzi screenshot tests, Android Lint, ktlint/detekt, and Maestro device flows.
+- **GitHub Android CI paused until user asks to set it up (user directive 2027-01-01)**: the GitHub `Android` Actions workflow is disabled on the repo until the user explicitly asks to finish/setup it. Android device testing and Maestro run locally on the connected phone or on one local emulator (`medium_phone`, `-memory 1536`, stopped afterwards, with no Gradle builds overlapping emulator execution), not on GitHub-hosted emulators.
 - Maestro is the native counterpart to browser Playwright: flows are committed, while credentials and local device configuration remain outside Git.
 - Interactive verification targets the user's Pixel 9. The routine loop is `make build` from `pkg/client/ZpotifyAndroid/`: incremental build, USB install, and launch without tests or a local emulator. Run scoped device tests for behavioral changes and reserve full emulator/device suites for milestone verification or CI.
 - Real Telegram verification depends on the user's BotFather configuration.
